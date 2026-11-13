@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.02.00">
+	<object class="MixerGroup" id="{a76dbb3f-da0c-4dc1-80c7-50b224e14e48}">
+		<property name="color">
+			<value>Blue</value>
+		</property>
+		<property name="name">
+			<value>UI</value>
+		</property>
+		<relationship name="masters">
+			<destination>{94690635-f659-4cb4-94f8-28896313339c}</destination>
+		</relationship>
+		<relationship name="effectChain">
+			<destination>{8fe5048b-b9bd-4579-9f60-cc6957071e6c}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{509054f7-d95d-4c1e-a458-8948d43d2155}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{5986f27f-76a3-480b-95e8-71f041b587d4}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{8fe5048b-b9bd-4579-9f60-cc6957071e6c}">
+		<relationship name="effects">
+			<destination>{51a18f36-c72c-4e02-bf34-ab7b09f54617}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{509054f7-d95d-4c1e-a458-8948d43d2155}" />
+	<object class="MixerBusFader" id="{51a18f36-c72c-4e02-bf34-ab7b09f54617}" />
+</objects>
