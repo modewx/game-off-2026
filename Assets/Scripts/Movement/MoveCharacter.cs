@@ -6,9 +6,15 @@ public class MoveCharacter : MonoBehaviour
 {
     [SerializeField]
     float moveSpeed;
+    [SerializeField]
+    float gravity = -9.81f;
+
+    [SerializeField]
+    float gravityScale = 1.0f;
     private CharacterController characterController;
     private Camera camera;
     private CameraSettings cameraSettings;
+    private float verticalVelocity;
     void Start()
     {
         characterController = this.GetComponent<CharacterController>();
@@ -44,7 +50,12 @@ public class MoveCharacter : MonoBehaviour
 
     void Update()
     {
-        characterController.Move(new Vector3(moveSpeed * moveDir.x * Time.deltaTime, 0.0f, moveSpeed * moveDir.y * Time.deltaTime));
+        if (characterController.isGrounded && verticalVelocity < 0f)
+        {
+            verticalVelocity = -2f;
+        }
+        verticalVelocity += gravityScale * gravity * Time.deltaTime;
+        characterController.Move(new Vector3(moveSpeed * moveDir.x * Time.deltaTime, verticalVelocity, moveSpeed * moveDir.y * Time.deltaTime));
         cameraSettings.MoveCameraWithOffsets(characterController.transform.position);
     }
 }
