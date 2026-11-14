@@ -5,16 +5,22 @@ public class OcclussionCaster : MonoBehaviour
 {
     [SerializeField]
     public List <Vector3> raycastPoints = new List<Vector3>();
+
+    private Camera camera;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
+        camera = GameObject.Find("Main Camera").GetComponent<Camera>();
     }
 
     // Update is called once per frame
     void Update()
     {
-
+        foreach (var point in raycastPoints)
+        {
+            var d = camera.transform.position - point;
+            //RaycastCommand
+        }
     }
 
     void OnDrawGizmos()
