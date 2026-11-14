@@ -1,13 +1,13 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
-public class TestCamera : MonoBehaviour, IMoveHandler
+public class TestCamera : MonoBehaviour
 {
     private Vector3 moveDir;
     // private Vector2 moveAmount;
     private Camera camera;
     [SerializeField] float CameraSpeed;
-    public void OnMove(AxisEventData eventData)
+    public void OnMove(InputValue value)
     {
         // var mDir = eventData.moveDir;
         // switch (mDir) {
@@ -25,8 +25,8 @@ public class TestCamera : MonoBehaviour, IMoveHandler
         //         break;
 
         // }
-        Debug.Log($"---- Move {eventData.moveVector.ToString()}");
-        moveDir = eventData.moveVector;
+        Debug.Log($"---- Move {value.Get<Vector2>()}");
+        moveDir = value.Get<Vector2>();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -39,7 +39,7 @@ public class TestCamera : MonoBehaviour, IMoveHandler
     void Update()
     {
         var currentCamPos = camera.transform.position;
-        var newCampPos = new Vector3(currentCamPos.x + CameraSpeed * moveDir.x, currentCamPos.y, currentCamPos.z + CameraSpeed * moveDir.z);
+        var newCampPos = new Vector3(currentCamPos.x + CameraSpeed * moveDir.x, currentCamPos.y, currentCamPos.z + CameraSpeed * moveDir.y);
         camera.transform.position = newCampPos;
     }
 }
