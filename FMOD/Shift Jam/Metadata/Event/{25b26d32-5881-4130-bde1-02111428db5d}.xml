@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{25b26d32-5881-4130-bde1-02111428db5d}">
-		<property name="color">
-			<value>Yellow</value>
-		</property>
 		<property name="name">
 			<value>Object Grab</value>
 		</property>
@@ -68,7 +65,7 @@
 		<relationship name="modules">
 			<destination>{cddd1b99-9b77-44ae-9f29-7a3fa4375444}</destination>
 			<destination>{ae8d16a6-2c8d-40d9-97dc-72674b59000f}</destination>
-			<destination>{de4c1f3d-23f9-48ed-ab6b-d0a8bc048a9a}</destination>
+			<destination>{9265009c-224e-4f58-8e9c-77e1c81712b1}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{dd869563-9c1b-4a7d-a081-f0cf0c2c6f92}</destination>
@@ -83,7 +80,7 @@
 		<relationship name="modules">
 			<destination>{cddd1b99-9b77-44ae-9f29-7a3fa4375444}</destination>
 			<destination>{ae8d16a6-2c8d-40d9-97dc-72674b59000f}</destination>
-			<destination>{de4c1f3d-23f9-48ed-ab6b-d0a8bc048a9a}</destination>
+			<destination>{9265009c-224e-4f58-8e9c-77e1c81712b1}</destination>
 		</relationship>
 		<relationship name="preset">
 			<destination>{91ea2f66-c50a-4f50-a04b-76a9e6bdce7a}</destination>
@@ -111,7 +108,7 @@
 			<value>4</value>
 		</property>
 		<property name="pitch">
-			<value>11.5</value>
+			<value>13</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{da56c408-1f69-436a-b545-b12aa8775593}</destination>
@@ -121,22 +118,31 @@
 		<property name="start">
 			<value>2</value>
 		</property>
+		<property name="volume">
+			<value>3</value>
+		</property>
+		<property name="pitch">
+			<value>10</value>
+		</property>
 		<relationship name="audioFile">
 			<destination>{b37f079e-a2c3-48b2-a390-247d41e2d6a5}</destination>
 		</relationship>
 	</object>
-	<object class="SingleSound" id="{de4c1f3d-23f9-48ed-ab6b-d0a8bc048a9a}">
+	<object class="SingleSound" id="{9265009c-224e-4f58-8e9c-77e1c81712b1}">
 		<property name="start">
 			<value>1</value>
 		</property>
-		<property name="pitch">
-			<value>-0.5</value>
+		<property name="volume">
+			<value>2</value>
 		</property>
 		<relationship name="audioFile">
-			<destination>{ff036ffc-4585-4a48-879c-bc3bfded2247}</destination>
+			<destination>{d6c9da79-2bf0-4d3c-a9e5-8127409ceecc}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{dd869563-9c1b-4a7d-a081-f0cf0c2c6f92}">
+		<property name="volume">
+			<value>-6</value>
+		</property>
 		<property name="name">
 			<value>Audio 1</value>
 		</property>
