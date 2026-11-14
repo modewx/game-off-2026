@@ -73,9 +73,6 @@ public class PointTargetEditor : Editor
         DeselectPointOnOutsideClick(hotControlBefore);
     }
 
-    // A left click that none of the point handles took (for example on the object itself) goes back to editing
-    // the whole object: the point is deselected and the object's own move gizmo shows again. The click isn't
-    // consumed, so Unity's normal scene picking still runs.
     private void DeselectPointOnOutsideClick(int hotControlBefore)
     {
         Event e = Event.current;
