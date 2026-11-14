@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class TestCamera : MonoBehaviour
 {
-    private Vector3 moveDir;
+    private Vector2 moveDir;
     // private Vector2 moveAmount;
     private Camera camera;
     [SerializeField] float CameraSpeed;
@@ -39,7 +39,7 @@ public class TestCamera : MonoBehaviour
     void Update()
     {
         var currentCamPos = camera.transform.position;
-        var newCampPos = new Vector3(currentCamPos.x + CameraSpeed * moveDir.x, currentCamPos.y, currentCamPos.z + CameraSpeed * moveDir.y);
+        var newCampPos = new Vector3(currentCamPos.x + CameraSpeed * moveDir.x * Time.deltaTime, currentCamPos.y, currentCamPos.z + CameraSpeed * moveDir.y * Time.deltaTime);
         camera.transform.position = newCampPos;
     }
 }
