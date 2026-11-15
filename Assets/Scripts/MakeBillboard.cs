@@ -16,6 +16,7 @@ public class MakeBillboard : MonoBehaviour
 
     void LateUpdate()
     {
-        // transform.LookAt(Camera.main.transform.position);
+        // transform.LookAt(Camera.main.transform.position, Vector3.up);
+        transform.rotation = Camera.main.transform.rotation;
     }
 }
