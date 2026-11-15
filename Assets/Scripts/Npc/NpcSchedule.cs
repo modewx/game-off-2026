@@ -1,8 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-[CreateAssetMenu(menuName = "NPC/Schedule")]
-public class NpcSchedule : ScriptableObject
+public class NpcSchedule : MonoBehaviour
 {
     public List<ScheduleEntry> entries = new();
 
