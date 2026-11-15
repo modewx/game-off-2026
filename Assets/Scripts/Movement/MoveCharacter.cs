@@ -52,7 +52,7 @@ public class MoveCharacter : MonoBehaviour
     {
         if (characterController.isGrounded && verticalVelocity < 0f)
         {
-            verticalVelocity = -2f;
+            verticalVelocity = -0.001f;
         }
         verticalVelocity += gravityScale * gravity * Time.deltaTime;
         characterController.Move(new Vector3(moveSpeed * moveDir.x * Time.deltaTime, verticalVelocity, moveSpeed * moveDir.y * Time.deltaTime));
