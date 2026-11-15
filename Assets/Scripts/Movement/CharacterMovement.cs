@@ -2,19 +2,29 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class MoveCharacter : MonoBehaviour
+public class CharacterMovement : MonoBehaviour
 {
     [SerializeField]
     float moveSpeed;
     [SerializeField]
-    float gravity = -9.81f;
+    float gravity = -0.0981f;
+
+    [SerializeField]
+    float runMultiplyer = 2.0f;
 
     [SerializeField]
     float gravityScale = 1.0f;
+    
+    [SerializeField]
+    public bool running;
     private CharacterController characterController;
     private Camera camera;
     private CameraSettings cameraSettings;
     private float verticalVelocity;
+    private float currentMoveSpeed;
+
+
+
     void Start()
     {
         characterController = this.GetComponent<CharacterController>();
@@ -25,26 +35,15 @@ public class MoveCharacter : MonoBehaviour
 
     private Vector2 moveDir;
 
-    public void OnMove(InputValue value)
+    public void ApplyMoveDirection(Vector2 moveDirection)
     {
-        // var mDir = eventData.moveDir;
-        // switch (mDir) {
-        //     case MoveDirection.Left:
-        //         moveDir.x = -1;
-        //         break;
-        //     case MoveDirection.Right:
-        //         moveDir.x = 1;
-        //         break;
-        //     case MoveDirection.Down:
-        //         moveDir.z = -1;
-        //         break;
-        //     case MoveDirection.Up:
-        //         moveDir.z = 1;
-        //         break;
+        moveDir = moveDirection;
+    }
 
-        // }
-        Debug.Log($"---- Move {value.Get<Vector2>()}");
-        moveDir = value.Get<Vector2>();
+    public void OnShift(InputValue value)
+    {
+        running = value.isPressed;
+        
     }
 
 
@@ -54,8 +53,10 @@ public class MoveCharacter : MonoBehaviour
         {
             verticalVelocity = -0.001f;
         }
+        currentMoveSpeed = running ? moveSpeed * runMultiplyer : moveSpeed;
+        
         verticalVelocity += gravityScale * gravity * Time.deltaTime;
-        characterController.Move(new Vector3(moveSpeed * moveDir.x * Time.deltaTime, verticalVelocity, moveSpeed * moveDir.y * Time.deltaTime));
+        characterController.Move(new Vector3(currentMoveSpeed * moveDir.x * Time.deltaTime, verticalVelocity, currentMoveSpeed * moveDir.y * Time.deltaTime));
         cameraSettings.MoveCameraWithOffsets(characterController.transform.position);
     }
 }
