@@ -16,12 +16,25 @@ MonoBehaviour:
   - speaker: NPC
     text: Mamalva
     type: 1
+    song: {fileID: 0}
     seconds: 2
   - speaker: NPC
     text: Unos hongos
     type: 0
+    song: {fileID: 0}
     seconds: 2
   - speaker: NPC
     text: Pim Pim Pum Pam Pau
     type: 1
+    song: {fileID: 0}
+    seconds: 2
+  - speaker: NPC
+    text: Duele el amor sin ti
+    type: 2
+    song: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    seconds: 2
+  - speaker: NPC
+    text: Pistear
+    type: 2
+    song: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
     seconds: 2

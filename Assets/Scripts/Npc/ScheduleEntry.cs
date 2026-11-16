@@ -9,6 +9,7 @@ public struct ScheduleEntry
     public int minPhase;
     public GameObject target;
     public Conversation conversation;
+    public Song advanceSong;
     public bool Covers(int hour)
     {
         return hour >= startHour && hour < endHour;

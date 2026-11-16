@@ -12,9 +12,10 @@ public enum BubbleType
 [Serializable]
 public struct ConversationLine
 {
-    public string speaker;
+    public Role speaker;
     [TextArea] public string text;
     public BubbleType type;
+    public Song song;
     public float seconds;
 }
 

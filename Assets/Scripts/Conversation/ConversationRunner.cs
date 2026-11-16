@@ -11,7 +11,7 @@ public class ConversationRunner : MonoBehaviour
     [SerializeField] Vector3 bubbleOffset = new(0f, 2f, 0f);
 
     public List<string> journal = new();
-    public List<string> songs = new();
+    public List<Song> songs = new();
 
     private bool listening;
     private bool qPressed;
@@ -20,7 +20,7 @@ public class ConversationRunner : MonoBehaviour
     {
         if (!value.isPressed) return;
         if (listening) qPressed = true;
-        else TryStartListening();
+        else if (Time.timeScale > 0f) TryStartListening();
     }
 
     private void TryStartListening()
@@ -47,9 +47,12 @@ public class ConversationRunner : MonoBehaviour
 
         foreach (var line in conversation.lines)
         {
-            // ponytail: busca al hablante por nombre de GameObject, cambiar a un id cuando los NPCs sean prefabs
-            var speaker = speakers.Find(s => s.name == line.speaker);
-            if (speaker == null) speaker = speakers[0];
+            var speaker = speakers.Find(s => s.role == line.speaker);
+            if (speaker == null)
+            {
+                Debug.LogWarning($"No nearby NPC with role {line.speaker} for line \"{line.text}\"");
+                speaker = speakers[0];
+            }
 
             bubble.transform.position = speaker.transform.position + bubbleOffset;
             bubble.Show(line);
@@ -79,8 +82,17 @@ public class ConversationRunner : MonoBehaviour
 
     private void Collect(ConversationLine line)
     {
-        var list = line.type == BubbleType.Journal ? journal : songs;
-        if (!list.Contains(line.text)) list.Add(line.text);
-        Debug.Log($"Guardado ({line.type}): {line.text}");
+        if (line.type == BubbleType.Journal)
+        {
+            if (!journal.Contains(line.text)) journal.Add(line.text);
+        }
+        else if (line.song == null)
+        {
+            Debug.LogWarning($"Song line \"{line.text}\" has no Song asset assigned");
+        }
+        else if (!songs.Contains(line.song))
+        {
+            songs.Add(line.song);
+        }
     }
 }

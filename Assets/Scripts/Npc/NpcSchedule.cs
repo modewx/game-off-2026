@@ -4,7 +4,8 @@ using System.Collections.Generic;
 public class NpcSchedule : MonoBehaviour
 {
     public List<ScheduleEntry> entries = new();
-    public int startingPhase;
+    public Role role;
+    public int phase;
 
     public int CurrentScheduleIndex
     {
@@ -18,18 +19,12 @@ public class NpcSchedule : MonoBehaviour
         bool found = false;
         foreach (var candidate in entries)
         {
-            if (candidate.Covers(hour))
-            {
-                if (!candidate.Covers(hour) || candidate.minPhase > startingPhase) continue;
-                if (found && candidate.minPhase <= entry.minPhase) continue;
-                entry = candidate;
-                found = true;
-            }
-            return found;
+            if (!candidate.Covers(hour) || candidate.minPhase > phase) continue;
+            if (found && candidate.minPhase <= entry.minPhase) continue;
+            entry = candidate;
+            found = true;
         }
-
-        entry = default;
-        return false;
+        return found;
     }
 
     public bool AdvanceSchedule()

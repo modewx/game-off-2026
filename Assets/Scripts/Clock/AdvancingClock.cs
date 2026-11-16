@@ -10,7 +10,16 @@ public class AdvancingClock : MonoBehaviour
 
     private float accumulatedTime;
 
-    public int Hour => startHour + (int)(accumulatedTime / secondsPerHour);
+    public const int DayOver = -1;
+
+    public int Hour
+    {
+        get
+        {
+            int hour = startHour + (int)(accumulatedTime / secondsPerHour);
+            return hour < 24 ? hour : DayOver;
+        }
+    }
 
     public static AdvancingClock Instance { get; private set; }
 
@@ -21,6 +30,7 @@ public class AdvancingClock : MonoBehaviour
 
     private void Update()
     {
+        if (Hour == DayOver) return;
         accumulatedTime += Time.deltaTime;
         Debug.Log(Hour);
     }
