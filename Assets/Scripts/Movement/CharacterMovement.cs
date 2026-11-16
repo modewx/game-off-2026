@@ -14,7 +14,7 @@ public class CharacterMovement : MonoBehaviour
 
     [SerializeField]
     float gravityScale = 1.0f;
-    
+
     [SerializeField]
     public bool running;
     private CharacterController characterController;
@@ -51,7 +51,7 @@ public class CharacterMovement : MonoBehaviour
     {
         if (characterController.isGrounded && verticalVelocity < 0f)
         {
-            verticalVelocity = -0.001f;
+            verticalVelocity = -0.00f;
         }
         currentMoveSpeed = running ? moveSpeed * runMultiplyer : moveSpeed;
         

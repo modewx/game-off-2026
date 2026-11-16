@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Unity.Behavior;
 using UnityEngine;
 
+[BlackboardEnum]
 public enum BubbleType
 {
     Idle,

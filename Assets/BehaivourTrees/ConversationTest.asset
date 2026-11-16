@@ -32,8 +32,8 @@ MonoBehaviour:
           rid: 8217072972433981611
         BlackboardGroupReferences: []
         Root:
-          rid: 8217072972433981637
-        m_VersionTimestamp: 639303884953307500
+          rid: 8217072972433981649
+        m_VersionTimestamp: 639303929721606550
     - rid: 8217072972433981611
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -53,7 +53,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 0}
-    - rid: 8217072972433981637
+    - rid: 8217072972433981649
       type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -85,7 +85,8 @@ MonoBehaviour:
   - rid: 8217072972433981615
   - rid: 8217072972433981620
   - rid: 8217072972433981626
-  m_VersionTimestamp: 639303884953307500
+  - rid: 8217072972433981645
+  m_VersionTimestamp: 639303929721606550
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 8278854766070543300}
   m_RuntimeGraph: {fileID: -7081540952007724823}
@@ -117,6 +118,15 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Sequence
+    Story: 
+    RuntimeTypeString: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 10181448252506100447
+      m_Value1: 8737116843063128493
+    Variables: []
     NamedChildren: []
     IsPlaceholder: 0
   m_Blackboards: []
@@ -164,7 +174,7 @@ MonoBehaviour:
     - rid: 8217072972433981620
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: -293.8, y: -62.299988}
+        Position: {x: -270.6, y: 272.89996}
         ID:
           m_Value0: 1699364741994800770
           m_Value1: 17044422429814235814
@@ -187,7 +197,8 @@ MonoBehaviour:
         m_IsFloating: 0
         m_NodeModel:
           rid: 8217072972433981620
-        m_Connections: []
+        m_Connections:
+        - rid: 8217072972433981647
     - rid: 8217072972433981622
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -269,6 +280,42 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 
+    - rid: 8217072972433981645
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: -161.79999, y: 128.09999}
+        ID:
+          m_Value0: 6963841435440404051
+          m_Value1: 3524852206899789672
+        Parents: []
+        PortModels:
+        - rid: 8217072972433981646
+        - rid: 8217072972433981647
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 8217072972433981646
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072972433981645
+        m_Connections: []
+    - rid: 8217072972433981647
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072972433981645
+        m_Connections:
+        - rid: 8217072972433981621
 --- !u!114 &2630406284895328008
 MonoBehaviour:
   m_ObjectHideFlags: 0
