@@ -5,7 +5,9 @@ using UnityEngine;
 
 public enum SpriteId
 {
-  JESTER,
+  EMPTY,
+  TEST_1,
+  TEST_2,
 }
 
 [Serializable]

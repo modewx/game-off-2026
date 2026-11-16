@@ -21,7 +21,7 @@ public class SpriteAnimationPlayer : MonoBehaviour
   void Update()
   {
     // Skip playback if the animation is not looping and it is already done.
-    if (!loop && currentFrame >= sprite.spec.frameCount)
+    if (!loop && currentFrame >= sprite.spec.frameCount - 1)
     {
       isPlaying = false;
     }
@@ -47,6 +47,10 @@ public class SpriteAnimationPlayer : MonoBehaviour
   }
   public void Stop()
   {
+    // TODO: this has an interesting edge case where after called it doesn't
+    // visually reset the sprite to the first frame because isPlaying = false
+    // prevents the update loop to be executed. Maybe this should be something
+    // like requestStop that allows 1 more frame to be rendered.
     Reset();
     isPlaying = false;
   }
