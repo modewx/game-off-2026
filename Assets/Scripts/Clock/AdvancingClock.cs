@@ -1,7 +1,7 @@
 using UnityEngine;
 
 
-public class GameClock : MonoBehaviour
+public class AdvancingClock : MonoBehaviour
 {
     
     [SerializeField]
@@ -18,7 +18,7 @@ public class GameClock : MonoBehaviour
     public int Hour => startHour + (int)(accumulatedTime / secondsPerHour);
 
     //GameClock.Instance.Hour.
-    public static GameClock Instance { get; private set; }
+    public static AdvancingClock Instance { get; private set; }
 
 
     void Awake()

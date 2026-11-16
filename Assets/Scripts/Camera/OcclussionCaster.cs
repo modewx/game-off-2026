@@ -18,8 +18,11 @@ public class OcclussionCaster : MonoBehaviour
     {
         foreach (var point in raycastPoints)
         {
-            var d = camera.transform.position - point;
-            //RaycastCommand
+            var pointWorld = this.transform.TransformPoint(point);
+            var d = camera.transform.position - pointWorld;
+            RaycastHit raycastHit;
+            var len = d.magnitude;
+            ///Physics.RaycastAll(pointWorld, camera.transform)
         }
     }
 

@@ -1,0 +1,520 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-2923153199224963851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db920e62f70f420bb33c771449926fa4, type: 3}
+  m_Name: NpcTest
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraph
+  Graphs:
+  - rid: 8217072967381680128
+  m_DebugInfo: {fileID: 1119834428676883909}
+  m_WasCompileWithPlaceholderNode: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 8217072967381680128
+      type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        AuthoringAssetID:
+          m_Value0: 7796888337140994353
+          m_Value1: 17737099734673767961
+        m_DebugInfo: {fileID: 1119834428676883909}
+        BlackboardReference:
+          rid: 8217072967381680129
+        BlackboardGroupReferences: []
+        Root:
+          rid: 8217072967381680265
+        m_VersionTimestamp: 639303568141011640
+    - rid: 8217072967381680129
+      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Blackboard:
+          rid: 8217072967381680131
+        m_Source: {fileID: 6902076040598301805}
+    - rid: 8217072967381680131
+      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Variables:
+        - rid: 8217072967381680150
+        - rid: 8217072967381680151
+    - rid: 8217072967381680150
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680151
+      type: {class: 'BlackboardVariable`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3222529109263979363
+          m_Value1: 16346957208626956021
+        Name: NpcSchedule
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680265
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 1113030055925980554
+          m_Value1: 3820913373750929842
+        Graph:
+          rid: 8217072967381680128
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 8217072967381680266
+        Repeat: 0
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 8217072967381680266
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16439702087319292176
+          m_Value1: 17371492210626805207
+        Graph:
+          rid: 8217072967381680128
+        m_Parent:
+          rid: 8217072967381680265
+        m_Children:
+        - rid: 8217072967381680267
+        - rid: 8217072967381680268
+        m_RegisteredObservers: []
+    - rid: 8217072967381680267
+      type: {class: DoScheduleAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 16439702087319292176
+          m_Value1: 17371492210626805207
+        Graph:
+          rid: 8217072967381680128
+        m_Parent:
+          rid: 8217072967381680266
+        Schedule:
+          rid: 8217072967381680151
+    - rid: 8217072967381680268
+      type: {class: SwitchComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16250978887766624985
+          m_Value1: 7707121600418755251
+        Graph:
+          rid: 8217072967381680128
+        m_Parent:
+          rid: 8217072967381680266
+        m_Children: []
+        m_RegisteredObservers: []
+        EnumVariable:
+          rid: 8217072967381680269
+    - rid: 8217072967381680269
+      type: {class: 'BlackboardVariable`1[[System.Enum, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+--- !u!114 &-1103260188134175133
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dd922ae02c94c87a66e46a10a7319b9, type: 3}
+  m_Name: NpcTest Blackboard
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
+  AssetID:
+    m_Value0: 7796888337140994353
+    m_Value1: 17737099734673767961
+  m_Variables:
+  - rid: 8217072967381680133
+  - rid: 8217072967381680144
+  m_VersionTimestamp: 639303554420294850
+  m_CommandBuffer:
+    m_Commands: []
+  m_RuntimeBlackboardAsset: {fileID: 6902076040598301805}
+  references:
+    version: 2
+    RefIds:
+    - rid: 8217072967381680133
+      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680144
+      type: {class: 'TypedVariableModel`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3222529109263979363
+          m_Value1: 16346957208626956021
+        Name: NpcSchedule
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bad8f2220607dac4db5082ff333fafb8, type: 3}
+  m_Name: NpcTest
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorAuthoringGraph
+  Blackboard: {fileID: -1103260188134175133}
+  m_Description: 
+  m_Nodes:
+  - rid: 8217072967381680134
+  - rid: 8217072967381680137
+  - rid: 8217072967381680223
+  - rid: 8217072967381680250
+  m_VersionTimestamp: 639303568141011640
+  m_SerializedVersion: 3
+  m_DebugInfo: {fileID: 1119834428676883909}
+  m_RuntimeGraph: {fileID: -2923153199224963851}
+  AssetID:
+    m_Value0: 7796888337140994353
+    m_Value1: 17737099734673767961
+  Story:
+    Story: 
+    StoryVariableNames: []
+    Variables: []
+  m_NodeModelsInfo:
+  - Name: On Start
+    Story: 
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3335272451348827663
+      m_Value1: 11549843281177505721
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: AdvanceSchedule
+    Story: 'Advance [Npc] Schedule [Index]'
+    RuntimeTypeString: AdvanceScheduleAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 14868607775075237691
+      m_Value1: 3579513949780672215
+    Variables:
+    - Name: NpcSchedule
+      Type:
+        m_SerializableType: NpcSchedule, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: DoScheduleAction
+    Story: 'Do [Schedule]'
+    RuntimeTypeString: DoScheduleAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 4808727277509184684
+      m_Value1: 6157461026452000259
+    Variables:
+    - Name: Schedule
+      Type:
+        m_SerializableType: NpcSchedule, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Switch
+    Story: 
+    RuntimeTypeString: Unity.Behavior.SwitchComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 7697158487413557231
+      m_Value1: 14836087705204215232
+    Variables:
+    - Name: EnumVariable
+      Type:
+        m_SerializableType: Unity.Behavior.BlackboardVariable, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  m_Blackboards: []
+  m_MainBlackboardAuthoringAsset: {fileID: -1103260188134175133}
+  m_CommandBuffer:
+    m_Commands: []
+  m_SubgraphsInfo: []
+  m_BlackboardMissingManagedRef: 0
+  m_GraphMissingManagedRef: 0
+  m_HasMissingTypeInManagedRef: 0
+  m_EnumDependencyCache:
+    Entries: []
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 8217072967381680134
+      type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 0, y: 0}
+        ID:
+          m_Value0: 1113030055925980554
+          m_Value1: 3820913373750929842
+        Parents: []
+        PortModels:
+        - rid: 8217072967381680135
+        NodeType:
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3335272451348827663
+          m_Value1: 11549843281177505721
+        m_FieldValues: []
+        Repeat: 0
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 8217072967381680135
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072967381680134
+        m_Connections:
+        - rid: 8217072967381680224
+    - rid: 8217072967381680137
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 3.0000129, y: 208.90005}
+        ID:
+          m_Value0: 2322668579678805590
+          m_Value1: 16308886207067245461
+        Parents: []
+        PortModels:
+        - rid: 8217072967381680138
+        - rid: 8217072967381680139
+        NodeType:
+          m_SerializableType: AdvanceScheduleAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 14868607775075237691
+          m_Value1: 3579513949780672215
+        m_FieldValues:
+        - rid: 8217072967381680140
+    - rid: 8217072967381680138
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072967381680137
+        m_Connections: []
+    - rid: 8217072967381680139
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072967381680137
+        m_Connections: []
+    - rid: 8217072967381680140
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: NpcSchedule
+        Type:
+          m_SerializableType: NpcSchedule, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217072967381680141
+        LinkedVariable:
+          rid: 8217072967381680153
+    - rid: 8217072967381680141
+      type: {class: 'BlackboardVariable`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680153
+      type: {class: 'TypedVariableModel`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3222529109263979363
+          m_Value1: 16346957208626956021
+        Name: NpcSchedule
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680223
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: -0.19994795, y: 111.29997}
+        ID:
+          m_Value0: 16439702087319292176
+          m_Value1: 17371492210626805207
+        Parents: []
+        PortModels:
+        - rid: 8217072967381680224
+        - rid: 8217072967381680225
+        NodeType:
+          m_SerializableType: DoScheduleAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 4808727277509184684
+          m_Value1: 6157461026452000259
+        m_FieldValues:
+        - rid: 8217072967381680226
+    - rid: 8217072967381680224
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072967381680223
+        m_Connections:
+        - rid: 8217072967381680135
+    - rid: 8217072967381680225
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072967381680223
+        m_Connections:
+        - rid: 8217072967381680251
+    - rid: 8217072967381680226
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Schedule
+        Type:
+          m_SerializableType: NpcSchedule, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217072967381680227
+        LinkedVariable:
+          rid: 8217072967381680229
+    - rid: 8217072967381680227
+      type: {class: 'BlackboardVariable`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680229
+      type: {class: 'TypedVariableModel`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3222529109263979363
+          m_Value1: 16346957208626956021
+        Name: NpcSchedule
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680250
+      type: {class: SwitchNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 188.59998, y: 132.90001}
+        ID:
+          m_Value0: 16250978887766624985
+          m_Value1: 7707121600418755251
+        Parents: []
+        PortModels:
+        - rid: 8217072967381680251
+        NodeType:
+          m_SerializableType: Unity.Behavior.SwitchComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 7697158487413557231
+          m_Value1: 14836087705204215232
+        m_FieldValues:
+        - rid: 8217072967381680254
+        m_Mode: 0
+    - rid: 8217072967381680251
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 8217072967381680250
+        m_Connections:
+        - rid: 8217072967381680225
+    - rid: 8217072967381680254
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: EnumVariable
+        Type:
+          m_SerializableType: System.Enum, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 8217072967381680255
+        LinkedVariable:
+          rid: -2
+    - rid: 8217072967381680255
+      type: {class: 'BlackboardVariable`1[[System.Enum, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+--- !u!114 &1119834428676883909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b27bb6d9a2c8d540a10dff10acc543e, type: 3}
+  m_Name: NpcTest Debug Info
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphDebugInfo
+  m_CodeBreakPointsList: []
+--- !u!114 &6902076040598301805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
+  m_Name: NpcTest Blackboard
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
+  VersionTimestamp: 639303554420294850
+  AssetID:
+    m_Value0: 7796888337140994353
+    m_Value1: 17737099734673767961
+  m_Blackboard:
+    m_Variables:
+    - rid: 8217072967381680136
+    - rid: 8217072967381680148
+  m_SharedBlackboardVariableGuids: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 8217072967381680136
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 8217072967381680148
+      type: {class: 'BlackboardVariable`1[[NpcSchedule, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3222529109263979363
+          m_Value1: 16346957208626956021
+        Name: NpcSchedule
+        m_Value: {fileID: 0}
