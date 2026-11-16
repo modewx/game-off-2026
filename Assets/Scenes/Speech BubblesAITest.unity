@@ -2085,7 +2085,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!64 &1465188097
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2924,6 +2924,38 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6678951785978539255, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.0869235
+      objectReference: {fileID: 0}
+    - target: {fileID: -6678951785978539255, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6678951785978539255, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.4646997
+      objectReference: {fileID: 0}
+    - target: {fileID: -6678951785978539255, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7.9666
+      objectReference: {fileID: 0}
+    - target: {fileID: -5019788275174670386, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.0869235
+      objectReference: {fileID: 0}
+    - target: {fileID: -5019788275174670386, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.1862
+      objectReference: {fileID: 0}
+    - target: {fileID: -5019788275174670386, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.87
+      objectReference: {fileID: 0}
+    - target: {fileID: -5019788275174670386, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.5
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
       propertyPath: m_Name
