@@ -6,13 +6,13 @@ using UnityEngine.PlayerLoop;
 [ExecuteAlways]
 public class Sprite : MonoBehaviour
 {
-    [SerializeField] private float worldHeight;
+    [SerializeField] private float worldHeight = 1f;
     private float worldWidth = 0.0f;
     private float aspectRatio = 1.0f;
-    private Mesh mesh;
-    public SpriteSpecs specs;
     public SpriteId id = SpriteId.EMPTY;
-    public SpriteSpec spec;
+    private Mesh mesh;
+    private SpriteSpecs specs;
+    [HideInInspector] public SpriteSpec spec;
     // Keep a vertices array because mesh.vertices is a custom getter that
     // returns a new copy of the array and not a reference so it cannot be
     // modified in place.
@@ -32,6 +32,12 @@ public class Sprite : MonoBehaviour
 
     public void SetSpriteSheet(SpriteId id)
     {
+      if (specs == null || id == SpriteId.EMPTY)
+      {
+        Debug.LogError(
+            $"Failed to set spritesheet '{id}' on object '{this.gameObject.name}'");
+        return;
+      }
       this.id = id;
       spec = specs.Get(this.id);
 
@@ -46,15 +52,18 @@ public class Sprite : MonoBehaviour
 
     private void Init()
     {
-      specs = GameObject.Find("SpriteSpecs").GetComponent<SpriteSpecs>();
-      if (id != SpriteId.EMPTY)
+      specs = FindAnyObjectByType<SpriteSpecs>();
+      if (specs == null)
       {
-        SetSpriteSheet(id);    
+        Debug.LogError("Failed to find global object with 'SpriteSpecs component in scene.");
+        return;
       }
-      else
-      {
+      SetSpriteSheet(id);
 #if UNITY_EDITOR
-        // This is a hack to let us reset the mesh in the editor.
+      // Debugging option/hack to clear the mesh of a sprite by setting it to
+      // SpriteId.EMPTY.
+      if (id == SpriteId.EMPTY)
+      {
         var meshToDestroy = mesh;
         mesh = null;
         GetComponent<MeshFilter>().sharedMesh = null;
@@ -65,8 +74,8 @@ public class Sprite : MonoBehaviour
             DestroyImmediate(meshToDestroy);
           }
         };
-#endif
       }
+#endif
     }
 
     private void UpdateMesh()

@@ -13,17 +13,20 @@ public enum SpriteId
 [Serializable]
 public class SpriteSpec
 {
-  [SerializeField] public int cols;
-  [SerializeField] public int rows;
-  [SerializeField] public int frameCount;
-  [SerializeField] public float fps;
-  [SerializeField] public string path;
+  [SerializeField] public int cols = 1;
+  [SerializeField] public int rows = 1;
+  [SerializeField] public int frameCount = 1;
+  [SerializeField] public float fps = 12;
+  [SerializeField] public string path = "Assets/Textures/...";
   public float frameWidth = 0f;
   public float frameHeight = 0f;
   public Texture2D sprite;
 
   public void LoadSprite()
   {
+    // TODO: do we need to run this in game init? Seems like it but it is
+    // working right now, I think because the assignments happen in the editor
+    // and then the runtime just runs based on those?
 #if UNITY_EDITOR
     TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
     int originalWidth, originalHeight;
