@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class NpcSchedule : MonoBehaviour
 {
     public List<ScheduleEntry> entries = new();
+    public int startingPhase;
 
     public int CurrentScheduleIndex
     {
@@ -13,13 +14,18 @@ public class NpcSchedule : MonoBehaviour
 
     public bool TryGetEntry(int hour, out ScheduleEntry entry)
     {
+        entry = default;
+        bool found = false;
         foreach (var candidate in entries)
         {
             if (candidate.Covers(hour))
             {
+                if (!candidate.Covers(hour) || candidate.minPhase > startingPhase) continue;
+                if (found && candidate.minPhase <= entry.minPhase) continue;
                 entry = candidate;
-                return true;
+                found = true;
             }
+            return found;
         }
 
         entry = default;
