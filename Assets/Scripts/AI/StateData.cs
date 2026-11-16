@@ -1,3 +1,8 @@
+using System;
+using UnityEngine;
+using Unity.Behavior;
+
+[BlackboardEnum]
 public enum EmotionalState
 {
     Neutral,
@@ -6,6 +11,7 @@ public enum EmotionalState
     Angry,
 }
 
+[BlackboardEnum]
 public enum Role
 {
     Default = 0,
@@ -23,6 +29,15 @@ public enum Role
     Devil = 12
 }
 
+[BlackboardEnum]
+public enum Conciousness
+{
+    Awake,
+    Sleep,
+    Unconciouss
+}
+
+[BlackboardEnum]
 public enum NavigationState
 {
     Idle,
@@ -30,16 +45,30 @@ public enum NavigationState
     Talking
 }
 
-public class InternalStateData
+[Serializable]
+public struct InternalStateData
 {
     public EmotionalState variableDeFelicidad;
     public NavigationState navigationState;
     public Role role;
-    public bool possessed = false;
-    public float TimerTargetSeconds = 0.0f;
-
-    public bool shifgrethorBroken = false;
+    public bool possessed;
+    public float TimerTargetSeconds;
+    public bool shifgrethorBroken;
     private float timerAccumulationSeconds;
+
+    // public InternalStateData()
+    // {
+    //     navigationState = NavigationState.Idle;
+    //     variableDeFelicidad = EmotionalState.Neutral;
+    //     role = Role.Default;
+        
+
+    //     possessed = false;
+
+    //     TimerTargetSeconds = 0.0f;
+    //     timerAccumulationSeconds = 0.0f;
+    //     shifgrethorBroken = false;
+    // }
 
     //private  
     public void AdvanceTimer(float deltaTime)

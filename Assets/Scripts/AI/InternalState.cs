@@ -3,9 +3,7 @@ using UnityEngine;
 public class InternalState : MonoBehaviour
 {
     [SerializeField]
-    public EmotionalState variableDeFelicidad;
-
-
+    public InternalStateData InternalStateData;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
