@@ -11,51 +11,24 @@ public partial class DoScheduleAction : Action
 {
     [SerializeReference] public BlackboardVariable<NpcSchedule> Schedule;
 
-    private ScheduleEntry schedule;
-    private bool validSchedule;
-
     private NavMeshAgent navmeshAgent;
+    private GameObject currentTarget;
 
     protected override Status OnStart()
     {
-        validSchedule = Schedule.Value.TryGetEntry(Schedule.Value.GetCurrentHour(), out ScheduleEntry schedule);
         navmeshAgent = Schedule.Value.GetComponent<NavMeshAgent>();
-        if (validSchedule)
-        {
-
-            navmeshAgent.destination = schedule.target.transform.position;
-            return Status.Running;
-        }
-        else
-        {
-            return Status.Failure;
-        }
-
-
+        currentTarget = null;
+        return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        if (navmeshAgent.pathPending && navmeshAgent.pathStatus != NavMeshPathStatus.PathInvalid)
+        var npc = Schedule.Value;
+        if (npc.TryGetEntry(npc.GetCurrentHour(), out var entry) && entry.target != currentTarget)
         {
-
-            Debug.Log($"----- Continuing Route: agent.pathPending {navmeshAgent.pathPending}");
-            Debug.Log($"----- agent.pathPending {navmeshAgent.pathStatus.ToString()}");
-            if (navmeshAgent.pathStatus == NavMeshPathStatus.PathComplete)
-            {
-                return Status.Success;
-            }
-            return Status.Running;
+            currentTarget = entry.target;
+            navmeshAgent.destination = currentTarget.transform.position;
         }
-        else
-        {
-            return Status.Failure;
-        }
-    }
-
-    protected override void OnEnd()
-    {
-
+        return Status.Running;
     }
 }
-

@@ -1,23 +1,14 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Linq;
 
 public class NpcSchedule : MonoBehaviour
 {
     public List<ScheduleEntry> entries = new();
 
-    private AdvancingClock clock;
-
     public int CurrentScheduleIndex
     {
         private set;
         get;
-    }
-
-    public void OnStart()
-    {
-        clock = GameObject.Find("WorldClock").GetComponent<AdvancingClock>();
-        Reset();
     }
 
     public bool TryGetEntry(int hour, out ScheduleEntry entry)
@@ -48,7 +39,7 @@ public class NpcSchedule : MonoBehaviour
 
     public int GetCurrentHour()
     {
-        return clock.Hour;
+        return AdvancingClock.Instance.Hour;
     }
 
     public void Reset()
