@@ -333,7 +333,7 @@ Transform:
   m_GameObject: {fileID: 1515486875}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalPosition: {x: 0, y: 1, z: -3.99}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -383,6 +383,185 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!43 &1879710533
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 12
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 6
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 4
+    localAABB:
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0.5, y: 0.5, z: 0}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 0
+  m_KeepIndices: 0
+  m_IndexFormat: 0
+  m_IndexBuffer: 000002000100010002000300y
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 4
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 4
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 40
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 192
+    _typelessdata: 000000bf000000bf000000000000000000000000000080bf0000803f0000000000000000000080bf00000000000000000000003f000000bf000000000000000000000000000080bf0000803f0000000000000000000080bf0000803f00000000000000bf0000003f000000000000000000000000000080bf0000803f0000000000000000000080bf000000000000803f0000003f0000003f000000000000000000000000000080bf0000803f0000000000000000000080bf0000803f0000803f
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0.5, y: 0.5, z: 0}
+  m_CookingOptions: 30
+  m_PreBakeConvexCollisionMesh: 0
+  m_PreBakeTriangleCollisionMesh: 0
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
 --- !u!21 &1962540076
 Material:
   serializedVersion: 8
@@ -452,7 +631,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Sprite:
-        m_Texture: {fileID: 2800000, guid: 3f0f9a1baaedc43dbb6731f5af6b2653, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1921643e0a7944a60bc25868a401af5a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SpriteNormal:
+        m_Texture: {fileID: 2800000, guid: 724f27bac1c9687409b5cd6737a03dbf, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -477,7 +660,7 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _Cols: 5
+    - _Cols: 1
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -495,7 +678,7 @@ Material:
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _Rows: 5
+    - _Rows: 1
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Smoothness: 0.5
@@ -570,6 +753,50 @@ PrefabInstance:
       propertyPath: m_Name
       value: Sprite
       objectReference: {fileID: 0}
+    - target: {fileID: 5220809670503176443, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 1879710533}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: id
+      value: jester
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.cols
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.path
+      value: Assets/Textures/Characters/Jester/jester_perspective.png
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.rows
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.sprite
+      value: 
+      objectReference: {fileID: 2800000, guid: 1921643e0a7944a60bc25868a401af5a, type: 3}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: worldHeight
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.frameCount
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.frameWidth
+      value: 1024
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.frameHeight
+      value: 1024
+      objectReference: {fileID: 0}
+    - target: {fileID: 7855751107854475735, guid: 518cc69c29e86431089074d26e968057, type: 3}
+      propertyPath: spec.spriteNormalMap
+      value: 
+      objectReference: {fileID: 2800000, guid: 724f27bac1c9687409b5cd6737a03dbf, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -585,14 +812,30 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: specs.Array.size
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: specs.Array.data[0].key
-      value: 1
+      value: test1
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].key
+      value: test2
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].key
+      value: jester
       objectReference: {fileID: 0}
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: specs.Array.data[0].value.fps
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.fps
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.fps
       value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
@@ -608,9 +851,41 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.cols
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.path
+      value: Assets/Textures/Characters/Test/test2.png
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.rows
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.cols
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.path
+      value: Assets/Textures/Characters/Jester/jester_perspective.png
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.rows
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: specs.Array.data[0].value.sprite
       value: 
       objectReference: {fileID: 2800000, guid: 77b4b9e24893c4d519cfa3f701709700, type: 3}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.sprite
+      value: 
+      objectReference: {fileID: 2800000, guid: 3f0f9a1baaedc43dbb6731f5af6b2653, type: 3}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.sprite
+      value: 
+      objectReference: {fileID: 2800000, guid: 1921643e0a7944a60bc25868a401af5a, type: 3}
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: specs.Array.data[0].value.frameCount
       value: 20
@@ -620,9 +895,37 @@ PrefabInstance:
       value: 274.2857
       objectReference: {fileID: 0}
     - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.frameCount
+      value: 23
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.frameWidth
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.frameCount
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.frameWidth
+      value: 1024
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: specs.Array.data[0].value.frameHeight
       value: 219.33333
       objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[1].value.frameHeight
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.frameHeight
+      value: 1024
+      objectReference: {fileID: 0}
+    - target: {fileID: 131680017717685365, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
+      propertyPath: specs.Array.data[2].value.spriteNormalMap
+      value: 
+      objectReference: {fileID: 2800000, guid: 724f27bac1c9687409b5cd6737a03dbf, type: 3}
     - target: {fileID: 6122371256933048714, guid: f9e90869e8a4c4120ae18106b25b784e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
