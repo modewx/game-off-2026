@@ -8,6 +8,8 @@ public class NavigationTarget : MonoBehaviour
         
     }
 
+
+
     // Update is called once per frame
     void Update()
     {

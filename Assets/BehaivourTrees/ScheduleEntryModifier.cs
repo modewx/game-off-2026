@@ -18,10 +18,10 @@ public partial class ScheduleEntryModifier : Modifier
 
     private NpcSchedule m_Schedule;
     private GameObject m_Target;          // the object found from the Target name
-    private Conversation m_Conversation;  // the nodes below add their lines to this
+    private Conversation m_Conversation;  // set by a Conversation Interaction below this node
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
 
-    public void AddLine(ConversationLine line) => m_Conversation.lines.Add(line);
+    public void SetConversation(Conversation conversation) => m_Conversation = conversation;
 
     protected override Status OnStart()
     {
@@ -39,8 +39,7 @@ public partial class ScheduleEntryModifier : Modifier
             return Status.Failure;
         }
 
-        m_Conversation = ScriptableObject.CreateInstance<Conversation>();
-        GiveTo(Child); // before any node below runs
+        NodeContext.HandDown<IUsesScheduleEntry>(this, user => user.SetScheduleEntry(this)); // before any node below runs
         return Child == null ? AddToSchedule(Status.Success) : Finish(StartNode(Child));
     }
 
@@ -61,27 +60,6 @@ public partial class ScheduleEntryModifier : Modifier
         return target != null;
     }
 
-    // Hands this entry to every node below that implements IUsesScheduleEntry.
-    // Stops at a nested Schedule Entry, which hands down its own.
-    private void GiveTo(Node node)
-    {
-        if (node == null || node is ScheduleEntryModifier) return;
-        if (node is IUsesScheduleEntry user) user.SetScheduleEntry(this);
-
-        switch (node)
-        {
-            case Composite composite:
-                foreach (Node child in composite.Children) GiveTo(child);
-                break;
-            case Modifier modifier:
-                GiveTo(modifier.Child);
-                break;
-            case Join join:
-                GiveTo(join.Child);
-                break;
-        }
-    }
-
     protected override Status OnUpdate() => Finish(Child.CurrentStatus);
 
     // Wait for the nodes below to add their lines, then add the finished entry.
@@ -90,12 +68,6 @@ public partial class ScheduleEntryModifier : Modifier
 
     private Status AddToSchedule(Status result)
     {
-        if (m_Conversation.lines.Count == 0)
-        {
-            UnityEngine.Object.Destroy(m_Conversation);
-            m_Conversation = null; // your runner and SongMenu already skip entries with no conversation
-        }
-
         ScheduleEntry entry = Resolve();
         entry.conversation = m_Conversation;
         m_Schedule.entries.Add(entry);

@@ -80,11 +80,15 @@ public struct InternalStateData : IEquatable<InternalStateData>
 {
     public string conversationNodeId;
     public string navigationTargetId;
+    public string routine;   // id of the rule being followed
+    public string cameFrom;  // the rule followed before it
     public EmotionalState variableDeFelicidad;
     public NavigationState navigationState;
     public InteractState interactState;
     public Role characterRole;
     public Role physicalRole;
+
+    public int hour;
 
     public bool possessed;
     public bool shifgrethorBroken;
@@ -110,6 +114,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
     {
         conversationNodeId ??= string.Empty;
         navigationTargetId ??= string.Empty;
+        routine ??= string.Empty;
+        cameFrom ??= string.Empty;
         songsListened ??= new List<ListenRegister>();
         conversationsSeen ??= new List<string>();
         facts ??= new List<Fact>();
@@ -162,11 +168,14 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public bool Equals(InternalStateData other) =>
         Text(conversationNodeId) == Text(other.conversationNodeId)
         && Text(navigationTargetId) == Text(other.navigationTargetId)
+        && Text(routine) == Text(other.routine)
+        && Text(cameFrom) == Text(other.cameFrom)
         && variableDeFelicidad == other.variableDeFelicidad
         && navigationState == other.navigationState
         && interactState == other.interactState
         && characterRole == other.characterRole
         && physicalRole == other.physicalRole
+        && hour == other.hour
         && possessed == other.possessed
         && shifgrethorBroken == other.shifgrethorBroken
         && SameItems(songsListened, other.songsListened)
@@ -185,11 +194,14 @@ public struct InternalStateData : IEquatable<InternalStateData>
         var hash = new HashCode();
         hash.Add(Text(conversationNodeId));
         hash.Add(Text(navigationTargetId));
+        hash.Add(Text(routine));
+        hash.Add(Text(cameFrom));
         hash.Add(variableDeFelicidad);
         hash.Add(navigationState);
         hash.Add(interactState);
         hash.Add(characterRole);
         hash.Add(physicalRole);
+        hash.Add(hour);
         hash.Add(possessed);
         hash.Add(shifgrethorBroken);
         AddItems(ref hash, songsListened);
