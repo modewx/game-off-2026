@@ -23,6 +23,22 @@ public class ConversationRunner : MonoBehaviour
         else if (Time.timeScale > 0f) TryStartListening();
     }
 
+     public void TryStartListenin2g()
+    {
+        Conversation conversation = null;
+        var speakers = new List<NpcSchedule>();
+
+        foreach (var npc in FindObjectsByType<NpcSchedule>(FindObjectsSortMode.None))
+        {
+            if (Vector3.Distance(npc.transform.position, transform.position) > listenRadius) continue;
+            if (!npc.TryGetEntry(npc.GetCurrentHour(), out var entry) || entry.conversation == null) continue;
+            if (conversation == null) conversation = entry.conversation;
+            if (entry.conversation == conversation) speakers.Add(npc);
+        }
+
+        if (conversation != null) StartCoroutine(Listen(conversation, speakers));
+    }
+
     private void TryStartListening()
     {
         Conversation conversation = null;

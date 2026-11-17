@@ -24,6 +24,7 @@ public struct ConversationLine
 [CreateAssetMenu(menuName = "Game/Conversation")]
 public class Conversation : ScriptableObject
 {
+    public string id = "";
     public Role speaker = Role.Default;
     public float secondsSpeaking = 2.5f;
     public List<ConversationLine> lines = new();
