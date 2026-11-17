@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MAT_Rug_pbr
+    second: {fileID: 2100000, guid: f600005335412e444a94b6b6dc28cb65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MAT_blocking_standardSurface
     second: {fileID: 2100000, guid: ff9487cbebb7c66458bca0adf5c26c7f, type: 2}
   - first:
