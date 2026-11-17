@@ -9,7 +9,7 @@ public class Sprite : MonoBehaviour
     [SerializeField] private float worldHeight = 1f;
     private float worldWidth = 0.0f;
     private float aspectRatio = 1.0f;
-    public SpriteId id = SpriteId.EMPTY;
+    public string id = "";
     private Mesh mesh;
     private SpriteSpecs specs;
     [HideInInspector] public SpriteSpec spec;
@@ -18,11 +18,16 @@ public class Sprite : MonoBehaviour
     // modified in place.
     private Vector3[] vertices = new Vector3[4];
 
-    // Update the mesh after there have been changes to the properties of the component. 
+#if UNITY_EDITOR
+    // Update the mesh after there have been changes to the properties of the component. Note that
+    // this code actually runs twice when using the play mode editor because both onValidate and
+    // Start run together. It is a nice to be able to change sprites while the game is playing
+    // but if it causes trouble it is safe to add `if (Applicate.isPlaying) return;`.
     void OnValidate()
     {
       Init();
     }
+#endif
 
     // Update the mesh on Start to set it up when the game boots up.
     void Start()
@@ -30,11 +35,11 @@ public class Sprite : MonoBehaviour
       Init();
     }
 
-    public void SetSpriteSheet(SpriteId id)
+    public void SetSpriteSheet(string id)
     {
-      if (specs == null || id == SpriteId.EMPTY)
+      if (specs == null || id == null || id == "")
       {
-        Debug.LogError(
+        Debug.LogWarning(
             $"Failed to set spritesheet '{id}' on object '{this.gameObject.name}'");
         return;
       }
@@ -48,6 +53,7 @@ public class Sprite : MonoBehaviour
       material.SetFloat("_Rows", spec.rows);
       material.SetFloat("_FrameIndex", 0);
       material.SetTexture("_Sprite", spec.sprite);
+      material.SetTexture("_SpriteNormal", spec.spriteNormalMap);
     }
 
     private void Init()
@@ -55,14 +61,13 @@ public class Sprite : MonoBehaviour
       specs = FindAnyObjectByType<SpriteSpecs>();
       if (specs == null)
       {
-        Debug.LogError("Failed to find global object with 'SpriteSpecs component in scene.");
+        Debug.LogWarning("Failed to find global object with 'SpriteSpecs component in scene.");
         return;
       }
       SetSpriteSheet(id);
 #if UNITY_EDITOR
-      // Debugging option/hack to clear the mesh of a sprite by setting it to
-      // SpriteId.EMPTY.
-      if (id == SpriteId.EMPTY)
+      // Debugging option/hack to clear the mesh of a sprite by setting it to empty string "".
+      if (id == "")
       {
         var meshToDestroy = mesh;
         mesh = null;
@@ -100,8 +105,6 @@ public class Sprite : MonoBehaviour
           new Vector2(0f, 1f),
           new Vector2(1f, 1f),
         };
-        mesh.RecalculateNormals();
-        // mesh.RecalculateTangents();
       }
       // Resize plane to match the aspect ratio of the sprite and scale to the desired world
       // height.
@@ -114,6 +117,9 @@ public class Sprite : MonoBehaviour
       vertices[1].Set(halfW, -halfH, 0f);
       vertices[2].Set(-halfW, halfH, 0f);
       vertices[3].Set(halfW, halfH, 0f);
+      mesh.vertices = vertices;
+      mesh.RecalculateNormals();
+      mesh.RecalculateTangents();
   }
 
   private void OnDestroy()
