@@ -3,13 +3,6 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-public enum SpriteId
-{
-  EMPTY,
-  TEST_1,
-  TEST_2,
-}
-
 [Serializable]
 public class SpriteSpec
 {
@@ -21,6 +14,7 @@ public class SpriteSpec
   public float frameWidth = 0f;
   public float frameHeight = 0f;
   public Texture2D sprite;
+  public Texture2D spriteNormalMap;
 
   public void LoadSprite()
   {
@@ -29,12 +23,12 @@ public class SpriteSpec
     // and then the runtime just runs based on those?
 #if UNITY_EDITOR
     TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-    int originalWidth, originalHeight;
     if (importer == null)
     {
-      Debug.LogError("Failed to create importer: " + path);
+      Debug.LogError("Failed to create importer for sprite: " + path);
       return;
     }
+    int originalWidth, originalHeight;
     importer.GetSourceTextureWidthAndHeight(out originalWidth, out originalHeight);
     frameWidth = (float)originalWidth / cols;
     frameHeight = (float)originalHeight / rows;
@@ -46,8 +40,8 @@ public class SpriteSpec
 [ExecuteAlways]
 public class SpriteSpecs : MonoBehaviour
 {
-  [SerializeField] private Dictionary<SpriteId, SpriteSpec> specs =
-      new Dictionary<SpriteId, SpriteSpec>();
+  [SerializeField] private Dictionary<string, SpriteSpec> specs =
+      new Dictionary<string, SpriteSpec>();
 
   void Start()
   {
@@ -67,7 +61,7 @@ public class SpriteSpecs : MonoBehaviour
     }
   }
 
-  public SpriteSpec Get(SpriteId id)
+  public SpriteSpec Get(string id)
   {
       return specs[id];
   }

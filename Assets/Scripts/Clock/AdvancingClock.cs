@@ -2,15 +2,13 @@ using UnityEngine;
 
 public class AdvancingClock : MonoBehaviour
 {
-    [SerializeField]
-    int startHour = 8;
+    public const int DayOver = -1;
+    public static AdvancingClock Instance { get; private set; }
 
-    [SerializeField]
-    float secondsPerHour = 30f;
+    [SerializeField] int startHour = 8;
+    [SerializeField] float secondsPerHour = 30f;
 
     private float accumulatedTime;
-
-    public const int DayOver = -1;
 
     public int Hour
     {
@@ -21,17 +19,10 @@ public class AdvancingClock : MonoBehaviour
         }
     }
 
-    public static AdvancingClock Instance { get; private set; }
+    void Awake() => Instance = this;
 
-    void Awake()
+    void Update()
     {
-        Instance = this;
-    }
-
-    private void Update()
-    {
-        if (Hour == DayOver) return;
-        accumulatedTime += Time.deltaTime;
-        Debug.Log(Hour);
+        if (CharacterTime.World == TimeState.Running && Hour != DayOver) accumulatedTime += Time.deltaTime;
     }
 }

@@ -9,6 +9,7 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] Color idleColor = Color.white;
     [SerializeField] Color journalColor = new(0.55f, 0.75f, 1f);
     [SerializeField] Color songColor = new(1f, 0.5f, 0.5f);
+    [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
 
     public void Show(ConversationLine line)
     {
@@ -17,6 +18,7 @@ public class SpeechBubble : MonoBehaviour
         {
             BubbleType.Journal => journalColor,
             BubbleType.Song => songColor,
+            BubbleType.Devil => devilColor,
             _ => idleColor
         };
     }

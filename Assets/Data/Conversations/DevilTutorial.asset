@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e35057c83e03ef4a865b9e8fcdf65ca, type: 3}
+  m_Name: DevilTutorial
+  m_EditorClassIdentifier: Assembly-CSharp::Conversation
+  speaker: 0
+  secondsSpeaking: 2.5
+  lines:
+  - speaker: 4
+    text: "Qué frío hace en este pasillo."
+    type: 0
+    song: {fileID: 0}
+    seconds: 3
+  - speaker: 12
+    text: "Shh. Yo detengo el tiempo. Pasa mis palabras con Q o Espacio."
+    type: 3
+    song: {fileID: 0}
+    seconds: 0
+  - speaker: 4
+    text: "Brr."
+    type: 0
+    song: {fileID: 0}
+    seconds: 600
+  - speaker: 12
+    text: "Eso fue ruido. Las burbujas blancas no se guardan."
+    type: 3
+    song: {fileID: 0}
+    seconds: 0
+  - speaker: 4
+    text: "El rey no duerme desde el martes."
+    type: 1
+    song: {fileID: 0}
+    seconds: 600
+  - speaker: 12
+    text: "Las azules son secretos. Con Q te las llevas, con Espacio las dejas ir."
+    type: 3
+    song: {fileID: 0}
+    seconds: 0
+  - speaker: 4
+    text: "Pistear"
+    type: 2
+    song: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    seconds: 600
+  - speaker: 12
+    text: "Las rojas son canciones. Guárdalas con Q y cántalas con E cerca de alguien."
+    type: 3
+    song: {fileID: 0}
+    seconds: 0
