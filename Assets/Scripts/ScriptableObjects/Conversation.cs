@@ -15,7 +15,7 @@ public enum BubbleType
 public struct ConversationLine
 {
     public Role speaker;
-    [TextArea] public string text;
+    [TextArea(2, 5)] public string text;
     public BubbleType type;
     public Song song;
     public float seconds;
@@ -24,5 +24,15 @@ public struct ConversationLine
 [CreateAssetMenu(menuName = "Game/Conversation")]
 public class Conversation : ScriptableObject
 {
+    public Role speaker = Role.Default;
+    public float secondsSpeaking = 2.5f;
     public List<ConversationLine> lines = new();
+}
+
+
+
+[CreateAssetMenu(menuName = "Game/MultiNpcConversation")]
+public class MultiNpcConversation : ScriptableObject
+{
+    public List<Conversation> multiLines = new();
 }

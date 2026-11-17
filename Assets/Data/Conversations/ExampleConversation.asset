@@ -12,28 +12,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e35057c83e03ef4a865b9e8fcdf65ca, type: 3}
   m_Name: ExampleConversation
   m_EditorClassIdentifier: Assembly-CSharp::Conversation
+  speaker: 0
+  secondsSpeaking: 2.5
   lines:
-  - speaker: NPC
+  - speaker: 0
     text: Mamalva
     type: 1
     song: {fileID: 0}
     seconds: 2
-  - speaker: NPC
+  - speaker: 0
     text: Unos hongos
     type: 0
     song: {fileID: 0}
     seconds: 2
-  - speaker: NPC
+  - speaker: 0
     text: Pim Pim Pum Pam Pau
     type: 1
     song: {fileID: 0}
     seconds: 2
-  - speaker: NPC
+  - speaker: 0
     text: Duele el amor sin ti
     type: 2
     song: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
     seconds: 2
-  - speaker: NPC
+  - speaker: 0
+    text: Pistear
+    type: 2
+    song: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    seconds: 2
+  - speaker: 0
     text: Pistear
     type: 2
     song: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
