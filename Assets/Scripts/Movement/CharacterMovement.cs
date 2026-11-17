@@ -49,6 +49,8 @@ public class CharacterMovement : MonoBehaviour
 
     void Update()
     {
+        if (CharacterTime.World != TimeState.Running) return;
+
         if (characterController.isGrounded && verticalVelocity < 0f)
         {
             verticalVelocity = -0.00f;

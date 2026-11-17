@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e35057c83e03ef4a865b9e8fcdf65ca, type: 3}
+  m_Name: BaronAndChancellor
+  m_EditorClassIdentifier: Assembly-CSharp::Conversation
+  speaker: 0
+  secondsSpeaking: 2.5
+  lines:
+  - speaker: 4
+    text: "\xBFYa supiste lo del rey? Le gusta "
+    type: 0
+    song: {fileID: 0}
+    seconds: 3
+  - speaker: 5
+    text: "Aqu\xED no, Bar\xF3n. Las paredes oyen."
+    type: 0
+    song: {fileID: 0}
+    seconds: 3
+  - speaker: 4
+    text: Anoche lo vi hablando solo en la capilla.
+    type: 1
+    song: {fileID: 0}
+    seconds: 4
+  - speaker: 5
+    text: "La reina guarda la llave del s\xF3tano."
+    type: 1
+    song: {fileID: 0}
+    seconds: 4
+  - speaker: 5
+    text: Duele el amor sin ti
+    type: 2
+    song: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    seconds: 4
+  - speaker: 4
+    text: "Otra vez esa canci\xF3n."
+    type: 0
+    song: {fileID: 0}
+    seconds: 3

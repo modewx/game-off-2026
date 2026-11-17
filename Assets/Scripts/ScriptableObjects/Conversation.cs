@@ -8,7 +8,8 @@ public enum BubbleType
 {
     Idle,
     Journal,
-    Song
+    Song,
+    Devil
 }
 
 [Serializable]
