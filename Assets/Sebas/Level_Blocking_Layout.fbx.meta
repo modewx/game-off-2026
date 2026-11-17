@@ -12,6 +12,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MAT_Prop_StainedGlass_Frame_pbr
+    second: {fileID: 2100000, guid: bde0c13e46251cd4eaa3c590470de253, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Prop_StainedGlass_Glass_pbr
+    second: {fileID: 2100000, guid: 299b5b6acf6af8744a59b0de8cbbb52f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MAT_Rug_pbr
     second: {fileID: 2100000, guid: f600005335412e444a94b6b6dc28cb65, type: 2}
   - first:

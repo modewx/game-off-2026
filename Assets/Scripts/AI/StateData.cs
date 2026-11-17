@@ -54,6 +54,13 @@ public enum InteractState
     ReadyToInteract,
 }
 
+[Serializable]
+public struct Fact
+{
+    public string key;
+    public int value;
+}
+
 // [BlackboardEnum]
 // public enum Area
 // {
@@ -63,27 +70,59 @@ public enum InteractState
 [Serializable]
 public struct ListenRegister
 {
-    public int songId;
+    public string songId;
     public bool listened;
 }
 
-[Serializable]
-public struct InternalStateData
-{
-    public int conversationNodeId;
 
-    public int navigationTargetId;
+[Serializable]
+public struct InternalStateData : IEquatable<InternalStateData>
+{
+    public string conversationNodeId;
+    public string navigationTargetId;
     public EmotionalState variableDeFelicidad;
     public NavigationState navigationState;
     public InteractState interactState;
-    public Role role;
+    public Role characterRole;
+    public Role physicalRole;
+
     public bool possessed;
     public bool shifgrethorBroken;
 
     public List<ListenRegister> songsListened;
 
-    public List<int> songListenOrder;
+    public List<string> conversationsSeen;
 
+    // public List<string> songListenOrder;
+
+    public List<Fact> facts;
+
+
+    public static InternalStateData Create()
+    {
+        var state = new InternalStateData();
+        state.EnsureInitialized();
+        return state;
+    }
+
+    // Fills in anything missing, e.g. after loading an old save.
+    public void EnsureInitialized()
+    {
+        conversationNodeId ??= string.Empty;
+        navigationTargetId ??= string.Empty;
+        songsListened ??= new List<ListenRegister>();
+        conversationsSeen ??= new List<string>();
+        facts ??= new List<Fact>();
+    }
+
+    public InternalStateData Clone()
+    {
+        InternalStateData copy = this;
+        copy.songsListened = Copy(songsListened);
+        copy.conversationsSeen = Copy(conversationsSeen);
+        copy.facts = Copy(facts);
+        return copy;
+    }
 
 
     // Maybe player interaction graph
@@ -119,4 +158,67 @@ public struct InternalStateData
     // {
     //     return timerAccumulationSeconds;
     // }
+
+    public bool Equals(InternalStateData other) =>
+        Text(conversationNodeId) == Text(other.conversationNodeId)
+        && Text(navigationTargetId) == Text(other.navigationTargetId)
+        && variableDeFelicidad == other.variableDeFelicidad
+        && navigationState == other.navigationState
+        && interactState == other.interactState
+        && characterRole == other.characterRole
+        && physicalRole == other.physicalRole
+        && possessed == other.possessed
+        && shifgrethorBroken == other.shifgrethorBroken
+        && SameItems(songsListened, other.songsListened)
+        && SameItems(conversationsSeen, other.conversationsSeen)
+        && SameItems(facts, other.facts);
+
+    public override bool Equals(object obj) => obj is InternalStateData other && Equals(other);
+
+    // For a struct, == can mean "same values". It doesn't exist unless you define it.
+    public static bool operator ==(InternalStateData a, InternalStateData b) => a.Equals(b);
+    public static bool operator !=(InternalStateData a, InternalStateData b) => !a.Equals(b);
+
+    
+     public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Text(conversationNodeId));
+        hash.Add(Text(navigationTargetId));
+        hash.Add(variableDeFelicidad);
+        hash.Add(navigationState);
+        hash.Add(interactState);
+        hash.Add(characterRole);
+        hash.Add(physicalRole);
+        hash.Add(possessed);
+        hash.Add(shifgrethorBroken);
+        AddItems(ref hash, songsListened);
+        AddItems(ref hash, conversationsSeen);
+        AddItems(ref hash, facts);
+        return hash.ToHashCode();
+    }
+
+
+    // helpers
+
+    private static string Text(string value) => value ?? string.Empty;
+
+    private static List<T> Copy<T>(List<T> list) => list != null ? new List<T>(list) : new List<T>();
+
+    private static bool SameItems<T>(List<T> a, List<T> b)
+    {
+        int count = a?.Count ?? 0;
+        if (count != (b?.Count ?? 0)) return false;
+        for (int i = 0; i < count; i++)
+        {
+            if (!EqualityComparer<T>.Default.Equals(a[i], b[i])) return false;
+        }
+        return true;
+    }
+
+    private static void AddItems<T>(ref HashCode hash, List<T> items)
+    {
+        if (items == null) return;
+        foreach (T item in items) hash.Add(item);
+    }
 } 

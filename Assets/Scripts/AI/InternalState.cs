@@ -3,7 +3,7 @@ using UnityEngine;
 public class InternalState : MonoBehaviour
 {
     [SerializeField]
-    public InternalStateData InternalStateData;
+    public InternalStateData data;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
