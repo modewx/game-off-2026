@@ -6,7 +6,7 @@ using UnityEngine;
 [BlackboardEnum]
 public enum BubbleType
 {
-    Idle,
+    Basic,
     Journal,
     Song,
     Devil
@@ -20,6 +20,7 @@ public struct ConversationLine
     public BubbleType type;
     public Song song;
     public float seconds;
+    public bool simultaneous;
 }
 
 [CreateAssetMenu(menuName = "Game/Conversation")]

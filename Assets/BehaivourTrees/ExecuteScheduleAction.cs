@@ -156,11 +156,4 @@ public partial class ExecuteScheduleAction : StateAction
         && now.target == m_Entry.target
         && now.conversation == m_Entry.conversation
         && now.startHour == m_Entry.startHour;
-
-    private void SetModes(NavigationState navigation, InteractState interact)
-    {
-        if (State == null) return;
-        State.data.navigationState = navigation;
-        State.data.interactState = interact;
-    }
 }

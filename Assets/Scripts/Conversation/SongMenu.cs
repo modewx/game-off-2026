@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -14,7 +13,6 @@ public class SongMenu : MonoBehaviour
     private ScheduleEntry targetEntry;
     private bool open;
     private bool lost;
-    private List<SpeechBubble> idleBubbles = new();
 
     void Start()
     {
@@ -34,9 +32,7 @@ public class SongMenu : MonoBehaviour
         if (!TryFindTarget()) return;
 
         open = true;
-        if (target.TryGetComponent(out InternalState state)) state.BeginInteraction();
         CharacterTime.SetState(TimeState.Paused);
-        idleBubbles = runner.ShowIdleBubbles(runner.Nearby().FindAll(npc => npc != target));
 
         var root = ResetRoot();
         root.style.flexDirection = FlexDirection.Row;
@@ -47,9 +43,7 @@ public class SongMenu : MonoBehaviour
         var right = Column("Songs");
         foreach (var song in runner.songs)
         {
-            bool invalid = IsInvalid(song);
-            var button = new Button(() => Choose(song)) { text = invalid ? $"{song.name} (invalidated)" : song.name };
-            button.SetEnabled(!invalid);
+            var button = new Button(() => Choose(song)) { text = song.name };
             button.style.fontSize = 18;
             button.style.whiteSpace = WhiteSpace.Normal;
             button.style.marginBottom = 8;
@@ -76,20 +70,9 @@ public class SongMenu : MonoBehaviour
         return target != null;
     }
 
-    private bool IsInvalid(Song song) => NpcWorld.Instance.IsSongInvalid(song, target.role);
-
     private void Choose(Song song)
     {
-        if (IsInvalid(song)) return;
-        if (target.TryGetComponent(out InternalState npc))
-        {
-            if (NpcWorld.Instance.PlaySong(song, npc.data.characterRole) > 0)
-            {
-                Close();
-                return;
-            }
-        }
-        else if (song == targetEntry.advanceSong)
+        if (song == targetEntry.advanceSong)
         {
             target.phase = Mathf.Max(target.phase, targetEntry.minPhase + 1);
             Close();
@@ -113,8 +96,6 @@ public class SongMenu : MonoBehaviour
     private void Close()
     {
         document.rootVisualElement.style.display = DisplayStyle.None;
-        if (target != null && target.TryGetComponent(out InternalState state)) state.EndInteraction();
-        runner.HideBubbles(idleBubbles);
         CharacterTime.SetState(TimeState.Running);
         open = false;
     }

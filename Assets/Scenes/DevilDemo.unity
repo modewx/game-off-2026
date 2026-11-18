@@ -274,7 +274,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 58564514}
-  - component: {fileID: 58564515}
   m_Layer: 0
   m_Name: Target
   m_TagString: Untagged
@@ -297,25 +296,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2034507855}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &58564515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 58564513}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0eaad86130446e54982fd5fa938b1e24, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DevilScene
-  conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
-  actors:
-  - {fileID: 856974458}
-  - {fileID: 1500000003}
-  trigger: {fileID: 856974456}
-  runner: {fileID: 2126221834}
-  radius: 2
 --- !u!1 &67179726
 GameObject:
   m_ObjectHideFlags: 0
@@ -1129,70 +1109,70 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2126221824}
     m_Modifications:
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalScale.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalScale.z
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5725033880193590455, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+    - target: {fileID: 5725033880193590455, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
       propertyPath: m_Name
-      value: 2DCharacter_Knight
+      value: 2DCharacter_Jester
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
 --- !u!4 &494924838 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 2644815248330125789, guid: 8c899ec8f2ab24b1dac1c75e36336649, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2644815248330125789, guid: 3e278a528a41c204dbfa97645a694914, type: 3}
   m_PrefabInstance: {fileID: 494924837}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &559111350
@@ -1303,6 +1283,8 @@ GameObject:
   - component: {fileID: 588139350}
   - component: {fileID: 588139349}
   - component: {fileID: 588139355}
+  - component: {fileID: 588139360}
+  - component: {fileID: 588139361}
   m_Layer: 0
   m_Name: Chancellor
   m_TagString: Untagged
@@ -1327,20 +1309,26 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     target: {fileID: 58564513}
-    conversation: {fileID: 11400000, guid: 5aaa5791954748ab9b47161960764eb0, type: 2}
+    conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
-    idleLine: Aleks Syntek esta loco
   - startHour: 10
     endHour: 24
     minPhase: 0
     target: {fileID: 896175315}
-    conversation: {fileID: 11400000, guid: 5aaa5791954748ab9b47161960764eb0, type: 2}
+    conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
-    idleLine: Aleks Syntek esta loco
   role: 5
   phase: 0
-  idleLine: La la la.
-  walkingLine: 
+  automaticPhases:
+  - phase: 0
+    interval: 4
+    lines:
+    - text: La la la.
+      seconds: 1
+    - text: Neegy
+      seconds: 3
+    - text: STFU
+      seconds: 0
 --- !u!114 &588139350
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1474,6 +1462,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterTime
   state: 0
+--- !u!114 &588139360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 588139348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3af75de3182677c42843a06d1283a6f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
+  bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
+  defaultSeconds: 3
+  bubbleOffset: {x: 0, y: 2, z: 0}
+--- !u!114 &588139361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 588139348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8474c8165adc4d2cb0ef674e39d019e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InternalState
+  data:
+    conversationNodeId: 
+    navigationTargetId: 
+    variableDeFelicidad: 0
+    navigationState: 0
+    interactState: 0
+    characterRole: 5
+    physicalRole: 5
+    possessed: 0
+    shifgrethorBroken: 0
+    songsListened: []
+    conversationsSeen: []
+    facts: []
 --- !u!1 &600133339
 GameObject:
   m_ObjectHideFlags: 0
@@ -2076,6 +2104,8 @@ GameObject:
   - component: {fileID: 856974457}
   - component: {fileID: 856974458}
   - component: {fileID: 856974459}
+  - component: {fileID: 856974460}
+  - component: {fileID: 856974461}
   m_Layer: 0
   m_Name: Red Baron
   m_TagString: Untagged
@@ -2220,20 +2250,24 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     target: {fileID: 58564513}
-    conversation: {fileID: 11400000, guid: 5aaa5791954748ab9b47161960764eb0, type: 2}
+    conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
-    idleLine: Saquen un Porro
   - startHour: 10
     endHour: 24
     minPhase: 0
     target: {fileID: 896175315}
-    conversation: {fileID: 11400000, guid: 5aaa5791954748ab9b47161960764eb0, type: 2}
+    conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
-    idleLine: Saquen las cubas
   role: 4
   phase: 0
-  idleLine: Hmph.
-  walkingLine: 
+  automaticPhases:
+  - phase: 0
+    interval: 4
+    lines:
+    - text: Mamar qlo y pistear
+      seconds: 2
+    - text: Para de mamar
+      seconds: 2
 --- !u!114 &856974459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2247,6 +2281,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterTime
   state: 0
+--- !u!114 &856974460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 856974452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3af75de3182677c42843a06d1283a6f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
+  bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
+  defaultSeconds: 3
+  bubbleOffset: {x: 0, y: 2, z: 0}
+--- !u!114 &856974461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 856974452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8474c8165adc4d2cb0ef674e39d019e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InternalState
+  data:
+    conversationNodeId: 
+    navigationTargetId: 
+    variableDeFelicidad: 0
+    navigationState: 0
+    interactState: 0
+    characterRole: 4
+    physicalRole: 4
+    possessed: 0
+    shifgrethorBroken: 0
+    songsListened: []
+    conversationsSeen: []
+    facts: []
 --- !u!114 &862298511
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3224,6 +3298,7 @@ GameObject:
   - component: {fileID: 1500000002}
   - component: {fileID: 1500000003}
   - component: {fileID: 1500000004}
+  - component: {fileID: 1500000090}
   m_Layer: 0
   m_Name: Devil
   m_TagString: Untagged
@@ -3262,8 +3337,7 @@ MonoBehaviour:
   entries: []
   role: 12
   phase: 0
-  idleLine: 
-  walkingLine: 
+  automaticPhases: []
 --- !u!114 &1500000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3395,6 +3469,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
   amount: 0.05
   speed: 3
+--- !u!114 &1500000090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3af75de3182677c42843a06d1283a6f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
+  bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
+  defaultSeconds: 3
+  bubbleOffset: {x: 0, y: 2, z: 0}
 --- !u!114 &1504969407
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3700,6 +3789,8 @@ GameObject:
   - component: {fileID: 1600000006}
   - component: {fileID: 1600000007}
   - component: {fileID: 1600000008}
+  - component: {fileID: 1600000090}
+  - component: {fileID: 1600000091}
   m_Layer: 0
   m_Name: Knight
   m_TagString: Untagged
@@ -3846,18 +3937,20 @@ MonoBehaviour:
     target: {fileID: 1700000001}
     conversation: {fileID: 0}
     advanceSong: {fileID: 0}
-    idleLine: "Qu\xE9 fr\xEDo hace aqu\xED abajo."
   - startHour: 10
     endHour: 24
     minPhase: 0
     target: {fileID: 896175315}
     conversation: {fileID: 0}
     advanceSong: {fileID: 0}
-    idleLine: Desde arriba se ve todo.
   role: 6
   phase: 0
-  idleLine: Sin novedad.
-  walkingLine: Con permiso.
+  automaticPhases:
+  - phase: 0
+    interval: 0
+    lines:
+    - text: Sin novedad.
+      seconds: 0
 --- !u!114 &1600000008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3989,6 +4082,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
   amount: 0.05
   speed: 3
+--- !u!114 &1600000090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1600000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3af75de3182677c42843a06d1283a6f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
+  bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
+  defaultSeconds: 3
+  bubbleOffset: {x: 0, y: 2, z: 0}
+--- !u!114 &1600000091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1600000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8474c8165adc4d2cb0ef674e39d019e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InternalState
+  data:
+    conversationNodeId: 
+    navigationTargetId: 
+    variableDeFelicidad: 0
+    navigationState: 0
+    interactState: 0
+    characterRole: 6
+    physicalRole: 6
+    possessed: 0
+    shifgrethorBroken: 0
+    songsListened: []
+    conversationsSeen: []
+    facts: []
 --- !u!1 &1613654424
 GameObject:
   m_ObjectHideFlags: 0
@@ -4274,6 +4407,73 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1800000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1800000002}
+  - component: {fileID: 1800000003}
+  - component: {fileID: 1800000004}
+  m_Layer: 0
+  m_Name: Tutorial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1800000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1800000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eaad86130446e54982fd5fa938b1e24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Cutscene
+  startsWhen: 0
+  conversation: {fileID: 11400000, guid: 81456d2557ad416088152f7f0a6f98d8, type: 2}
+  actors: []
+  runner: {fileID: 2126221834}
+  radius: 1.5
+--- !u!114 &1800000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eaad86130446e54982fd5fa938b1e24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Cutscene
+  startsWhen: 2
+  conversation: {fileID: 11400000, guid: 866f6d51fb504f16b08fb0e43a4ff97d, type: 2}
+  actors: []
+  runner: {fileID: 2126221834}
+  radius: 1.5
 --- !u!1 &1805670720
 GameObject:
   m_ObjectHideFlags: 0
@@ -4962,9 +5162,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConversationRunner
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
+  devil: {fileID: 1500000003}
   listenRadius: 3
-  defaultSeconds: 2.5
-  idleBubbleSeconds: 3
   bubbleOffset: {x: 0, y: 0.6, z: 0}
   journal: []
   songs: []
@@ -5158,3 +5357,4 @@ SceneRoots:
   - {fileID: 1700000002}
   - {fileID: 1989913156}
   - {fileID: 760829082}
+  - {fileID: 1800000002}

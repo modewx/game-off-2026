@@ -30,15 +30,21 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
         string text = Line.Value ?? string.Empty;
         foreach (string bubble in BubblePerLine.Value ? text.Split('\n') : new[] { text })
         {
-            if (string.IsNullOrWhiteSpace(bubble)) continue;
-            m_Interaction.AddLine(new ConversationLine
-            {
-                speaker = speaker,
-                text = bubble.Trim(),
-                type = Type.Value,
-                seconds = LengthSeconds.Value,
-            });
-        }
+            speaker = State != null ? State.data.characterRole : Role.Default,
+            text = Line.Value,
+            type = BubbleType.Basic,
+            seconds = LengthSeconds.Value,
+        });
         return Status.Success;
     }
+
+    protected override Status OnUpdate()
+    {
+        return Status.Success;
+    }
+
+    protected override void OnEnd()
+    {
+    }
 }
+

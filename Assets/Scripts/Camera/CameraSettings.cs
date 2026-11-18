@@ -16,18 +16,10 @@ public class CameraSettings : MonoBehaviour
         target = GameObject.Find("Main Character").transform;
     }
 
-    // Update is called once per frame
-    void Update()
+    void LateUpdate()
     {
-
+        if (target != null) transform.position = target.position + offset;
     }
 
-    public void MoveCameraWithOffsets(Vector3 targetPosition)
-    {
-        var newPosition = targetPosition + offset;
-        
-        this.transform.position = newPosition;
-    }
-    
 
 }
