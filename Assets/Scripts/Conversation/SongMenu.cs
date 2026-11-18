@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -14,7 +13,6 @@ public class SongMenu : MonoBehaviour
     private ScheduleEntry targetEntry;
     private bool open;
     private bool lost;
-    private List<SpeechBubble> idleBubbles = new();
 
     void Start()
     {
@@ -35,7 +33,6 @@ public class SongMenu : MonoBehaviour
 
         open = true;
         CharacterTime.SetState(TimeState.Paused);
-        idleBubbles = runner.ShowIdleBubbles(runner.Nearby().FindAll(npc => npc != target));
 
         var root = ResetRoot();
         root.style.flexDirection = FlexDirection.Row;
@@ -99,7 +96,6 @@ public class SongMenu : MonoBehaviour
     private void Close()
     {
         document.rootVisualElement.style.display = DisplayStyle.None;
-        runner.HideBubbles(idleBubbles);
         CharacterTime.SetState(TimeState.Running);
         open = false;
     }

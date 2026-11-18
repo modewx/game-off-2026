@@ -25,7 +25,7 @@ public partial class SayAction : StateAction, IUsesScheduleEntry
         {
             speaker = State != null ? State.data.characterRole : Role.Default,
             text = Line.Value,
-            type = BubbleType.Idle,
+            type = BubbleType.Basic,
             seconds = LengthSeconds.Value,
         });
         return Status.Success;

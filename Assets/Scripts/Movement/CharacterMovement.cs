@@ -19,7 +19,6 @@ public class CharacterMovement : MonoBehaviour
     public bool running;
     private CharacterController characterController;
     private Camera camera;
-    private CameraSettings cameraSettings;
     private float verticalVelocity;
     private float currentMoveSpeed;
 
@@ -28,9 +27,9 @@ public class CharacterMovement : MonoBehaviour
     void Start()
     {
         characterController = this.GetComponent<CharacterController>();
+        characterController.Move(Vector3.down * 100f);
         var camGO = GameObject.Find("Main Camera");
         camera = camGO?.GetComponent<Camera>();
-        cameraSettings = camGO?.GetComponent<CameraSettings>();
     }
 
     private Vector2 moveDir;
@@ -59,6 +58,5 @@ public class CharacterMovement : MonoBehaviour
         
         verticalVelocity += gravityScale * gravity * Time.deltaTime;
         characterController.Move(new Vector3(currentMoveSpeed * moveDir.x * Time.deltaTime, verticalVelocity, currentMoveSpeed * moveDir.y * Time.deltaTime));
-        cameraSettings.MoveCameraWithOffsets(characterController.transform.position);
     }
 }
