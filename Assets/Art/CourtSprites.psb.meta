@@ -99,14 +99,14 @@ ScriptedImporter:
   layeredSpriteImportData:
   - name: Jester_Idle
     originalName: 
-    pivot: {x: 0.5, y: 0}
-    alignment: 7
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 784
-      y: 467
+      x: 1259
+      y: 4
       width: 395
       height: 494
     spriteID: d567b5988bb854d45a5cd42c631e8de0
@@ -117,8 +117,8 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 784, y: 467}
-    spritePosition: {x: 329, y: 240}
+    uvTransform: {x: 1259, y: 4}
+    spritePosition: {x: 315, y: 204}
   - name: Knight_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -127,8 +127,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 784
-      y: 969
+      x: 393
+      y: 616
       width: 317
       height: 597
     spriteID: 42c02523f4fee4853847ae48d160c963
@@ -139,8 +139,8 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 784, y: 969}
-    spritePosition: {x: 368, y: 188}
+    uvTransform: {x: 393, y: 616}
+    spritePosition: {x: 354, y: 204}
   - name: Princess_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -162,7 +162,7 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 4, y: 628}
-    spritePosition: {x: 344, y: 202}
+    spritePosition: {x: 330, y: 204}
   - name: Priest_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -184,7 +184,7 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 784, y: 4}
-    spritePosition: {x: 293, y: 259}
+    spritePosition: {x: 279, y: 204}
   - name: Queen_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -206,7 +206,7 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 4, y: 4}
-    spritePosition: {x: 336, y: 179}
+    spritePosition: {x: 322, y: 204}
   - name: Inquisitor_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -228,7 +228,7 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 393, y: 4}
-    spritePosition: {x: 335, y: 185}
+    spritePosition: {x: 321, y: 204}
   - name: Devil_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -250,7 +250,95 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 4, y: 1206}
-    spritePosition: {x: 348, y: 205}
+    spritePosition: {x: 334, y: 204}
+  - name: Treasurer_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 393
+      y: 1221
+      width: 317
+      height: 582
+    spriteID: f7b42fa73b1224a0ca2e772f0bf3601a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 393, y: 1221}
+    spritePosition: {x: 354, y: 204}
+  - name: Chancellor_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 784
+      y: 1001
+      width: 316
+      height: 618
+    spriteID: b68c2225af55f4accb83486ec478e756
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 784, y: 1001}
+    spritePosition: {x: 355, y: 204}
+  - name: Duchess_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1259
+      y: 506
+      width: 355
+      height: 503
+    spriteID: f5294481f6b234c7487d4a558a00b009
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1259, y: 506}
+    spritePosition: {x: 335, y: 204}
+  - name: Commander_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 784
+      y: 467
+      width: 389
+      height: 526
+    spriteID: e1c4a31a717b74e7bb11bf1b8d3a1b35
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 784, y: 467}
+    spritePosition: {x: 318, y: 204}
   spriteImportData: []
   rigSpriteImportData: []
   sharedRigSpriteImportData: []
@@ -332,145 +420,127 @@ ScriptedImporter:
     categories: []
   spritePackingTag: 
   resliceFromLayer: 0
-  pSDLayerImportSetting: []
-  psdLayers:
-  - name: Jester
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: a7b799e50b3b147eca2ccaa5f43ea690
-    layerID: 9
-    mosaicPosition: {x: 0, y: 0}
+  pSDLayerImportSetting:
+  - spriteId: a7b799e50b3b147eca2ccaa5f43ea690
+    name: Jester
+    layerId: 9
     flatten: 0
-    isImported: 0
-    isVisible: 1
+    isGroup: 1
+    importLayer: 1
+  - spriteId: d567b5988bb854d45a5cd42c631e8de0
+    name: Jester_Idle
+    layerId: 8
+    flatten: 0
+    isGroup: 0
+    importLayer: 1
+  psdLayers:
   - name: Jester_Idle
     spriteName: Jester_Idle
     isGroup: 0
-    parentIndex: 0
+    parentIndex: -1
     spriteID: d567b5988bb854d45a5cd42c631e8de0
     layerID: 8
-    mosaicPosition: {x: 784, y: 467}
+    mosaicPosition: {x: 1259, y: 4}
     flatten: 0
     isImported: 1
-    isVisible: 1
-  - name: Knight
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: 66ed1b6627a6a41b69377035eb3da157
-    layerID: 19
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
     isVisible: 1
   - name: Knight_Idle
     spriteName: Knight_Idle
     isGroup: 0
-    parentIndex: 2
+    parentIndex: -1
     spriteID: 42c02523f4fee4853847ae48d160c963
     layerID: 7
-    mosaicPosition: {x: 784, y: 969}
+    mosaicPosition: {x: 393, y: 616}
     flatten: 0
     isImported: 1
-    isVisible: 1
-  - name: Princess
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: df9754fd8cab64cacb5bd16eed1ef7c3
-    layerID: 11
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
     isVisible: 1
   - name: Princess_Idle
     spriteName: Princess_Idle
     isGroup: 0
-    parentIndex: 4
+    parentIndex: -1
     spriteID: a44b4da07bcca4ae18eaa11c13f73aaa
     layerID: 6
     mosaicPosition: {x: 4, y: 628}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: Priest
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: d0e79f7660574451db3ae4b5e9ade283
-    layerID: 13
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
   - name: Priest_Idle
     spriteName: Priest_Idle
     isGroup: 0
-    parentIndex: 6
+    parentIndex: -1
     spriteID: 52c37ef6e4a144694a222bc3e9895ef0
     layerID: 5
     mosaicPosition: {x: 784, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: Queen
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: a0ef001bdebde4efd8b9f0a085e014a5
-    layerID: 15
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
   - name: Queen_Idle
     spriteName: Queen_Idle
     isGroup: 0
-    parentIndex: 8
+    parentIndex: -1
     spriteID: 6fb49a1ff5d3e4e4e9b0ec0c3bbca5ed
     layerID: 4
     mosaicPosition: {x: 4, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: Inquisitor
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: 9610167fedd2f4cb98c3913bcb01f1b8
-    layerID: 17
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
   - name: Inquisitor_Idle
     spriteName: Inquisitor_Idle
     isGroup: 0
-    parentIndex: 10
+    parentIndex: -1
     spriteID: 710e65b3da89e402fbedf877157401d6
     layerID: 3
     mosaicPosition: {x: 393, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: Devil
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: b1d592bcbd64c472785c76850942122c
-    layerID: 24
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
   - name: Devil_Idle
     spriteName: Devil_Idle
     isGroup: 0
-    parentIndex: 12
+    parentIndex: -1
     spriteID: 9933217d9a59a4d89b19acd148292655
     layerID: 2
     mosaicPosition: {x: 4, y: 1206}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Treasurer_Idle
+    spriteName: Treasurer_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: f7b42fa73b1224a0ca2e772f0bf3601a
+    layerID: 25
+    mosaicPosition: {x: 393, y: 1221}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Chancellor_Idle
+    spriteName: Chancellor_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: b68c2225af55f4accb83486ec478e756
+    layerID: 26
+    mosaicPosition: {x: 784, y: 1001}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Duchess_Idle
+    spriteName: Duchess_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: f5294481f6b234c7487d4a558a00b009
+    layerID: 28
+    mosaicPosition: {x: 1259, y: 506}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Commander_Idle
+    spriteName: Commander_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: e1c4a31a717b74e7bb11bf1b8d3a1b35
+    layerID: 27
+    mosaicPosition: {x: 784, y: 467}
     flatten: 0
     isImported: 1
     isVisible: 1
