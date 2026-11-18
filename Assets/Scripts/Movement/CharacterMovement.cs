@@ -10,7 +10,7 @@ public class CharacterMovement : MonoBehaviour
     float gravity = -0.0981f;
 
     [SerializeField]
-    float runMultiplyer = 2.0f;
+    float runMultiplyer = 4.0f;
 
     [SerializeField]
     float gravityScale = 1.0f;

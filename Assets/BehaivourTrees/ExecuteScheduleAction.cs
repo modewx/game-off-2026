@@ -14,6 +14,7 @@ public partial class ExecuteScheduleAction : StateAction
 
     private const float k_DefaultLineSeconds = 2.5f;
     private const float k_ArriveTolerance = 0.1f;
+    private const float k_StoppedSpeed = 0.05f;
     private static readonly Vector3 k_BubbleOffset = new(0f, 2f, 0f);
 
     private enum Step { WaitingForEntry, Walking, Talking, Interacting }
@@ -92,12 +93,25 @@ public partial class ExecuteScheduleAction : StateAction
             LogFailure($"No path to {m_Entry.target.name}.", isError: true);
             return Status.Failure;
         }
-        if (m_Agent.remainingDistance > m_Agent.stoppingDistance + k_ArriveTolerance) return Status.Running;
+        if (!PathFinished() && !NearTarget()) return Status.Running;
 
         m_Step = Step.Talking;
         m_NextLine = 0;
-        SetModes(NavigationState.Talking, InteractState.ReadyToInteract);
+        SetModes(NavigationState.Idle, InteractState.ReadyToInteract);
         return ShowNextLine() ? Status.Running : FinishTalking();
+    }
+
+    // Also true at the end of a partial path, when the target itself can't be reached.
+    private bool PathFinished() =>
+        !m_Agent.hasPath
+        || (m_Agent.remainingDistance <= m_Agent.stoppingDistance && m_Agent.velocity.sqrMagnitude < k_StoppedSpeed * k_StoppedSpeed);
+
+    // Ignores height, so a target placed above the floor still counts.
+    private bool NearTarget()
+    {
+        Vector3 offset = m_Entry.target.transform.position - GameObject.transform.position;
+        offset.y = 0f;
+        return offset.magnitude <= m_Agent.stoppingDistance + k_ArriveTolerance;
     }
 
     private Status UpdateTalking()

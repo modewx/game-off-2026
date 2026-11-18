@@ -18,6 +18,9 @@ public class NpcSchedule : MonoBehaviour
 
     public bool TryGetEntry(int hour, out ScheduleEntry entry)
     {
+        if (TryGetComponent(out InternalState _))
+            return NpcWorld.Instance.TrySelect(role, hour, out entry);
+
         entry = default;
         bool found = false;
         foreach (var candidate in entries)

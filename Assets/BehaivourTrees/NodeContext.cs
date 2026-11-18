@@ -15,6 +15,16 @@ public static class NodeContext
         return null;
     }
 
+    public static List<T> AllAbove<T>(Node node) where T : Node
+    {
+        var found = new List<T>();
+        for (Node current = ParentOf(node); current != null; current = ParentOf(current))
+        {
+            if (current is T match) found.Add(match);
+        }
+        return found;
+    }
+
     // Calls give on every T below `from`. Stops at nested nodes of from's own type: they hand down their own.
     public static void HandDown<T>(Node from, Action<T> give) where T : class
     {

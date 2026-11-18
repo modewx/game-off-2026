@@ -5,9 +5,11 @@ using Modifier = Unity.Behavior.Modifier;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Schedule Entry", story: "From [StartHour] to [EndHour] at [Target]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
+[NodeDescription(name: "Schedule Entry", story: "[Id] from [StartHour] to [EndHour] at [Target]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
 public partial class ScheduleEntryModifier : Modifier
 {
+    // Rule id used by "When Default CameFrom Is <Id>". Leave empty for "<Target>@<StartHour>-<EndHour>".
+    [SerializeReference] public BlackboardVariable<string> Id;
     [SerializeReference] public BlackboardVariable<int> StartHour;
     [SerializeReference] public BlackboardVariable<int> EndHour;
     [SerializeReference] public BlackboardVariable<int> MinPhase;
@@ -16,21 +18,38 @@ public partial class ScheduleEntryModifier : Modifier
     [SerializeReference] public BlackboardVariable<string> Target;
     [SerializeReference] public BlackboardVariable<Song> AdvanceSong;
 
-    private NpcSchedule m_Schedule;
-    private GameObject m_Target;          // the object found from the Target name
+    private Role m_Owner;
+    private InternalState m_State;
+    private GameObject m_Target;         // the object found from the Target name
     private Conversation m_Conversation;  // set by a Conversation Interaction below this node
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
 
+    // This entry's own copy of the NPC's state; a nested Schedule Entry starts from a copy of it.
+    public InternalStateData InitialState { get; private set; }
+
     public void SetConversation(Conversation conversation) => m_Conversation = conversation;
+
+    public void ModifyInitialState(StatePattern pattern)
+    {
+        InitialState = pattern.ApplyTo(InitialState);
+        m_State.data = pattern.ApplyTo(m_State.data);
+    }
 
     protected override Status OnStart()
     {
         if (m_Added) return Status.Success;
-        if (!GameObject.TryGetComponent(out m_Schedule))
+        if (!GameObject.TryGetComponent(out NpcSchedule schedule))
         {
             LogFailure("Agent has no NpcSchedule.", isError: true);
             return Status.Failure;
         }
+        m_Owner = schedule.role;
+        if (!GameObject.TryGetComponent(out m_State)) m_State = GameObject.AddComponent<InternalState>();
+        m_State.data.characterRole = m_Owner;
+        NpcWorld.Instance.Register(m_State);
+
+        ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
+        InitialState = outer != null ? outer.InitialState.Clone() : m_State.data.Clone();
 
         if (!TryFindTarget(Target.Value, out m_Target))
         {
@@ -70,7 +89,13 @@ public partial class ScheduleEntryModifier : Modifier
     {
         ScheduleEntry entry = Resolve();
         entry.conversation = m_Conversation;
-        m_Schedule.entries.Add(entry);
+        NpcWorld.Instance.AddRule(new Rule
+        {
+            id = string.IsNullOrWhiteSpace(Id.Value) ? $"{Target.Value}@{entry.startHour}-{entry.endHour}" : Id.Value.Trim(),
+            owner = m_Owner,
+            conditions = NodeContext.AllAbove<WhenModifier>(this).ConvertAll(w => w.Condition),
+            entry = entry,
+        });
         m_Added = true;
         return result;
     }

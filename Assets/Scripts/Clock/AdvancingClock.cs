@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class AdvancingClock : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class AdvancingClock : MonoBehaviour
 
     [SerializeField] int startHour = 8;
     [SerializeField] float secondsPerHour = 30f;
+
 
     private float accumulatedTime;
 
@@ -24,5 +26,10 @@ public class AdvancingClock : MonoBehaviour
     void Update()
     {
         if (CharacterTime.World == TimeState.Running && Hour != DayOver) accumulatedTime += Time.deltaTime;
+    }
+
+    public void SetTimeScale(float scale)
+    {
+        Time.timeScale = scale;
     }
 }

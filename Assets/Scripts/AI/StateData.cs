@@ -89,6 +89,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public Role physicalRole;
 
     public int hour;
+    public string storyline;          // e.g. "Phase_0_Priest_Is_Worried"
+    public string previousStoryline;  // set automatically when storyline changes
 
     public bool possessed;
     public bool shifgrethorBroken;
@@ -116,6 +118,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
         navigationTargetId ??= string.Empty;
         routine ??= string.Empty;
         cameFrom ??= string.Empty;
+        storyline ??= string.Empty;
+        previousStoryline ??= string.Empty;
         songsListened ??= new List<ListenRegister>();
         conversationsSeen ??= new List<string>();
         facts ??= new List<Fact>();
@@ -176,6 +180,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && characterRole == other.characterRole
         && physicalRole == other.physicalRole
         && hour == other.hour
+        && Text(storyline) == Text(other.storyline)
+        && Text(previousStoryline) == Text(other.previousStoryline)
         && possessed == other.possessed
         && shifgrethorBroken == other.shifgrethorBroken
         && SameItems(songsListened, other.songsListened)
@@ -202,6 +208,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(characterRole);
         hash.Add(physicalRole);
         hash.Add(hour);
+        hash.Add(Text(storyline));
+        hash.Add(Text(previousStoryline));
         hash.Add(possessed);
         hash.Add(shifgrethorBroken);
         AddItems(ref hash, songsListened);

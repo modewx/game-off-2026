@@ -69,9 +69,12 @@ public class ConversationRunner : MonoBehaviour
     private IEnumerator Listen(Conversation conversation, List<NpcSchedule> speakers, List<NpcSchedule> bystanders)
     {
         CharacterTime.SetState(TimeState.Paused);
+        var talking = speakers.ConvertAll(npc => npc.GetComponent<InternalState>()).FindAll(state => state != null);
+        talking.ForEach(state => state.BeginInteraction());
         var idleBubbles = ShowIdleBubbles(bystanders);
         yield return Play(conversation, speakers);
         HideBubbles(idleBubbles);
+        talking.ForEach(state => state.EndInteraction());
         CharacterTime.SetState(TimeState.Running);
     }
 
