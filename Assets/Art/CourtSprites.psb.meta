@@ -105,7 +105,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 1259
+      x: 1647
       y: 4
       width: 395
       height: 494
@@ -117,8 +117,30 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1259, y: 4}
+    uvTransform: {x: 1647, y: 4}
     spritePosition: {x: 315, y: 204}
+  - name: Knight_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 380
+      height: 625
+    spriteID: f40525279a42b4683a7e68e49e9fc9bc
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 4}
+    spritePosition: {x: 322, y: 200}
   - name: Knight_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -127,8 +149,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 393
-      y: 616
+      x: 392
+      y: 628
       width: 317
       height: 597
     spriteID: 42c02523f4fee4853847ae48d160c963
@@ -139,7 +161,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 393, y: 616}
+    uvTransform: {x: 392, y: 628}
     spritePosition: {x: 354, y: 204}
   - name: Princess_Idle
     originalName: 
@@ -150,7 +172,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 628
+      y: 637
       width: 366
       height: 570
     spriteID: a44b4da07bcca4ae18eaa11c13f73aaa
@@ -161,7 +183,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 628}
+    uvTransform: {x: 4, y: 637}
     spritePosition: {x: 330, y: 204}
   - name: Priest_Idle
     originalName: 
@@ -171,7 +193,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 784
+      x: 1172
       y: 4
       width: 467
       height: 455
@@ -183,7 +205,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 784, y: 4}
+    uvTransform: {x: 1172, y: 4}
     spritePosition: {x: 279, y: 204}
   - name: Queen_Idle
     originalName: 
@@ -193,7 +215,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
+      x: 392
       y: 4
       width: 381
       height: 616
@@ -205,7 +227,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 4}
+    uvTransform: {x: 392, y: 4}
     spritePosition: {x: 322, y: 204}
   - name: Inquisitor_Idle
     originalName: 
@@ -215,7 +237,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 393
+      x: 781
       y: 4
       width: 383
       height: 604
@@ -227,7 +249,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 393, y: 4}
+    uvTransform: {x: 781, y: 4}
     spritePosition: {x: 321, y: 204}
   - name: Devil_Idle
     originalName: 
@@ -238,7 +260,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 1206
+      y: 1215
       width: 357
       height: 564
     spriteID: 9933217d9a59a4d89b19acd148292655
@@ -249,7 +271,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 1206}
+    uvTransform: {x: 4, y: 1215}
     spritePosition: {x: 334, y: 204}
   - name: Treasurer_Idle
     originalName: 
@@ -259,8 +281,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 393
-      y: 1221
+      x: 392
+      y: 1233
       width: 317
       height: 582
     spriteID: f7b42fa73b1224a0ca2e772f0bf3601a
@@ -271,7 +293,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 393, y: 1221}
+    uvTransform: {x: 392, y: 1233}
     spritePosition: {x: 354, y: 204}
   - name: Chancellor_Idle
     originalName: 
@@ -281,7 +303,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 784
+      x: 1172
       y: 1001
       width: 316
       height: 618
@@ -293,7 +315,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 784, y: 1001}
+    uvTransform: {x: 1172, y: 1001}
     spritePosition: {x: 355, y: 204}
   - name: Duchess_Idle
     originalName: 
@@ -303,8 +325,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 1259
-      y: 506
+      x: 781
+      y: 616
       width: 355
       height: 503
     spriteID: f5294481f6b234c7487d4a558a00b009
@@ -315,7 +337,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1259, y: 506}
+    uvTransform: {x: 781, y: 616}
     spritePosition: {x: 335, y: 204}
   - name: Commander_Idle
     originalName: 
@@ -325,7 +347,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 784
+      x: 1172
       y: 467
       width: 389
       height: 526
@@ -337,7 +359,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 784, y: 467}
+    uvTransform: {x: 1172, y: 467}
     spritePosition: {x: 318, y: 204}
   spriteImportData: []
   rigSpriteImportData: []
@@ -440,7 +462,17 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: d567b5988bb854d45a5cd42c631e8de0
     layerID: 8
-    mosaicPosition: {x: 1259, y: 4}
+    mosaicPosition: {x: 1647, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Knight_Idle
+    spriteName: Knight_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: f40525279a42b4683a7e68e49e9fc9bc
+    layerID: 29
+    mosaicPosition: {x: 4, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -450,7 +482,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 42c02523f4fee4853847ae48d160c963
     layerID: 7
-    mosaicPosition: {x: 393, y: 616}
+    mosaicPosition: {x: 392, y: 628}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -460,7 +492,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: a44b4da07bcca4ae18eaa11c13f73aaa
     layerID: 6
-    mosaicPosition: {x: 4, y: 628}
+    mosaicPosition: {x: 4, y: 637}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -470,7 +502,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 52c37ef6e4a144694a222bc3e9895ef0
     layerID: 5
-    mosaicPosition: {x: 784, y: 4}
+    mosaicPosition: {x: 1172, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -480,7 +512,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 6fb49a1ff5d3e4e4e9b0ec0c3bbca5ed
     layerID: 4
-    mosaicPosition: {x: 4, y: 4}
+    mosaicPosition: {x: 392, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -490,7 +522,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 710e65b3da89e402fbedf877157401d6
     layerID: 3
-    mosaicPosition: {x: 393, y: 4}
+    mosaicPosition: {x: 781, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -500,7 +532,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 9933217d9a59a4d89b19acd148292655
     layerID: 2
-    mosaicPosition: {x: 4, y: 1206}
+    mosaicPosition: {x: 4, y: 1215}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -510,7 +542,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: f7b42fa73b1224a0ca2e772f0bf3601a
     layerID: 25
-    mosaicPosition: {x: 393, y: 1221}
+    mosaicPosition: {x: 392, y: 1233}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -520,7 +552,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: b68c2225af55f4accb83486ec478e756
     layerID: 26
-    mosaicPosition: {x: 784, y: 1001}
+    mosaicPosition: {x: 1172, y: 1001}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -530,7 +562,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: f5294481f6b234c7487d4a558a00b009
     layerID: 28
-    mosaicPosition: {x: 1259, y: 506}
+    mosaicPosition: {x: 781, y: 616}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -540,7 +572,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: e1c4a31a717b74e7bb11bf1b8d3a1b35
     layerID: 27
-    mosaicPosition: {x: 784, y: 467}
+    mosaicPosition: {x: 1172, y: 467}
     flatten: 0
     isImported: 1
     isVisible: 1
