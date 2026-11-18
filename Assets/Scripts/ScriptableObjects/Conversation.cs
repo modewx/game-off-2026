@@ -30,6 +30,8 @@ public class Conversation : ScriptableObject
     public Role speaker = Role.Default;
     public float secondsSpeaking = 2.5f;
     public List<ConversationLine> lines = new();
+    public float waitSeconds = 30f;      // lines by other speakers: how long to wait for them to arrive
+    public string missedStoryline = "";  // set on every speaker if they don't all arrive; empty: "Missed_<id>"
 }
 
 

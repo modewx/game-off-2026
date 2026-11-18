@@ -5,6 +5,10 @@ using Action = Unity.Behavior.Action;
 
 public static class NodeContext
 {
+    // A node saved before one of its fields existed, or whose field was never set, loads that field as null.
+    public static T ValueOrDefault<T>(this BlackboardVariable<T> variable, T fallback = default) =>
+        variable != null ? variable.Value : fallback;
+
     // The nearest node of type T above this one, e.g. the Schedule Entry an action sits under.
     public static T FindAbove<T>(Node node) where T : Node
     {

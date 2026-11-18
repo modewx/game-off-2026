@@ -15,7 +15,7 @@ public class ConversationRunner : MonoBehaviour
 
     private readonly HashSet<Conversation> heard = new();
     private bool listening;
-    private bool qPressed;
+    private bool absorbPressed;
     private bool spacePressed;
 
     public bool Listening => listening;
@@ -23,8 +23,14 @@ public class ConversationRunner : MonoBehaviour
     public void OnListenAbsorb(InputValue value)
     {
         if (!value.isPressed) return;
-        if (listening) qPressed = true;
+        if (listening) absorbPressed = true;
         else if (CharacterTime.World == TimeState.Running) TryStartListening();
+    }
+
+    // E absorbs too while listening; the rest of the time it opens the song menu.
+    public void OnInteract(InputValue value)
+    {
+        if (value.isPressed && listening) absorbPressed = true;
     }
 
     public void OnAdvance(InputValue value)
@@ -54,7 +60,9 @@ public class ConversationRunner : MonoBehaviour
         var speakers = new List<NpcSchedule>();
         foreach (var npc in FindObjectsByType<NpcSchedule>(FindObjectsSortMode.None))
         {
-            if (ConversationOf(npc) != conversation) continue;
+            // Say Multi lines name their speaker's role, so those NPCs join even with a different conversation of their own.
+            bool speaks = ConversationOf(npc) == conversation || conversation.lines.Exists(line => line.speaker == npc.role);
+            if (!speaks) continue;
             if (Vector3.Distance(npc.transform.position, closest.transform.position) <= listenRadius) speakers.Add(npc);
         }
         if (devil != null && !speakers.Contains(devil)) speakers.Add(devil);
@@ -71,7 +79,10 @@ public class ConversationRunner : MonoBehaviour
     private IEnumerator Listen(Conversation conversation, List<NpcSchedule> speakers)
     {
         CharacterTime.SetState(TimeState.Paused);
+        var talking = speakers.ConvertAll(npc => npc.GetComponent<InternalState>()).FindAll(state => state != null);
+        talking.ForEach(state => state.BeginInteraction());
         yield return Play(conversation, speakers);
+        talking.ForEach(state => state.EndInteraction());
         CharacterTime.SetState(TimeState.Running);
     }
 
@@ -105,15 +116,15 @@ public class ConversationRunner : MonoBehaviour
             bool devilSpeaks = group.Exists(line => line.type == BubbleType.Devil);
             CharacterTime.SetState(devilSpeaks ? TimeState.Frozen : TimeState.Paused, devils.ToArray());
 
-            qPressed = spacePressed = false;
+            absorbPressed = spacePressed = false;
             while (!spacePressed)
             {
-                if (qPressed && group.Exists(IsAbsorbable))
+                if (absorbPressed && group.Exists(IsAbsorbable))
                 {
                     group.FindAll(IsAbsorbable).ForEach(Collect);
                     break;
                 }
-                qPressed = false;
+                absorbPressed = false;
                 yield return null;
             }
         }

@@ -6,7 +6,7 @@ using AppUITextField = Unity.AppUI.UI.TextField;
 
 
 
-[NodeModelInfo(typeof(SayAction))]   //  add this, for custo modes
+[NodeModelInfo(typeof(SayAction)), NodeModelInfo(typeof(SayMultiAction)), NodeModelInfo(typeof(SaysAutoAction))]   //  add this, for custo modes
 internal class MultilineActionNodeModel : ActionNodeModel
 {
     public MultilineActionNodeModel(NodeInfo nodeInfo) : base(nodeInfo) { }
@@ -27,6 +27,8 @@ internal class MultilineActionNodeUI : ActionNodeUI
     public MultilineActionNodeUI(NodeModel nodeModel) : base(nodeModel)
     {
         UpdatePreviews();
+        NodeWrapping.Apply(this);
+        SongField.ShowOnlyForSongs(this, link => link);
     }
 
     // Behavior calls this after every change to the graph (including edits in the Inspector).
@@ -36,6 +38,8 @@ internal class MultilineActionNodeUI : ActionNodeUI
         if (!isDragging)
         {
             UpdatePreviews();
+            NodeWrapping.Apply(this);
+            SongField.ShowOnlyForSongs(this, link => link);
         }
     }
 
@@ -52,8 +56,16 @@ internal class MultilineActionNodeUI : ActionNodeUI
                 preview = new Label { name = k_PreviewName };
                 preview.style.paddingLeft = 4;
                 preview.style.paddingRight = 20; // room for the link button
+                preview.style.paddingTop = 0;
+                preview.style.paddingBottom = 0;
+                preview.style.marginTop = 0;
+                preview.style.marginBottom = 0;
                 fieldContainer.Insert(fieldContainer.IndexOf(singleLine) + 1, preview);
                 singleLine.style.display = DisplayStyle.None;
+
+                // Behavior's stylesheet fixes these containers' heights; once the node wraps, the preview spilled out below.
+                for (VisualElement element = fieldContainer; element != null && element != link.parent; element = element.parent)
+                    element.style.height = StyleKeyword.Auto;
             }
 
             string text = Model?.GetVariableLink(link.FieldName, typeof(string))?.Value as string;
@@ -122,6 +134,23 @@ internal class MultilineActionNodeInspectorUI : BehaviorGraphNodeInspectorUI
             linkFieldContainer.style.alignItems = Align.FlexStart;
             row.style.alignItems = Align.FlexStart; // keep the label at the top
             row.style.marginBottom = 6;             // extra gap before the next field
+        });
+
+        SongField.ShowOnlyForSongs(this, link => link.parent);
+    }
+}
+
+// Say's Song field only matters when Type is Song. A Type linked to a blackboard variable can be anything, so it stays visible then.
+internal static class SongField
+{
+    public static void ShowOnlyForSongs(VisualElement root, System.Func<BaseLinkField, VisualElement> toHide)
+    {
+        root.Query<BaseLinkField>().ForEach(link =>
+        {
+            if (link.FieldName != "Song" || link.Model == null) return;
+            IVariableLink type = link.Model.GetVariableLink("Type", typeof(BubbleType));
+            bool show = type == null || type.BlackboardVariable != null || type.Value is BubbleType.Song;
+            toHide(link).style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
         });
     }
 }

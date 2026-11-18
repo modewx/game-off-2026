@@ -16,7 +16,7 @@ public class NpcSchedule : MonoBehaviour
 
     public bool TryGetEntry(int hour, out ScheduleEntry entry)
     {
-        if (TryGetComponent(out InternalState _))
+        if (NpcWorld.Instance.HasRules(role))
             return NpcWorld.Instance.TrySelect(role, hour, out entry);
 
         entry = default;
@@ -48,6 +48,9 @@ public class NpcSchedule : MonoBehaviour
     }
     public bool TryGetAutomaticPhase(out AutomaticPhase current)
     {
+        // Rule-driven NPCs don't use phases; their chatter comes from Auto Says nodes.
+        if (NpcWorld.Instance.HasRules(role)) return NpcWorld.Instance.TryGetChatter(role, out current);
+
         current = default;
         bool found = false;
         foreach (var candidate in automaticPhases)

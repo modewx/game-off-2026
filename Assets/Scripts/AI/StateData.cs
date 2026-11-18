@@ -7,6 +7,7 @@ using System.Collections.Specialized;
 [BlackboardEnum]
 public enum EmotionalState
 {
+    NoValue,
     Neutral,
     Happy,
     Sad,
@@ -28,12 +29,14 @@ public enum Role
     Treasurer = 9,
     Duchess = 10,
     Commander = 11,
-    Devil = 12
+    Devil = 12,
+    ShadowPeople = 13
 }
 
 [BlackboardEnum]
 public enum Conciousness
 {
+    NoValue,
     Awake,
     Sleep,
     Unconciouss
@@ -89,6 +92,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public Role physicalRole;
 
     public int hour;
+    public const string DefaultStoryline = "Phase_0_Default"; // every NPC starts here
     public string storyline;          // e.g. "Phase_0_Priest_Is_Worried"
     public string previousStoryline;  // set automatically when storyline changes
 
@@ -118,7 +122,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         navigationTargetId ??= string.Empty;
         routine ??= string.Empty;
         cameFrom ??= string.Empty;
-        storyline ??= string.Empty;
+        if (string.IsNullOrEmpty(storyline)) storyline = DefaultStoryline;
         previousStoryline ??= string.Empty;
         songsListened ??= new List<ListenRegister>();
         conversationsSeen ??= new List<string>();

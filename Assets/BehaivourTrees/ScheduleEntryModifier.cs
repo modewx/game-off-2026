@@ -5,22 +5,28 @@ using Modifier = Unity.Behavior.Modifier;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Schedule Entry", story: "[Id] from [StartHour] to [EndHour] at [Target]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
+[NodeDescription(name: "Schedule Entry", story: "id [Id] requires [Storyline] from [StartHour] to [EndHour] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
 public partial class ScheduleEntryModifier : Modifier
 {
-    // Rule id used by "When Default CameFrom Is <Id>". Leave empty for "<Target>@<StartHour>-<EndHour>".
+    // Rule id used by "When Default CameFrom Is <Id>". Leave empty for "<Storyline>/<Destination>@<StartHour>-<EndHour>".
     [SerializeReference] public BlackboardVariable<string> Id;
+    // The entry only applies while the NPC is in this storyline. Empty: the storyline of the Schedule Entry
+    // above, or any storyline at the top level (a fallback routine).
+    [SerializeReference] public BlackboardVariable<string> Storyline;
     [SerializeReference] public BlackboardVariable<int> StartHour;
     [SerializeReference] public BlackboardVariable<int> EndHour;
     [SerializeReference] public BlackboardVariable<int> MinPhase;
-    // Name of a scene object with a NavigationTarget, e.g. "Throne_Navigate_King".
-    // Leave empty to use the target of the Schedule Entry above this one.
-    [SerializeReference] public BlackboardVariable<string> Target;
+    // Where the NPC is teleported when this entry begins, e.g. to place it when the game starts in a later chapter.
+    // Empty: it starts wherever it is (or at the start location of the Schedule Entry above).
+    [SerializeReference] public BlackboardVariable<NavigationTargetAsset> StartLocation;
+    // Where the NPC walks to and stays. Empty: the destination of the Schedule Entry above.
+    [SerializeReference] public BlackboardVariable<NavigationTargetAsset> DestinationLocation;
     [SerializeReference] public BlackboardVariable<Song> AdvanceSong;
 
     private Role m_Owner;
     private InternalState m_State;
-    private GameObject m_Target;         // the object found from the Target name
+    private GameObject m_Start;          // the scene objects the locations point at
+    private GameObject m_Destination;
     private Conversation m_Conversation;  // set by a Conversation Interaction below this node
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
 
@@ -51,10 +57,9 @@ public partial class ScheduleEntryModifier : Modifier
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         InitialState = outer != null ? outer.InitialState.Clone() : m_State.data.Clone();
 
-        if (!TryFindTarget(Target.Value, out m_Target))
+        if (!TryFind(StartLocation.ValueOrDefault(), out m_Start) || !TryFind(DestinationLocation.ValueOrDefault(), out m_Destination))
         {
-            m_Added = true; // report a bad name once, not every time the graph restarts
-            LogFailure($"No NavigationTarget named '{Target.Value}' in the loaded scenes.", isError: true);
+            m_Added = true; // report a bad location once, not every time the graph restarts
             return Status.Failure;
         }
 
@@ -62,21 +67,13 @@ public partial class ScheduleEntryModifier : Modifier
         return Child == null ? AddToSchedule(Status.Success) : Finish(StartNode(Child));
     }
 
-    // Finds the scene object with a NavigationTarget whose name matches.
-    // An empty name is fine: the entry then uses the target of the Schedule Entry above it.
-    private bool TryFindTarget(string targetName, out GameObject target)
+    // An empty location is fine: the entry then uses the one of the Schedule Entry above it.
+    private bool TryFind(NavigationTargetAsset location, out GameObject target)
     {
         target = null;
-        if (string.IsNullOrWhiteSpace(targetName)) return true;
-
-        targetName = targetName.Trim();
-        foreach (NavigationTarget candidate in UnityEngine.Object.FindObjectsByType<NavigationTarget>(FindObjectsInactive.Include))
-        {
-            if (candidate.name != targetName) continue;
-            target = candidate.gameObject;
-            if (target.scene == GameObject.scene) return true; // prefer one in the NPC's own scene
-        }
-        return target != null;
+        if (location == null || location.TryFind(GameObject.scene, out target)) return true;
+        LogFailure($"No NavigationTarget named '{location.Id}' in the loaded scenes.", isError: true);
+        return false;
     }
 
     protected override Status OnUpdate() => Finish(Child.CurrentStatus);
@@ -89,15 +86,46 @@ public partial class ScheduleEntryModifier : Modifier
     {
         ScheduleEntry entry = Resolve();
         entry.conversation = m_Conversation;
+
+        string storyline = ResolveStoryline();
+        var conditions = NodeContext.AllAbove<WhenModifier>(this).ConvertAll(w => w.Condition);
+        if (storyline.Length > 0)
+            conditions.Add(new StateCondition { who = Role.Default, pattern = new StatePattern { storyline = storyline } });
+
         NpcWorld.Instance.AddRule(new Rule
         {
-            id = string.IsNullOrWhiteSpace(Id.Value) ? $"{Target.Value}@{entry.startHour}-{entry.endHour}" : Id.Value.Trim(),
+            id = RuleId,
             owner = m_Owner,
-            conditions = NodeContext.AllAbove<WhenModifier>(this).ConvertAll(w => w.Condition),
+            conditions = conditions,
             entry = entry,
         });
         m_Added = true;
         return result;
+    }
+
+    // The id the NPC's routine is set to while it follows this entry.
+    internal string RuleId
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(Id.ValueOrDefault())) return Id.ValueOrDefault().Trim();
+            string storyline = ResolveStoryline();
+            ScheduleEntry entry = Resolve();
+            string destination = entry.target != null ? entry.target.name : string.Empty;
+            return $"{(storyline.Length > 0 ? storyline + "/" : string.Empty)}{destination}@{entry.startHour}-{entry.endHour}";
+        }
+    }
+
+    // Song reactions under this entry only apply while the NPC follows it.
+    internal StateCondition WhileFollowing =>
+        new() { who = Role.Default, pattern = new StatePattern { routine = RuleId } };
+
+    internal string ResolveStoryline()
+    {
+        string own = Storyline.ValueOrDefault()?.Trim();
+        if (!string.IsNullOrEmpty(own)) return own;
+        ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
+        return outer != null ? outer.ResolveStoryline() : string.Empty;
     }
 
     // This node's values. Anything left at 0 or empty is taken from the Schedule Entry above it.
@@ -105,11 +133,12 @@ public partial class ScheduleEntryModifier : Modifier
     {
         var entry = new ScheduleEntry
         {
-            startHour = StartHour.Value,
-            endHour = EndHour.Value,
-            minPhase = MinPhase.Value,
-            target = m_Target,
-            advanceSong = AdvanceSong.Value,
+            startHour = StartHour.ValueOrDefault(),
+            endHour = EndHour.ValueOrDefault(),
+            minPhase = MinPhase.ValueOrDefault(),
+            start = m_Start,
+            target = m_Destination,
+            advanceSong = AdvanceSong.ValueOrDefault(),
         };
 
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
@@ -118,6 +147,7 @@ public partial class ScheduleEntryModifier : Modifier
         ScheduleEntry inherited = outer.Resolve();
         if (entry.endHour == 0) { entry.startHour = inherited.startHour; entry.endHour = inherited.endHour; }
         if (entry.minPhase == 0) entry.minPhase = inherited.minPhase;
+        if (entry.start == null) entry.start = inherited.start;
         if (entry.target == null) entry.target = inherited.target;
         if (entry.advanceSong == null) entry.advanceSong = inherited.advanceSong;
         return entry;

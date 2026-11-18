@@ -33,7 +33,7 @@ MonoBehaviour:
         BlackboardGroupReferences: []
         Root:
           rid: 8217072972433982458
-        m_VersionTimestamp: 639305394300915510
+        m_VersionTimestamp: 639305672206980150
     - rid: 8217072972433981611
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -79,14 +79,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 8217072972433982449
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Throne_Navigate_King
     - rid: 8217072972433982450
       type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -171,14 +163,18 @@ MonoBehaviour:
           rid: 8217072972433982463
         Id:
           rid: 8217072972433982445
+        Storyline:
+          rid: -2
         StartHour:
           rid: 8217072972433982446
         EndHour:
           rid: 8217072972433982447
         MinPhase:
           rid: 8217072972433982448
-        Target:
-          rid: 8217072972433982449
+        StartLocation:
+          rid: -2
+        DestinationLocation:
+          rid: -2
         AdvanceSong:
           rid: 8217072972433982450
     - rid: 8217072972433982460
@@ -221,6 +217,10 @@ MonoBehaviour:
           rid: 8217072972433982452
         ConversationObject:
           rid: 8217072972433982453
+        WaitSeconds:
+          rid: 8217073022074356472
+        MissedStoryline:
+          rid: -2
     - rid: 8217073015630331904
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
@@ -239,6 +239,14 @@ MonoBehaviour:
           rid: 8217072972433982456
         BubblePerLine:
           rid: 8217072972433982457
+    - rid: 8217073022074356472
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 30
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,7 +277,7 @@ MonoBehaviour:
   - rid: 8217072972433982194
   - rid: 8217072972433982243
   - rid: 8217072972433982255
-  m_VersionTimestamp: 639305394300915510
+  m_VersionTimestamp: 639305672206980150
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 8278854766070543300}
   m_RuntimeGraph: {fileID: -7081540952007724823}
@@ -356,13 +364,17 @@ MonoBehaviour:
     NamedChildren: []
     IsPlaceholder: 0
   - Name: Schedule Entry
-    Story: '[Id] from [StartHour] to [EndHour] at [Target]'
+    Story: 'id [Id] requires [Storyline] from [StartHour] to [EndHour] starts at [StartLocation] goes to [DestinationLocation]'
     RuntimeTypeString: ScheduleEntryModifier, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 14764791698232694754
       m_Value1: 13396822432771125573
     Variables:
     - Name: Id
+      Type:
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: Storyline
       Type:
         m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
@@ -378,9 +390,13 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: Target
+    - Name: StartLocation
       Type:
-        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: NavigationTargetAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: DestinationLocation
+      Type:
+        m_SerializableType: NavigationTargetAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: AdvanceSong
       Type:
@@ -441,6 +457,14 @@ MonoBehaviour:
       Type:
         m_SerializableType: Conversation, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
+    - Name: WaitSeconds
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: MissedStoryline
+      Type:
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
   - Name: Set State
@@ -470,13 +494,13 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: UseBeat
+    - Name: UseStoryline
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: Beat
+    - Name: Storyline
       Type:
-        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -540,13 +564,21 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: UseBeat
+    - Name: UseStoryline
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: AtLeastBeat
+    - Name: Storyline
       Type:
-        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: UsePreviousStoryline
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: PreviousStoryline
+      Type:
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -561,11 +593,11 @@ MonoBehaviour:
   m_EnumDependencyCache:
     Entries:
     - EnumTypeId: BubbleType, Assembly-CSharp
-      SignatureHash: 5ec12777f0bd9d96b9776fb3d33d6743
+      SignatureHash: 740e0c6ef2340a98e2c725f065df6f1a
     - EnumTypeId: EmotionalState, Assembly-CSharp
-      SignatureHash: 275a68b35ccad5144bfa8ed860a06705
+      SignatureHash: 0a251c7ca20740118102e4270472824b
     - EnumTypeId: Role, Assembly-CSharp
-      SignatureHash: 84281f36a1c200884c4ec782ba795c9e
+      SignatureHash: b9ae81e841bba46d4ecd82be5b2ff4cb
   references:
     version: 2
     RefIds:
@@ -890,7 +922,6 @@ MonoBehaviour:
         m_FieldValues:
         - rid: 8217072972433981897
         - rid: 8217072972433981898
-        - rid: 8217072972433981990
         - rid: 8217072972433982188
     - rid: 8217072972433981892
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
@@ -967,7 +998,6 @@ MonoBehaviour:
         - rid: 8217072972433981910
         - rid: 8217072972433981912
         - rid: 8217072972433981913
-        - rid: 8217072972433981991
         - rid: 8217072972433982189
     - rid: 8217072972433981904
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
@@ -1158,7 +1188,6 @@ MonoBehaviour:
         - rid: 8217072972433981966
         - rid: 8217072972433981968
         - rid: 8217072972433981969
-        - rid: 8217072972433981992
         - rid: 8217072972433982190
     - rid: 8217072972433981963
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
@@ -1250,60 +1279,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 8217072972433981990
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Target
-        Type:
-          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217072972433981993
-        LinkedVariable:
-          rid: -2
-    - rid: 8217072972433981991
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Target
-        Type:
-          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217072972433981994
-        LinkedVariable:
-          rid: -2
-    - rid: 8217072972433981992
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Target
-        Type:
-          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217072972433981995
-        LinkedVariable:
-          rid: -2
-    - rid: 8217072972433981993
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 
-    - rid: 8217072972433981994
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Throne_Navigate_King
-    - rid: 8217072972433981995
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 
     - rid: 8217072972433982011
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -1545,8 +1520,8 @@ MonoBehaviour:
         - rid: 8217072972433982281
         - rid: 8217072972433982282
         - rid: 8217072972433982283
-        - rid: 8217072972433982284
-        - rid: 8217072972433982285
+        - rid: 8217073019408351308
+        - rid: 8217073019408351309
     - rid: 8217072972433982195
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -1664,8 +1639,6 @@ MonoBehaviour:
         - rid: 8217072972433982298
         - rid: 8217072972433982299
         - rid: 8217072972433982300
-        - rid: 8217072972433982435
-        - rid: 8217072972433982436
     - rid: 8217072972433982256
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -1742,26 +1715,6 @@ MonoBehaviour:
           rid: 8217072972433982289
         LinkedVariable:
           rid: -2
-    - rid: 8217072972433982284
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: UseBeat
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217072972433982290
-        LinkedVariable:
-          rid: -2
-    - rid: 8217072972433982285
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Beat
-        Type:
-          m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217072972433982291
-        LinkedVariable:
-          rid: -2
     - rid: 8217072972433982286
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -1788,22 +1741,6 @@ MonoBehaviour:
         m_Value: 0
     - rid: 8217072972433982289
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217072972433982290
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217072972433982291
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
@@ -1972,27 +1909,27 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 
-    - rid: 8217072972433982435
+    - rid: 8217073019408351308
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        FieldName: UseBeat
+        FieldName: UseStoryline
         Type:
           m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 8217072972433982437
+          rid: 8217073019408351310
         LinkedVariable:
           rid: -2
-    - rid: 8217072972433982436
+    - rid: 8217073019408351309
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        FieldName: AtLeastBeat
+        FieldName: Storyline
         Type:
-          m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 8217072972433982438
+          rid: 8217073019408351311
         LinkedVariable:
           rid: -2
-    - rid: 8217072972433982437
+    - rid: 8217073019408351310
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -2000,14 +1937,14 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 8217072972433982438
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+    - rid: 8217073019408351311
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-        m_Value: 0
+        m_Value: 
 --- !u!114 &2630406284895328008
 MonoBehaviour:
   m_ObjectHideFlags: 0

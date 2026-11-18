@@ -17,7 +17,7 @@ public partial class ExecuteScheduleAction : StateAction
     private const float k_StoppedSpeed = 0.05f;
     private static readonly Vector3 k_BubbleOffset = new(0f, 2f, 0f);
 
-    private enum Step { WaitingForEntry, Walking, Talking, Interacting }
+    private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, Talking, Interacting }
 
     private NpcSchedule m_Schedule;
     private NavMeshAgent m_Agent;
@@ -26,6 +26,8 @@ public partial class ExecuteScheduleAction : StateAction
     private int m_NextLine;
     private float m_LineTimeLeft;
     private SpeechBubble m_Bubble;
+    private List<Role> m_OtherSpeakers;
+    private float m_WaitLeft;
 
     protected override Status OnStart()
     {
@@ -36,7 +38,7 @@ public partial class ExecuteScheduleAction : StateAction
             LogFailure("Execute Schedule needs an NpcSchedule and a NavMeshAgent on the agent.", isError: true);
             return Status.Failure;
         }
-        if (Bubble.Value == null || !Bubble.Value.TryGetComponent<SpeechBubble>(out _))
+        if (Bubble.ValueOrDefault() == null || !Bubble.ValueOrDefault().TryGetComponent<SpeechBubble>(out _))
         {
             LogFailure("Execute Schedule needs the SpeechBubble prefab in Bubble.", isError: true);
             return Status.Failure;
@@ -56,6 +58,8 @@ public partial class ExecuteScheduleAction : StateAction
                 return StartWalking() ? Status.Running : Status.Failure;
             case Step.Walking:
                 return UpdateWalking();
+            case Step.WaitingForSpeakers:
+                return UpdateWaitingForSpeakers();
             case Step.Talking:
                 return UpdateTalking();
             default:
@@ -67,6 +71,7 @@ public partial class ExecuteScheduleAction : StateAction
     protected override void OnEnd()
     {
         HideBubble();
+        SetChatterMuted(false);
         if (m_Step == Step.Walking && m_Agent != null && m_Agent.isOnNavMesh) m_Agent.ResetPath();
         SetModes(NavigationState.Idle, InteractState.NoInteract);
     }
@@ -79,6 +84,8 @@ public partial class ExecuteScheduleAction : StateAction
             return false;
         }
 
+        if (m_Entry.start != null && !m_Agent.Warp(m_Entry.start.transform.position))
+            LogFailure($"Couldn't teleport to {m_Entry.start.name}: it isn't near the NavMesh.");
         m_Agent.SetDestination(m_Entry.target.transform.position);
         m_Step = Step.Walking;
         SetModes(NavigationState.Walking, InteractState.NoInteract);
@@ -95,9 +102,20 @@ public partial class ExecuteScheduleAction : StateAction
         }
         if (!PathFinished() && !NearTarget()) return Status.Running;
 
+        m_OtherSpeakers = NpcWorld.OtherSpeakers(m_Entry.conversation, m_Schedule.role);
+        if (m_OtherSpeakers.Count > 0)
+        {
+            m_Step = Step.WaitingForSpeakers;
+            m_WaitLeft = m_Entry.conversation.waitSeconds;
+            SetModes(NavigationState.Idle, InteractState.NoInteract);
+            return UpdateWaitingForSpeakers();
+        }
+
+        // Not interactable until the arrival lines are done, so songs answer a finished conversation.
         m_Step = Step.Talking;
         m_NextLine = 0;
-        SetModes(NavigationState.Idle, InteractState.ReadyToInteract);
+        SetModes(NavigationState.Idle, InteractState.NoInteract);
+        SetChatterMuted(true);
         return ShowNextLine() ? Status.Running : FinishTalking();
     }
 
@@ -114,6 +132,38 @@ public partial class ExecuteScheduleAction : StateAction
         return offset.magnitude <= m_Agent.stoppingDistance + k_ArriveTolerance;
     }
 
+    // A conversation with other speakers isn't played on arrival; it plays when the player listens, once everyone is here.
+    private Status UpdateWaitingForSpeakers()
+    {
+        if (m_OtherSpeakers.TrueForAll(IsNearby)) return FinishTalking();
+
+        m_WaitLeft -= Time.deltaTime;
+        if (m_WaitLeft > 0f) return Status.Running;
+
+        MissMeeting();
+        return FinishTalking();
+    }
+
+    private bool IsNearby(Role role) =>
+        NpcWorld.Instance.TryGetNpc(role, out InternalState npc)
+        && Vector3.Distance(npc.transform.position, GameObject.transform.position) <= NpcWorld.MeetingRadius;
+
+    private void MissMeeting()
+    {
+        Conversation conversation = m_Entry.conversation;
+        string storyline = !string.IsNullOrWhiteSpace(conversation.missedStoryline) ? conversation.missedStoryline
+            : !string.IsNullOrWhiteSpace(conversation.id) ? $"Missed_{conversation.id}" : null;
+        if (storyline == null)
+        {
+            LogFailure("Speakers didn't arrive, but the conversation has no ConversationId or MissedStoryline to set.");
+            return;
+        }
+
+        var effect = new StateEffect { who = Role.Default, pattern = new StatePattern { storyline = storyline } };
+        NpcWorld.Instance.Apply(m_Schedule.role, effect);
+        foreach (Role other in m_OtherSpeakers) NpcWorld.Instance.Apply(other, effect);
+    }
+
     private Status UpdateTalking()
     {
         m_LineTimeLeft -= Time.deltaTime;
@@ -124,6 +174,7 @@ public partial class ExecuteScheduleAction : StateAction
     private Status FinishTalking()
     {
         HideBubble();
+        SetChatterMuted(false);
         m_Step = Step.Interacting;
         SetModes(NavigationState.Idle, InteractState.ReadyToInteract);
         return Status.Running;
@@ -135,11 +186,19 @@ public partial class ExecuteScheduleAction : StateAction
         if (lines == null || m_NextLine >= lines.Count) return false;
 
         ConversationLine line = lines[m_NextLine++];
-        if (m_Bubble == null) m_Bubble = UnityEngine.Object.Instantiate(Bubble.Value).GetComponent<SpeechBubble>();
-        m_Bubble.transform.position = GameObject.transform.position + k_BubbleOffset;
+        if (m_Bubble == null) m_Bubble = UnityEngine.Object.Instantiate(Bubble.ValueOrDefault()).GetComponent<SpeechBubble>();
+        Transform speaker = NpcWorld.Instance.TryGetNpc(line.speaker, out InternalState npc) ? npc.transform : GameObject.transform;
+        m_Bubble.transform.position = speaker.position + k_BubbleOffset;
         m_Bubble.Show(line);
+        NpcWorld.Trace($"{m_Schedule.role} shows \"{line.text}\"");
         m_LineTimeLeft = line.seconds > 0f ? line.seconds : k_DefaultLineSeconds;
         return true;
+    }
+
+    // Auto Says chatter would overlap the conversation's own bubble.
+    private void SetChatterMuted(bool muted)
+    {
+        if (GameObject != null && GameObject.TryGetComponent(out AutomaticChatter chatter)) chatter.Muted = muted;
     }
 
     private void HideBubble()

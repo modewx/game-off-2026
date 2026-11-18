@@ -22,7 +22,7 @@ public class SongMenu : MonoBehaviour
 
     public void OnInteract(InputValue value)
     {
-        if (!value.isPressed || lost) return;
+        if (!value.isPressed || lost || runner.Listening) return;
         if (open) Close();
         else if (CharacterTime.World == TimeState.Running) Open();
     }
@@ -32,6 +32,7 @@ public class SongMenu : MonoBehaviour
         if (!TryFindTarget()) return;
 
         open = true;
+        if (target.TryGetComponent(out InternalState state)) state.BeginInteraction();
         CharacterTime.SetState(TimeState.Paused);
 
         var root = ResetRoot();
@@ -43,7 +44,9 @@ public class SongMenu : MonoBehaviour
         var right = Column("Songs");
         foreach (var song in runner.songs)
         {
-            var button = new Button(() => Choose(song)) { text = song.name };
+            bool invalid = IsInvalid(song);
+            var button = new Button(() => Choose(song)) { text = invalid ? $"{song.name} (invalidated)" : song.name };
+            button.SetEnabled(!invalid);
             button.style.fontSize = 18;
             button.style.whiteSpace = WhiteSpace.Normal;
             button.style.marginBottom = 8;
@@ -62,7 +65,7 @@ public class SongMenu : MonoBehaviour
         {
             float distance = Vector3.Distance(npc.transform.position, transform.position);
             if (distance > best) continue;
-            if (!npc.TryGetEntry(npc.GetCurrentHour(), out var entry) || entry.advanceSong == null) continue;
+            if (!npc.TryGetEntry(npc.GetCurrentHour(), out var entry) || !CanSingTo(npc, entry)) continue;
             best = distance;
             target = npc;
             targetEntry = entry;
@@ -70,9 +73,29 @@ public class SongMenu : MonoBehaviour
         return target != null;
     }
 
+    // Rule-driven NPCs: an On Song reaction applies and they're ready (arrived, arrival lines done).
+    // Old schedule NPCs still use advanceSong.
+    private static bool CanSingTo(NpcSchedule npc, ScheduleEntry entry)
+    {
+        if (!NpcWorld.Instance.HasRules(npc.role)) return entry.advanceSong != null;
+        return npc.TryGetComponent(out InternalState state) && state.data.interactState == InteractState.ReadyToInteract
+            && NpcWorld.Instance.CanReactToSongs(npc.role);
+    }
+
+    private bool IsInvalid(Song song) => NpcWorld.Instance.IsSongInvalid(song, target.role);
+
     private void Choose(Song song)
     {
-        if (song == targetEntry.advanceSong)
+        if (IsInvalid(song)) return;
+        if (NpcWorld.Instance.HasRules(target.role))
+        {
+            if (NpcWorld.Instance.PlaySong(song, target.role) > 0)
+            {
+                Close();
+                return;
+            }
+        }
+        else if (song == targetEntry.advanceSong)
         {
             target.phase = Mathf.Max(target.phase, targetEntry.minPhase + 1);
             Close();
@@ -96,6 +119,7 @@ public class SongMenu : MonoBehaviour
     private void Close()
     {
         document.rootVisualElement.style.display = DisplayStyle.None;
+        if (target != null && target.TryGetComponent(out InternalState state)) state.EndInteraction();
         CharacterTime.SetState(TimeState.Running);
         open = false;
     }
@@ -132,4 +156,4 @@ public class SongMenu : MonoBehaviour
         label.style.marginBottom = 10;
         return label;
     }
-}
+}
