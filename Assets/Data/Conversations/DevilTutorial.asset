@@ -12,46 +12,61 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e35057c83e03ef4a865b9e8fcdf65ca, type: 3}
   m_Name: DevilTutorial
   m_EditorClassIdentifier: Assembly-CSharp::Conversation
+  id: 
   speaker: 0
   secondsSpeaking: 2.5
   lines:
   - speaker: 4
-    text: "Qué frío hace en este pasillo."
+    text: "¿Ya supiste lo del rey?"
     type: 0
     song: {fileID: 0}
-    seconds: 3
+    seconds: 0
+    simultaneous: 0
   - speaker: 12
-    text: "Shh. Yo detengo el tiempo. Pasa mis palabras con Q o Espacio."
+    text: "Yo detengo el tiempo mientras escuchas. Pasa las líneas con Espacio."
     type: 3
     song: {fileID: 0}
     seconds: 0
-  - speaker: 4
-    text: "Brr."
+    simultaneous: 1
+  - speaker: 5
+    text: "Aquí no, Barón. Las paredes oyen."
     type: 0
     song: {fileID: 0}
-    seconds: 600
-  - speaker: 12
-    text: "Eso fue ruido. Las burbujas blancas no se guardan."
-    type: 3
-    song: {fileID: 0}
     seconds: 0
+    simultaneous: 0
   - speaker: 4
-    text: "El rey no duerme desde el martes."
+    text: "Anoche lo vi hablando solo en la capilla."
     type: 1
     song: {fileID: 0}
-    seconds: 600
+    seconds: 0
+    simultaneous: 0
   - speaker: 12
-    text: "Las azules son secretos. Con Q te las llevas, con Espacio las dejas ir."
+    text: "Las azules son información importante. Presiona Q y se guardan en tu journal."
     type: 3
     song: {fileID: 0}
     seconds: 0
-  - speaker: 4
-    text: "Pistear"
+    simultaneous: 1
+  - speaker: 5
+    text: "La reina guarda la llave del sótano."
+    type: 1
+    song: {fileID: 0}
+    seconds: 0
+    simultaneous: 0
+  - speaker: 5
+    text: "Duele el amor sin ti."
     type: 2
-    song: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
-    seconds: 600
+    song: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    seconds: 0
+    simultaneous: 0
   - speaker: 12
     text: "Las rojas son canciones. Guárdalas con Q y cántalas con E cerca de alguien."
     type: 3
     song: {fileID: 0}
     seconds: 0
+    simultaneous: 1
+  - speaker: 4
+    text: "Otra vez esa canción."
+    type: 0
+    song: {fileID: 0}
+    seconds: 0
+    simultaneous: 0
