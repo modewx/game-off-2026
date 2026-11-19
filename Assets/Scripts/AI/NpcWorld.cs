@@ -14,7 +14,7 @@ public class NpcWorld : MonoBehaviour
     private readonly List<Chatter> m_Chatter = new();
     private readonly Dictionary<Role, Rule> m_Followed = new(); // only for Trace
 
-    // Temporary: traces songs, state changes and rule switches. Remove it and every call to it when done.
+    // Debug print
     internal static void Trace(string message) => Debug.Log($"[Rules] {message}");
 
     private static string Describe(Rule rule)
@@ -43,7 +43,7 @@ public class NpcWorld : MonoBehaviour
 
     public bool TryGetNpc(Role role, out InternalState npc) => m_Npcs.TryGetValue(role, out npc);
 
-    // NPCs without rules (e.g. old NpcTest graphs) keep using their Inspector schedule.
+    // NPCs without rules ( old NpcTest graphs) keep using their Inspector schedule.
     public bool HasRules(Role role) => m_Rules.Exists(rule => rule.owner == role);
 
     public void AddRule(Rule rule)
@@ -114,8 +114,7 @@ public class NpcWorld : MonoBehaviour
         return best;
     }
 
-    // An entry whose conversation has lines for other characters only applies while each of them plans to be nearby.
-    // Their plans are checked without their own meetings, so two NPCs waiting on each other can't loop.
+    // For conversations betewwn multiple, remove self so it does not loop
     private bool OthersPlanToBeThere(Rule rule, int hour)
     {
         foreach (Role other in OtherSpeakers(rule.entry.conversation, rule.owner))

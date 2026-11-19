@@ -12,36 +12,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e35057c83e03ef4a865b9e8fcdf65ca, type: 3}
   m_Name: BaronAndChancellor
   m_EditorClassIdentifier: Assembly-CSharp::Conversation
+  id: 
   speaker: 0
   secondsSpeaking: 2.5
   lines:
   - speaker: 4
-    text: "\xBFYa supiste lo del rey? Le gusta "
+    text: "\xBFYa supiste lo del rey? Le gusta..."
     type: 0
     song: {fileID: 0}
     seconds: 3
+    step: 0
   - speaker: 5
     text: "Aqu\xED no, Bar\xF3n. Las paredes oyen."
     type: 0
     song: {fileID: 0}
     seconds: 3
+    step: 1
   - speaker: 4
     text: Anoche lo vi hablando solo en la capilla.
     type: 1
     song: {fileID: 0}
     seconds: 4
+    step: 2
   - speaker: 5
     text: "La reina guarda la llave del s\xF3tano."
     type: 1
     song: {fileID: 0}
     seconds: 4
+    step: 3
   - speaker: 5
     text: Duele el amor sin ti
     type: 2
     song: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
     seconds: 4
+    step: 4
   - speaker: 4
     text: "Otra vez esa canci\xF3n."
     type: 0
     song: {fileID: 0}
     seconds: 3
+    step: 5
+  missedStoryline: 

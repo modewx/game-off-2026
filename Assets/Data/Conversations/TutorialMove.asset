@@ -17,20 +17,21 @@ MonoBehaviour:
   secondsSpeaking: 2.5
   lines:
   - speaker: 12
-    text: "Psst. No me busques, no me vas a ver. Presiona Espacio para seguir."
+    text: Psst. No me busques, no me vas a ver. Presiona Espacio para seguir.
     type: 3
     song: {fileID: 0}
     seconds: 0
-    simultaneous: 0
+    step: 0
   - speaker: 12
-    text: "Muévete con WASD o las flechas. Mantén Shift para correr."
+    text: "Mu\xE9vete con WASD o las flechas. Mant\xE9n Shift para correr."
     type: 3
     song: {fileID: 0}
     seconds: 0
-    simultaneous: 0
+    step: 1
   - speaker: 12
-    text: "Esos dos nobles tienen algo que contar. Acércate a ellos."
+    text: "Esos dos nobles tienen algo que contar. Ac\xE9rcate a ellos."
     type: 3
     song: {fileID: 0}
     seconds: 0
-    simultaneous: 0
+    step: 2
+  missedStoryline: 

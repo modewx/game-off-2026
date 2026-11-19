@@ -22,7 +22,13 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     public void SetScheduleEntry(ScheduleEntryModifier entry) => m_ScheduleEntry = entry;
     public ScheduleEntryModifier GetScheduleEntry() => m_ScheduleEntry;
 
-    public void AddLine(ConversationLine line) => m_Conversation.lines.Add(line);
+    // Each added line is its own step, after any lines from the Conversation Object.
+    public void AddLine(ConversationLine line)
+    {
+        var lines = m_Conversation.lines;
+        line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + 1;
+        lines.Add(line);
+    }
 
     protected override Status OnStart()
     {

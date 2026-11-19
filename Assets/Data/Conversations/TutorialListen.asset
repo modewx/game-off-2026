@@ -17,14 +17,15 @@ MonoBehaviour:
   secondsSpeaking: 2.5
   lines:
   - speaker: 12
-    text: "Alto. Aquí están."
+    text: "Alto. Aqu\xED est\xE1n."
     type: 3
     song: {fileID: 0}
     seconds: 0
-    simultaneous: 0
+    step: 0
   - speaker: 12
-    text: "Presiona Q para escucharlos."
+    text: Presiona Q para escucharlos.
     type: 3
     song: {fileID: 0}
     seconds: 0
-    simultaneous: 0
+    step: 1
+  missedStoryline: 

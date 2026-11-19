@@ -98,7 +98,7 @@ public class ConversationRunner : MonoBehaviour
         for (int i = 0; i < lines.Count;)
         {
             var group = new List<ConversationLine> { lines[i++] };
-            while (i < lines.Count && lines[i].simultaneous) group.Add(lines[i++]);
+            while (i < lines.Count && lines[i].step == group[0].step) group.Add(lines[i++]);
 
             var devils = new List<CharacterTime>();
             foreach (var bubble in bubbles.Values) bubble.gameObject.SetActive(false);

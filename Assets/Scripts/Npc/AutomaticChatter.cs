@@ -7,6 +7,8 @@ public struct AutomaticLine
 {
     [TextArea(1, 3)] public string text;
     public float seconds;
+    public InteractState interactState;
+    public Conciousness conciousness;
 }
 
 [Serializable]
