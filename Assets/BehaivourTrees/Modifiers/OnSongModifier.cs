@@ -3,15 +3,16 @@ using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
 
+// Runs its children in order like a Sequence; each reaction under it answers the song.
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "On Song", story: "On hearing [Song]", category: "Rules", id: "afa4467a4dc14e3a8de679bc720f1293")]
-public partial class OnSongModifier : PassThroughModifier
+public partial class OnSongModifier : InOrderComposite
 {
     [SerializeReference] public BlackboardVariable<Song> Song;
 
     protected override Status OnStart()
     {
-        if (Song.ValueOrDefault() != null) return base.OnStart();
+        if (Song.ValueOrDefault() != null) return RunChildren();
         LogFailure("On Song needs a Song.", isError: true);
         return Status.Failure;
     }

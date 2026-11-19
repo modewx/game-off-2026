@@ -5,14 +5,14 @@ using Modifier = Unity.Behavior.Modifier;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Schedule Entry", story: "id [Id] requires [Storyline] from [StartHour] to [EndHour] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
+[NodeDescription(name: "Schedule Entry", story: "id [Id] requires [RequiredStoryline] from [StartHour] to [EndHour] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
 public partial class ScheduleEntryModifier : Modifier
 {
     // Rule id used by "When Default CameFrom Is <Id>". Leave empty for "<Storyline>/<Destination>@<StartHour>-<EndHour>".
     [SerializeReference] public BlackboardVariable<string> Id;
     // The entry only applies while the NPC is in this storyline. Empty: the storyline of the Schedule Entry
     // above, or any storyline at the top level (a fallback routine).
-    [SerializeReference] public BlackboardVariable<string> Storyline;
+    [SerializeReference] public BlackboardVariable<StorylineAsset> RequiredStoryline;
     [SerializeReference] public BlackboardVariable<int> StartHour;
     [SerializeReference] public BlackboardVariable<int> EndHour;
     [SerializeReference] public BlackboardVariable<int> MinPhase;
@@ -21,7 +21,6 @@ public partial class ScheduleEntryModifier : Modifier
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> StartLocation;
     // Where the NPC walks to and stays. Empty: the destination of the Schedule Entry above.
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> DestinationLocation;
-    [SerializeReference] public BlackboardVariable<Song> AdvanceSong;
 
     private Role m_Owner;
     private InternalState m_State;
@@ -122,7 +121,7 @@ public partial class ScheduleEntryModifier : Modifier
 
     internal string ResolveStoryline()
     {
-        string own = Storyline.ValueOrDefault()?.Trim();
+        string own = RequiredStoryline.StorylineId();
         if (!string.IsNullOrEmpty(own)) return own;
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         return outer != null ? outer.ResolveStoryline() : string.Empty;
@@ -138,7 +137,6 @@ public partial class ScheduleEntryModifier : Modifier
             minPhase = MinPhase.ValueOrDefault(),
             start = m_Start,
             target = m_Destination,
-            advanceSong = AdvanceSong.ValueOrDefault(),
         };
 
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
@@ -149,7 +147,6 @@ public partial class ScheduleEntryModifier : Modifier
         if (entry.minPhase == 0) entry.minPhase = inherited.minPhase;
         if (entry.start == null) entry.start = inherited.start;
         if (entry.target == null) entry.target = inherited.target;
-        if (entry.advanceSong == null) entry.advanceSong = inherited.advanceSong;
         return entry;
     }
 }

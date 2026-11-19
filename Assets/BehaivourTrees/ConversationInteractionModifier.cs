@@ -1,21 +1,20 @@
 using System;
 using Unity.Behavior;
 using UnityEngine;
-using Modifier = Unity.Behavior.Modifier;
 using Unity.Properties;
 using Object = UnityEngine.Object;
 
+// Runs its children in order like a Sequence, then hands the finished conversation to the Schedule Entry above.
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "New Conversation Interaction", story: "ConversationId[ConversationId] or [ConversationObject]", category: "Flow", id: "24279c22a077ea02a4a616f28ee440ec")]
-public partial class ConversationInteractionModifier : Modifier, IUsesScheduleEntry
+public partial class ConversationInteractionModifier : InOrderComposite, IUsesScheduleEntry
 {
     [SerializeReference] public BlackboardVariable<string> ConversationId;
     // Optional starting lines; it's copied, so the asset itself is never changed.
     [SerializeReference] public BlackboardVariable<Conversation> ConversationObject;
-    // Only used when Say Multi adds lines for other characters: how long to wait for them to arrive,
-    // and the storyline set on everyone if they don't (empty: "Missed_<ConversationId>").
-    [SerializeReference] public BlackboardVariable<float> WaitSeconds = new(30f);
-    [SerializeReference] public BlackboardVariable<string> MissedStoryline;
+    // Only used when Say Multi adds lines for other characters: the storyline set on everyone if they aren't all
+    // there before the Schedule Entry's hours end (empty: "Missed_<ConversationId>").
+    [SerializeReference] public BlackboardVariable<StorylineAsset> StorylineIfMissed;
 
     private ScheduleEntryModifier m_ScheduleEntry;
     private Conversation m_Conversation;
@@ -35,21 +34,15 @@ public partial class ConversationInteractionModifier : Modifier, IUsesScheduleEn
 
         Conversation start = ConversationObject.ValueOrDefault();
         m_Conversation = start != null ? Object.Instantiate(start) : ScriptableObject.CreateInstance<Conversation>();
-        string id = ConversationId.ValueOrDefault(), missed = MissedStoryline.ValueOrDefault();
+        string id = ConversationId.ValueOrDefault(), missed = StorylineIfMissed.StorylineId();
         if (!string.IsNullOrWhiteSpace(id)) m_Conversation.id = id.Trim();
-        m_Conversation.waitSeconds = WaitSeconds.ValueOrDefault(30f);
         if (!string.IsNullOrWhiteSpace(missed)) m_Conversation.missedStoryline = missed.Trim();
 
         NodeContext.HandDown<IUsesConversationInteraction>(this, user => user.SetConversationInteraction(this));
-        return Child == null ? GiveToScheduleEntry(Status.Success) : Finish(StartNode(Child));
+        return RunChildren();
     }
 
-    protected override Status OnUpdate() => Finish(Child.CurrentStatus);
-
-    private Status Finish(Status childStatus) =>
-        childStatus is Status.Success or Status.Failure ? GiveToScheduleEntry(childStatus) : Status.Waiting;
-
-    private Status GiveToScheduleEntry(Status result)
+    protected override Status Finished(Status result)
     {
         if (m_Conversation.lines.Count == 0)
         {

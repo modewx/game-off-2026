@@ -15,8 +15,8 @@ public partial class WhenModifier : PassThroughModifier
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<string> Routine;
     [SerializeReference] public BlackboardVariable<string> CameFrom;
-    [SerializeReference] public BlackboardVariable<string> Storyline;
-    [SerializeReference] public BlackboardVariable<string> PreviousStoryline;
+    [SerializeReference] public BlackboardVariable<StorylineAsset> StorylineIs;
+    [SerializeReference] public BlackboardVariable<StorylineAsset> PreviousStorylineIs;
 
     public StateCondition Condition => new()
     {
@@ -28,8 +28,8 @@ public partial class WhenModifier : PassThroughModifier
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
             routine = Routine.ValueOrDefault()?.Trim(),
             cameFrom = CameFrom.ValueOrDefault()?.Trim(),
-            storyline = Storyline.ValueOrDefault()?.Trim(),
-            previousStoryline = PreviousStoryline.ValueOrDefault()?.Trim(),
+            storyline = StorylineIs.StorylineId(),
+            previousStoryline = PreviousStorylineIs.StorylineId(),
         },
     };
 

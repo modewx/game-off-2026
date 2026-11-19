@@ -11,7 +11,7 @@ public partial class SetStateAction : StateAction
     // Fields left at NoValue or empty aren't changed.
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
-    [SerializeReference] public BlackboardVariable<string> Storyline;
+    [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
 
     protected override Status OnStart()
     {
@@ -28,7 +28,7 @@ public partial class SetStateAction : StateAction
             {
                 emotion = Emotion.ValueOrDefault(),
                 shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
-                storyline = Storyline.ValueOrDefault()?.Trim(),
+                storyline = ToStoryline.StorylineId(),
             },
         };
         if (effect.pattern.Count == 0) LogFailure("Set State has no values set, so it changes nothing.");

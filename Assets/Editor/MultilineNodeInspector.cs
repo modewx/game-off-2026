@@ -6,6 +6,7 @@ using AppUITextField = Unity.AppUI.UI.TextField;
 
 
 
+[System.Serializable]
 [NodeModelInfo(typeof(SayAction)), NodeModelInfo(typeof(SayMultiAction)), NodeModelInfo(typeof(SaysAutoAction))]   //  add this, for custo modes
 internal class MultilineActionNodeModel : ActionNodeModel
 {

@@ -4,11 +4,11 @@ using Unity.Properties;
 using UnityEngine;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Set Storyline", story: "Set [Who] storyline to [Storyline]", category: "Rules", id: "41a1a1b1cc7342699e80979e109483c2")]
+[NodeDescription(name: "Set Storyline", story: "Set [Who] To storyline [ToStoryline]", category: "Rules", id: "41a1a1b1cc7342699e80979e109483c2")]
 public partial class SetStorylineAction : StateAction
 {
     [SerializeReference] public BlackboardVariable<Role> Who;
-    [SerializeReference] public BlackboardVariable<string> Storyline;
+    [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
 
     protected override Status OnStart()
     {
@@ -17,7 +17,8 @@ public partial class SetStorylineAction : StateAction
             LogFailure("The agent has no InternalState.", isError: true);
             return Status.Failure;
         }
-        if (string.IsNullOrWhiteSpace(Storyline.ValueOrDefault()))
+        string storyline = ToStoryline.StorylineId();
+        if (storyline.Length == 0)
         {
             LogFailure("Set Storyline needs a storyline.", isError: true);
             return Status.Failure;
@@ -26,7 +27,7 @@ public partial class SetStorylineAction : StateAction
         var effect = new StateEffect
         {
             who = Who.ValueOrDefault(),
-            pattern = new StatePattern { storyline = Storyline.ValueOrDefault().Trim() },
+            pattern = new StatePattern { storyline = storyline },
         };
         SetStateAction.Register(this, State.data.characterRole, effect);
         return Status.Success;

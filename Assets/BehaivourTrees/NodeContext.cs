@@ -9,6 +9,13 @@ public static class NodeContext
     public static T ValueOrDefault<T>(this BlackboardVariable<T> variable, T fallback = default) =>
         variable != null ? variable.Value : fallback;
 
+    // The id of the storyline a field names, or empty when it names none.
+    public static string StorylineId(this BlackboardVariable<StorylineAsset> field)
+    {
+        StorylineAsset storyline = field.ValueOrDefault();
+        return storyline != null ? storyline.Id : string.Empty;
+    }
+
     // The nearest node of type T above this one, e.g. the Schedule Entry an action sits under.
     public static T FindAbove<T>(Node node) where T : Node
     {

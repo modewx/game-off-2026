@@ -27,7 +27,6 @@ public partial class ExecuteScheduleAction : StateAction
     private float m_LineTimeLeft;
     private SpeechBubble m_Bubble;
     private List<Role> m_OtherSpeakers;
-    private float m_WaitLeft;
 
     protected override Status OnStart()
     {
@@ -49,7 +48,12 @@ public partial class ExecuteScheduleAction : StateAction
 
     protected override Status OnUpdate()
     {
-        if (m_Step != Step.WaitingForEntry && !IsStillCurrent()) return Status.Success;
+        if (m_Step != Step.WaitingForEntry && !IsStillCurrent())
+        {
+            // Only the entry's hours running out is a missed meeting; a storyline change just replaces the entry.
+            if (m_Step == Step.WaitingForSpeakers && !m_Entry.Covers(m_Schedule.GetCurrentHour())) MissMeeting();
+            return Status.Success;
+        }
 
         switch (m_Step)
         {
@@ -106,7 +110,6 @@ public partial class ExecuteScheduleAction : StateAction
         if (m_OtherSpeakers.Count > 0)
         {
             m_Step = Step.WaitingForSpeakers;
-            m_WaitLeft = m_Entry.conversation.waitSeconds;
             SetModes(NavigationState.Idle, InteractState.NoInteract);
             return UpdateWaitingForSpeakers();
         }
@@ -133,16 +136,9 @@ public partial class ExecuteScheduleAction : StateAction
     }
 
     // A conversation with other speakers isn't played on arrival; it plays when the player listens, once everyone is here.
-    private Status UpdateWaitingForSpeakers()
-    {
-        if (m_OtherSpeakers.TrueForAll(IsNearby)) return FinishTalking();
-
-        m_WaitLeft -= Time.deltaTime;
-        if (m_WaitLeft > 0f) return Status.Running;
-
-        MissMeeting();
-        return FinishTalking();
-    }
+    // If they aren't all here before the entry's hours end, the meeting is missed (see OnUpdate).
+    private Status UpdateWaitingForSpeakers() =>
+        m_OtherSpeakers.TrueForAll(IsNearby) ? FinishTalking() : Status.Running;
 
     private bool IsNearby(Role role) =>
         NpcWorld.Instance.TryGetNpc(role, out InternalState npc)
@@ -155,7 +151,7 @@ public partial class ExecuteScheduleAction : StateAction
             : !string.IsNullOrWhiteSpace(conversation.id) ? $"Missed_{conversation.id}" : null;
         if (storyline == null)
         {
-            LogFailure("Speakers didn't arrive, but the conversation has no ConversationId or MissedStoryline to set.");
+            LogFailure("Speakers didn't arrive, but the conversation has no ConversationId or Storyline If Missed to set.");
             return;
         }
 

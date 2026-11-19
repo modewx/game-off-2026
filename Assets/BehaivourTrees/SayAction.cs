@@ -38,7 +38,7 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
     internal static bool AddLines(ConversationInteractionModifier interaction, Role speaker, string text, BubbleType type, Song song, float seconds, bool bubblePerLine)
     {
         if (type != BubbleType.Song) song = null;
-        if (string.IsNullOrWhiteSpace(text) && song != null) text = !string.IsNullOrWhiteSpace(song.SongTitle) ? song.SongTitle : song.name;
+        if (string.IsNullOrWhiteSpace(text) && song != null) text = !string.IsNullOrWhiteSpace(song.InventoryTitle) ? song.InventoryTitle : song.name;
 
         text ??= string.Empty;
         foreach (string bubble in bubblePerLine ? text.Split('\n') : new[] { text })
