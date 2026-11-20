@@ -8,7 +8,7 @@ using Unity.Properties;
 [NodeDescription(name: "Schedule Entry", story: "id [Id] requires [RequiredStoryline] from [StartHour] to [EndHour] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
 public partial class ScheduleEntryModifier : Modifier
 {
-    // Rule id used by "When Default CameFrom Is <Id>". Leave empty for "<Storyline>/<Destination>@<StartHour>-<EndHour>".
+    // Rule id used by "When Default CameFrom Is <Id>". The editor keeps it as "<Role>_<Storyline>_<Start>-<End>#<n>" unless Manual Id is on.
     [SerializeReference] public BlackboardVariable<string> Id;
     // The entry only applies while the NPC is in this storyline. Empty: the storyline of the Schedule Entry
     // above, or any storyline at the top level (a fallback routine).
@@ -21,8 +21,11 @@ public partial class ScheduleEntryModifier : Modifier
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> StartLocation;
     // Where the NPC walks to and stays. Empty: the destination of the Schedule Entry above.
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> DestinationLocation;
+    // On: Id is typed by hand and the editor leaves it alone.
+    [SerializeReference] public BlackboardVariable<bool> ManualId;
 
     private Role m_Owner;
+    private string m_RuleId;
     private InternalState m_State;
     private GameObject m_Start;          // the scene objects the locations point at
     private GameObject m_Destination;
@@ -52,6 +55,7 @@ public partial class ScheduleEntryModifier : Modifier
         if (!GameObject.TryGetComponent(out m_State)) m_State = GameObject.AddComponent<InternalState>();
         m_State.data.characterRole = m_Owner;
         NpcWorld.Instance.Register(m_State);
+        m_RuleId ??= ResolveRuleId(); // before the nodes below ask for it
 
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         InitialState = outer != null ? outer.InitialState.Clone() : m_State.data.Clone();
@@ -103,16 +107,14 @@ public partial class ScheduleEntryModifier : Modifier
     }
 
     // The id the NPC's routine is set to while it follows this entry.
-    internal string RuleId
+    internal string RuleId => m_RuleId;
+
+    private string ResolveRuleId()
     {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(Id.ValueOrDefault())) return Id.ValueOrDefault().Trim();
-            string storyline = ResolveStoryline();
-            ScheduleEntry entry = Resolve();
-            string destination = entry.target != null ? entry.target.name : string.Empty;
-            return $"{(storyline.Length > 0 ? storyline + "/" : string.Empty)}{destination}@{entry.startHour}-{entry.endHour}";
-        }
+        string typed = Id.ValueOrDefault()?.Trim();
+        if (!string.IsNullOrEmpty(typed)) return typed;
+        ScheduleEntry hours = Resolve();
+        return ScheduleEntryIds.Next(ScheduleEntryIds.Key(m_Owner.ToString(), ResolveStoryline(), hours.startHour, hours.endHour));
     }
 
     // Song reactions under this entry only apply while the NPC follows it.
