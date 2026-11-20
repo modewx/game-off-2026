@@ -72,9 +72,8 @@ MonoBehaviour:
   - rid: 8217073040782262344
   - rid: 8217073040926704185
   - rid: 8217073040926704421
-  - rid: 8217073040926704565
   - rid: 8217073040926704621
-  m_VersionTimestamp: 639306419660859000
+  m_VersionTimestamp: 639307057303844650
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -8351717336535341105}
   m_RuntimeGraph: {fileID: 4202920088370437001}
@@ -306,27 +305,6 @@ MonoBehaviour:
     Variables: []
     NamedChildren: []
     IsPlaceholder: 0
-  - Name: Say Auto
-    Story: 'automatically says [Lines]'
-    RuntimeTypeString: SaysAutoAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-    RuntimeTypeID:
-      m_Value0: 2255476576179362367
-      m_Value1: 13527319960243714717
-    Variables:
-    - Name: Lines
-      Type:
-        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: SecondsPerLine
-      Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: Interval
-      Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    NamedChildren: []
-    IsPlaceholder: 0
   - Name: Wait (Seconds)
     Story: Wait for [SecondsToWait] seconds
     RuntimeTypeString: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
@@ -352,7 +330,7 @@ MonoBehaviour:
   m_EnumDependencyCache:
     Entries:
     - EnumTypeId: BubbleType, Assembly-CSharp
-      SignatureHash: 740e0c6ef2340a98e2c725f065df6f1a
+      SignatureHash: add87b2b6bb28f1e87c0101d87702770
     - EnumTypeId: Role, Assembly-CSharp
       SignatureHash: b9ae81e841bba46d4ecd82be5b2ff4cb
   references:
@@ -466,6 +444,7 @@ MonoBehaviour:
         m_FieldValues:
         - rid: 8217073036981698593
         - rid: 8217073036981699100
+        - rid: 8217073042509266980
     - rid: 8217073036174558189
       type: {class: MultilineActionNodeModel, ns: , asm: Assembly-CSharp-Editor}
       data:
@@ -4553,98 +4532,6 @@ MonoBehaviour:
         m_NodeModel:
           rid: 8217073040926704421
         m_Connections: []
-    - rid: 8217073040926704565
-      type: {class: MultilineActionNodeModel, ns: , asm: Assembly-CSharp-Editor}
-      data:
-        Position: {x: -378.8503, y: 1126.9192}
-        ID:
-          m_Value0: 13799606303155049336
-          m_Value1: 16451830910028965113
-        Parents: []
-        PortModels:
-        - rid: 8217073040926704566
-        - rid: 8217073040926704567
-        NodeType:
-          m_SerializableType: SaysAutoAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-        NodeTypeID:
-          m_Value0: 2255476576179362367
-          m_Value1: 13527319960243714717
-        m_FieldValues:
-        - rid: 8217073040926704568
-        - rid: 8217073040926704569
-        - rid: 8217073040926704570
-    - rid: 8217073040926704566
-      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        m_Name: InputPort
-        m_PortDataFlowType: 0
-        m_IsFloating: 0
-        m_NodeModel:
-          rid: 8217073040926704565
-        m_Connections: []
-    - rid: 8217073040926704567
-      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        m_Name: OutputPort
-        m_PortDataFlowType: 1
-        m_IsFloating: 0
-        m_NodeModel:
-          rid: 8217073040926704565
-        m_Connections: []
-    - rid: 8217073040926704568
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Lines
-        Type:
-          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073040926704571
-        LinkedVariable:
-          rid: -2
-    - rid: 8217073040926704569
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: SecondsPerLine
-        Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073040926704572
-        LinkedVariable:
-          rid: -2
-    - rid: 8217073040926704570
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Interval
-        Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073040926704573
-        LinkedVariable:
-          rid: -2
-    - rid: 8217073040926704571
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 
-    - rid: 8217073040926704572
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 3
-    - rid: 8217073040926704573
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
     - rid: 8217073040926704621
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -4699,6 +4586,24 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
+    - rid: 8217073042509266980
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: StorylineIfMissed
+        Type:
+          m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217073042509266981
+        LinkedVariable:
+          rid: -2
+    - rid: 8217073042509266981
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
 --- !u!114 &447541610769410408
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4795,10 +4700,10 @@ MonoBehaviour:
         BlackboardReference:
           rid: 8217073036174557567
         BlackboardGroupReferences:
-        - rid: 8217073040926704626
+        - rid: 8217073042509266982
         Root:
-          rid: 8217073040926704627
-        m_VersionTimestamp: 639306419660859000
+          rid: 8217073042509266983
+        m_VersionTimestamp: 639307057303844650
     - rid: 8217073036174557567
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -4809,1086 +4714,14 @@ MonoBehaviour:
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 8217073040926704630
-    - rid: 8217073040926704254
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 8
-    - rid: 8217073040926704257
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 11
-    - rid: 8217073040926704260
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Default
-    - rid: 8217073040926704261
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704262
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 8
-    - rid: 8217073040926704263
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704264
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704265
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704266
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9d1c38f409c524b689464332553aa750, type: 2}
-    - rid: 8217073040926704268
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704269
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704270
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704271
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 10
-    - rid: 8217073040926704272
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704273
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704274
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
-    - rid: 8217073040926704276
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704277
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9ebff4c49aeaf479b8ade2faae57013f, type: 2}
-    - rid: 8217073040926704278
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704279
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 10
-    - rid: 8217073040926704280
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704281
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704282
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
-    - rid: 8217073040926704284
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 11
-    - rid: 8217073040926704285
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7070ae06f415844c99b20b9140d41b5b, type: 2}
-    - rid: 8217073040926704287
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704288
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 3134d0cb16679432ebfab8c726e70ed0, type: 2}
-    - rid: 8217073040926704289
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704290
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 10
-    - rid: 8217073040926704291
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704292
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704293
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
-    - rid: 8217073040926704295
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Chancellor_Default
-    - rid: 8217073040926704296
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704297
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 8
-    - rid: 8217073040926704298
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704299
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704300
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704301
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
-    - rid: 8217073040926704303
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Chancellor_Heartbroken
-    - rid: 8217073040926704304
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9e19f9b339bea4ecfb2f2ae5ac24b77b, type: 2}
-    - rid: 8217073040926704305
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704306
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 10
-    - rid: 8217073040926704307
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704308
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704309
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9d1c38f409c524b689464332553aa750, type: 2}
-    - rid: 8217073040926704313
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Default
-    - rid: 8217073040926704314
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704316
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704317
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704318
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704322
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704323
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704325
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704326
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 3134d0cb16679432ebfab8c726e70ed0, type: 2}
-    - rid: 8217073040926704327
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 9
-    - rid: 8217073040926704328
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 10
-    - rid: 8217073040926704329
-      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704330
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704331
-      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
-    - rid: 8217073040926704333
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704334
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704336
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Chancellor_Default
-    - rid: 8217073040926704337
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704338
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704341
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Chancellor_Heartbroken
-    - rid: 8217073040926704342
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704343
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Another quiet day at court.
-    - rid: 8217073040926704344
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704345
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704346
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704347
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704349
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
-    - rid: 8217073040926704352
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
-    - rid: 8217073040926704353
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: No one sang me any songs
-    - rid: 8217073040926704354
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704355
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704356
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704357
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704358
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: That song... I must go and pray.
-    - rid: 8217073040926704359
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704360
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704361
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704362
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704363
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 
-    - rid: 8217073040926704364
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704365
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
-    - rid: 8217073040926704366
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 3
-    - rid: 8217073040926704367
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704370
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: a8bf945b174434f3799f980f7d49d9c5, type: 2}
-    - rid: 8217073040926704373
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Priest_Moved
-    - rid: 8217073040926704374
-      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704375
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704376
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: You sang me 2 songs I am grateful
-    - rid: 8217073040926704377
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704378
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704379
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704380
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704383
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: Why does that song hurt so much?
-    - rid: 8217073040926704384
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704385
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704386
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704387
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704389
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
-    - rid: 8217073040926704390
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704391
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9ebff4c49aeaf479b8ade2faae57013f, type: 2}
-    - rid: 8217073040926704392
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704393
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9ebff4c49aeaf479b8ade2faae57013f, type: 2}
-    - rid: 8217073040926704394
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 11
-    - rid: 8217073040926704395
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9e19f9b339bea4ecfb2f2ae5ac24b77b, type: 2}
-    - rid: 8217073040926704396
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 11
-    - rid: 8217073040926704397
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 9e19f9b339bea4ecfb2f2ae5ac24b77b, type: 2}
-    - rid: 8217073040926704398
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704399
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 3134d0cb16679432ebfab8c726e70ed0, type: 2}
-    - rid: 8217073040926704400
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2 songs plus broke her heart
-    - rid: 8217073040926704401
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704402
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704403
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704404
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704406
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: a8bf945b174434f3799f980f7d49d9c5, type: 2}
-    - rid: 8217073040926704407
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: The treasury will not count itself.
-    - rid: 8217073040926704408
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704409
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073040926704410
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704411
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704412
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 
-    - rid: 8217073040926704413
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 8217073040926704414
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: a8bf945b174434f3799f980f7d49d9c5, type: 2}
-    - rid: 8217073040926704415
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 3
-    - rid: 8217073040926704416
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704417
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704418
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7070ae06f415844c99b20b9140d41b5b, type: 2}
-    - rid: 8217073040926704419
-      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073040926704420
-      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 11400000, guid: 7070ae06f415844c99b20b9140d41b5b, type: 2}
-    - rid: 8217073040926704626
+        - rid: 8217073042509266986
+    - rid: 8217073042509266982
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Blackboard:
-          rid: 8217073040926704628
+          rid: 8217073042509266984
         m_Source: {fileID: -3643129854669277108, guid: 497a73401cded4feb9232b0df0a80d93, type: 2}
-    - rid: 8217073040926704627
+    - rid: 8217073042509266983
       type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -5899,15 +4732,15 @@ MonoBehaviour:
         m_Parent:
           rid: -2
         m_Child:
-          rid: 8217073040926704629
+          rid: 8217073042509266985
         Repeat: 1
         AllowMultipleRepeatsPerTick: 0
-    - rid: 8217073040926704628
+    - rid: 8217073042509266984
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 8217073040926704631
-    - rid: 8217073040926704629
+        - rid: 8217073042509266987
+    - rid: 8217073042509266985
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -5916,13 +4749,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704627
+          rid: 8217073042509266983
         m_Children:
-        - rid: 8217073040926704632
-        - rid: 8217073040926704633
-        - rid: 8217073040926704634
+        - rid: 8217073042509266988
+        - rid: 8217073042509266989
+        - rid: 8217073042509266990
         m_RegisteredObservers: []
-    - rid: 8217073040926704630
+    - rid: 8217073042509266986
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5930,7 +4763,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 0}
-    - rid: 8217073040926704631
+    - rid: 8217073042509266987
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -5938,7 +4771,7 @@ MonoBehaviour:
           m_Value1: 16012536859225397656
         Name: SpeechBubble
         m_Value: {fileID: 2895975980873292526, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
-    - rid: 8217073040926704632
+    - rid: 8217073042509266988
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -5947,17 +4780,17 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704629
+          rid: 8217073042509266985
         m_Children:
-        - rid: 8217073040926704635
-        - rid: 8217073040926704636
-        - rid: 8217073040926704637
-        - rid: 8217073040926704638
-        - rid: 8217073040926704639
+        - rid: 8217073042509266991
+        - rid: 8217073042509266992
+        - rid: 8217073042509266993
+        - rid: 8217073042509266994
+        - rid: 8217073042509266995
         m_RegisteredObservers: []
         Role:
-          rid: 8217073040926704254
-    - rid: 8217073040926704633
+          rid: 8217073042509266996
+    - rid: 8217073042509266989
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -5966,14 +4799,14 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704629
+          rid: 8217073042509266985
         m_Children:
-        - rid: 8217073042509266944
-        - rid: 8217073042509266945
+        - rid: 8217073042509266997
+        - rid: 8217073042509266998
         m_RegisteredObservers: []
         Role:
-          rid: 8217073040926704257
-    - rid: 8217073040926704634
+          rid: 8217073042509266999
+    - rid: 8217073042509266990
       type: {class: RepeaterModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -5982,11 +4815,11 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704629
+          rid: 8217073042509266985
         m_Child:
-          rid: 8217073042509266946
+          rid: 8217073042509267000
         m_AllowMultipleRepeatsPerTick: 0
-    - rid: 8217073040926704635
+    - rid: 8217073042509266991
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -5995,24 +4828,24 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704632
+          rid: 8217073042509266988
         m_Child:
-          rid: 8217073042509266947
+          rid: 8217073042509267001
         Id:
-          rid: 8217073040926704260
+          rid: 8217073042509267002
         RequiredStoryline:
-          rid: 8217073040926704261
+          rid: 8217073042509267003
         StartHour:
-          rid: 8217073040926704262
+          rid: 8217073042509267004
         EndHour:
-          rid: 8217073040926704263
+          rid: 8217073042509267005
         MinPhase:
-          rid: 8217073040926704264
+          rid: 8217073042509267006
         StartLocation:
-          rid: 8217073040926704265
+          rid: 8217073042509267007
         DestinationLocation:
-          rid: 8217073040926704266
-    - rid: 8217073040926704636
+          rid: 8217073042509267008
+    - rid: 8217073042509266992
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6021,24 +4854,24 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704632
+          rid: 8217073042509266988
         m_Child:
-          rid: 8217073042509266948
+          rid: 8217073042509267009
         Id:
-          rid: 8217073040926704268
+          rid: 8217073042509267010
         RequiredStoryline:
-          rid: 8217073040926704269
+          rid: 8217073042509267011
         StartHour:
-          rid: 8217073040926704270
+          rid: 8217073042509267012
         EndHour:
-          rid: 8217073040926704271
+          rid: 8217073042509267013
         MinPhase:
-          rid: 8217073040926704272
+          rid: 8217073042509267014
         StartLocation:
-          rid: 8217073040926704273
+          rid: 8217073042509267015
         DestinationLocation:
-          rid: 8217073040926704274
-    - rid: 8217073040926704637
+          rid: 8217073042509267016
+    - rid: 8217073042509266993
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6047,24 +4880,24 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704632
+          rid: 8217073042509266988
         m_Child:
-          rid: 8217073042509266949
+          rid: 8217073042509267017
         Id:
-          rid: 8217073040926704276
+          rid: 8217073042509267018
         RequiredStoryline:
-          rid: 8217073040926704277
+          rid: 8217073042509267019
         StartHour:
-          rid: 8217073040926704278
+          rid: 8217073042509267020
         EndHour:
-          rid: 8217073040926704279
+          rid: 8217073042509267021
         MinPhase:
-          rid: 8217073040926704280
+          rid: 8217073042509267022
         StartLocation:
-          rid: 8217073040926704281
+          rid: 8217073042509267023
         DestinationLocation:
-          rid: 8217073040926704282
-    - rid: 8217073040926704638
+          rid: 8217073042509267024
+    - rid: 8217073042509266994
       type: {class: WhenModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6073,11 +4906,11 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704632
+          rid: 8217073042509266988
         m_Child:
-          rid: 8217073042509266950
+          rid: 8217073042509267025
         Who:
-          rid: 8217073040926704284
+          rid: 8217073042509267026
         Negate:
           rid: -2
         Emotion:
@@ -6089,10 +4922,10 @@ MonoBehaviour:
         CameFrom:
           rid: -2
         StorylineIs:
-          rid: 8217073040926704285
+          rid: 8217073042509267027
         PreviousStorylineIs:
           rid: -2
-    - rid: 8217073040926704639
+    - rid: 8217073042509266995
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6101,24 +4934,32 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704632
+          rid: 8217073042509266988
         m_Child:
-          rid: 8217073042509266951
+          rid: 8217073042509267028
         Id:
-          rid: 8217073040926704287
+          rid: 8217073042509267029
         RequiredStoryline:
-          rid: 8217073040926704288
+          rid: 8217073042509267030
         StartHour:
-          rid: 8217073040926704289
+          rid: 8217073042509267031
         EndHour:
-          rid: 8217073040926704290
+          rid: 8217073042509267032
         MinPhase:
-          rid: 8217073040926704291
+          rid: 8217073042509267033
         StartLocation:
-          rid: 8217073040926704292
+          rid: 8217073042509267034
         DestinationLocation:
-          rid: 8217073040926704293
-    - rid: 8217073042509266944
+          rid: 8217073042509267035
+    - rid: 8217073042509266996
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 8
+    - rid: 8217073042509266997
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6127,24 +4968,24 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704633
+          rid: 8217073042509266989
         m_Child:
-          rid: 8217073042509266952
+          rid: 8217073042509267036
         Id:
-          rid: 8217073040926704295
+          rid: 8217073042509267037
         RequiredStoryline:
-          rid: 8217073040926704296
+          rid: 8217073042509267038
         StartHour:
-          rid: 8217073040926704297
+          rid: 8217073042509267039
         EndHour:
-          rid: 8217073040926704298
+          rid: 8217073042509267040
         MinPhase:
-          rid: 8217073040926704299
+          rid: 8217073042509267041
         StartLocation:
-          rid: 8217073040926704300
+          rid: 8217073042509267042
         DestinationLocation:
-          rid: 8217073040926704301
-    - rid: 8217073042509266945
+          rid: 8217073042509267043
+    - rid: 8217073042509266998
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6153,24 +4994,32 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704633
+          rid: 8217073042509266989
         m_Child:
-          rid: 8217073042509266953
+          rid: 8217073042509267044
         Id:
-          rid: 8217073040926704303
+          rid: 8217073042509267045
         RequiredStoryline:
-          rid: 8217073040926704304
+          rid: 8217073042509267046
         StartHour:
-          rid: 8217073040926704305
+          rid: 8217073042509267047
         EndHour:
-          rid: 8217073040926704306
+          rid: 8217073042509267048
         MinPhase:
-          rid: 8217073040926704307
+          rid: 8217073042509267049
         StartLocation:
-          rid: 8217073040926704308
+          rid: 8217073042509267050
         DestinationLocation:
-          rid: 8217073040926704309
-    - rid: 8217073042509266946
+          rid: 8217073042509267051
+    - rid: 8217073042509266999
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 11
+    - rid: 8217073042509267000
       type: {class: ExecuteScheduleAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6179,10 +5028,10 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704634
+          rid: 8217073042509266990
         Bubble:
-          rid: 8217073040926704631
-    - rid: 8217073042509266947
+          rid: 8217073042509266987
+    - rid: 8217073042509267001
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6191,19 +5040,75 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704635
+          rid: 8217073042509266991
         m_Children:
-        - rid: 8217073042509266954
-        - rid: 8217073042509266955
-        - rid: 8217073042509266956
+        - rid: 8217073042509267052
+        - rid: 8217073042509267053
+        - rid: 8217073042509267054
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704313
+          rid: 8217073042509267055
         ConversationObject:
-          rid: 8217073040926704314
+          rid: 8217073042509267056
         StorylineIfMissed:
-          rid: -2
-    - rid: 8217073042509266948
+          rid: 8217073042509267057
+    - rid: 8217073042509267002
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Default
+    - rid: 8217073042509267003
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267004
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 8
+    - rid: 8217073042509267005
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267006
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267007
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267008
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9d1c38f409c524b689464332553aa750, type: 2}
+    - rid: 8217073042509267009
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6212,17 +5117,73 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704636
+          rid: 8217073042509266992
         m_Children:
-        - rid: 8217073042509266957
+        - rid: 8217073042509267058
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704316
+          rid: 8217073042509267059
         ConversationObject:
-          rid: 8217073040926704317
+          rid: 8217073042509267060
         StorylineIfMissed:
-          rid: 8217073040926704318
-    - rid: 8217073042509266949
+          rid: 8217073042509267061
+    - rid: 8217073042509267010
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267011
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267012
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267013
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 10
+    - rid: 8217073042509267014
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267015
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267016
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
+    - rid: 8217073042509267017
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6231,19 +5192,75 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704637
+          rid: 8217073042509266993
         m_Children:
-        - rid: 8217073042509266958
-        - rid: 8217073042509266959
-        - rid: 8217073042509266960
+        - rid: 8217073042509267062
+        - rid: 8217073042509267063
+        - rid: 8217073042509267064
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704322
+          rid: 8217073042509267065
         ConversationObject:
-          rid: 8217073040926704323
+          rid: 8217073042509267066
         StorylineIfMissed:
           rid: -2
-    - rid: 8217073042509266950
+    - rid: 8217073042509267018
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267019
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9ebff4c49aeaf479b8ade2faae57013f, type: 2}
+    - rid: 8217073042509267020
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267021
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 10
+    - rid: 8217073042509267022
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267023
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267024
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
+    - rid: 8217073042509267025
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6252,24 +5269,40 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704638
+          rid: 8217073042509266994
         m_Child:
-          rid: 8217073042509266961
+          rid: 8217073042509267067
         Id:
-          rid: 8217073040926704325
+          rid: 8217073042509267068
         RequiredStoryline:
-          rid: 8217073040926704326
+          rid: 8217073042509267069
         StartHour:
-          rid: 8217073040926704327
+          rid: 8217073042509267070
         EndHour:
-          rid: 8217073040926704328
+          rid: 8217073042509267071
         MinPhase:
-          rid: 8217073040926704329
+          rid: 8217073042509267072
         StartLocation:
-          rid: 8217073040926704330
+          rid: 8217073042509267073
         DestinationLocation:
-          rid: 8217073040926704331
-    - rid: 8217073042509266951
+          rid: 8217073042509267074
+    - rid: 8217073042509267026
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 11
+    - rid: 8217073042509267027
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7070ae06f415844c99b20b9140d41b5b, type: 2}
+    - rid: 8217073042509267028
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6278,17 +5311,73 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073040926704639
+          rid: 8217073042509266995
         m_Children:
-        - rid: 8217073042509266962
+        - rid: 8217073042509267075
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704333
+          rid: 8217073042509267076
         ConversationObject:
-          rid: 8217073040926704334
+          rid: 8217073042509267077
         StorylineIfMissed:
           rid: -2
-    - rid: 8217073042509266952
+    - rid: 8217073042509267029
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267030
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 3134d0cb16679432ebfab8c726e70ed0, type: 2}
+    - rid: 8217073042509267031
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267032
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 10
+    - rid: 8217073042509267033
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267034
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267035
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
+    - rid: 8217073042509267036
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6297,17 +5386,73 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266944
+          rid: 8217073042509266997
         m_Children:
-        - rid: 8217073042509266963
+        - rid: 8217073042509267078
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704336
+          rid: 8217073042509267079
         ConversationObject:
-          rid: 8217073040926704337
+          rid: 8217073042509267080
         StorylineIfMissed:
-          rid: 8217073040926704338
-    - rid: 8217073042509266953
+          rid: 8217073042509267081
+    - rid: 8217073042509267037
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Chancellor_Default
+    - rid: 8217073042509267038
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267039
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 8
+    - rid: 8217073042509267040
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267041
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267042
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267043
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
+    - rid: 8217073042509267044
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6316,18 +5461,74 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266945
+          rid: 8217073042509266998
         m_Children:
-        - rid: 8217073042509266964
-        - rid: 8217073042509266965
+        - rid: 8217073042509267082
+        - rid: 8217073042509267083
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704341
+          rid: 8217073042509267084
         ConversationObject:
-          rid: 8217073040926704342
+          rid: 8217073042509267085
         StorylineIfMissed:
           rid: -2
-    - rid: 8217073042509266954
+    - rid: 8217073042509267045
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Chancellor_Heartbroken
+    - rid: 8217073042509267046
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9e19f9b339bea4ecfb2f2ae5ac24b77b, type: 2}
+    - rid: 8217073042509267047
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267048
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 10
+    - rid: 8217073042509267049
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267050
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267051
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9d1c38f409c524b689464332553aa750, type: 2}
+    - rid: 8217073042509267052
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6336,18 +5537,18 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266947
+          rid: 8217073042509267001
         Line:
-          rid: 8217073040926704343
+          rid: 8217073042509267086
         Type:
-          rid: 8217073040926704344
+          rid: 8217073042509267087
         Song:
-          rid: 8217073040926704345
+          rid: 8217073042509267088
         LengthSeconds:
-          rid: 8217073040926704346
+          rid: 8217073042509267089
         BubblePerLine:
-          rid: 8217073040926704347
-    - rid: 8217073042509266955
+          rid: 8217073042509267090
+    - rid: 8217073042509267053
       type: {class: OnSongModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6356,13 +5557,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266947
+          rid: 8217073042509267001
         m_Children:
-        - rid: 8217073042509266966
+        - rid: 8217073042509267091
         m_RegisteredObservers: []
         Song:
-          rid: 8217073040926704349
-    - rid: 8217073042509266956
+          rid: 8217073042509267092
+    - rid: 8217073042509267054
       type: {class: OnSongModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6371,14 +5572,38 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266947
+          rid: 8217073042509267001
         m_Children:
-        - rid: 8217073042509266967
-        - rid: 8217073042509266968
+        - rid: 8217073042509267093
+        - rid: 8217073042509267094
         m_RegisteredObservers: []
         Song:
-          rid: 8217073040926704352
-    - rid: 8217073042509266957
+          rid: 8217073042509267095
+    - rid: 8217073042509267055
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Default
+    - rid: 8217073042509267056
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267057
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267058
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6387,18 +5612,42 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266948
+          rid: 8217073042509267009
         Line:
-          rid: 8217073040926704353
+          rid: 8217073042509267096
         Type:
-          rid: 8217073040926704354
+          rid: 8217073042509267097
         Song:
-          rid: 8217073040926704355
+          rid: 8217073042509267098
         LengthSeconds:
-          rid: 8217073040926704356
+          rid: 8217073042509267099
         BubblePerLine:
-          rid: 8217073040926704357
-    - rid: 8217073042509266958
+          rid: 8217073042509267100
+    - rid: 8217073042509267059
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267060
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267061
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267062
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6407,18 +5656,18 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266949
+          rid: 8217073042509267017
         Line:
-          rid: 8217073040926704358
+          rid: 8217073042509267101
         Type:
-          rid: 8217073040926704359
+          rid: 8217073042509267102
         Song:
-          rid: 8217073040926704360
+          rid: 8217073042509267103
         LengthSeconds:
-          rid: 8217073040926704361
+          rid: 8217073042509267104
         BubblePerLine:
-          rid: 8217073040926704362
-    - rid: 8217073042509266959
+          rid: 8217073042509267105
+    - rid: 8217073042509267063
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6427,18 +5676,18 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266949
+          rid: 8217073042509267017
         Line:
-          rid: 8217073040926704363
+          rid: 8217073042509267106
         Type:
-          rid: 8217073040926704364
+          rid: 8217073042509267107
         Song:
-          rid: 8217073040926704365
+          rid: 8217073042509267108
         LengthSeconds:
-          rid: 8217073040926704366
+          rid: 8217073042509267109
         BubblePerLine:
-          rid: 8217073040926704367
-    - rid: 8217073042509266960
+          rid: 8217073042509267110
+    - rid: 8217073042509267064
       type: {class: OnSongModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6447,14 +5696,30 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266949
+          rid: 8217073042509267017
         m_Children:
-        - rid: 8217073042509266969
-        - rid: 8217073042509266970
+        - rid: 8217073042509267111
+        - rid: 8217073042509267112
         m_RegisteredObservers: []
         Song:
-          rid: 8217073040926704370
-    - rid: 8217073042509266961
+          rid: 8217073042509267113
+    - rid: 8217073042509267065
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267066
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267067
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6463,18 +5728,74 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266950
+          rid: 8217073042509267025
         m_Children:
-        - rid: 8217073042509266971
-        - rid: 8217073042509266972
+        - rid: 8217073042509267114
+        - rid: 8217073042509267115
         m_RegisteredObservers: []
         ConversationId:
-          rid: 8217073040926704373
+          rid: 8217073042509267116
         ConversationObject:
-          rid: 8217073040926704374
+          rid: 8217073042509267117
         StorylineIfMissed:
-          rid: 8217073040926704375
-    - rid: 8217073042509266962
+          rid: 8217073042509267118
+    - rid: 8217073042509267068
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267069
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 3134d0cb16679432ebfab8c726e70ed0, type: 2}
+    - rid: 8217073042509267070
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 9
+    - rid: 8217073042509267071
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 10
+    - rid: 8217073042509267072
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267073
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267074
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7fc2330848df14781a0c755965a4fe0e, type: 2}
+    - rid: 8217073042509267075
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6483,18 +5804,34 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266951
+          rid: 8217073042509267028
         Line:
-          rid: 8217073040926704376
+          rid: 8217073042509267119
         Type:
-          rid: 8217073040926704377
+          rid: 8217073042509267120
         Song:
-          rid: 8217073040926704378
+          rid: 8217073042509267121
         LengthSeconds:
-          rid: 8217073040926704379
+          rid: 8217073042509267122
         BubblePerLine:
-          rid: 8217073040926704380
-    - rid: 8217073042509266963
+          rid: 8217073042509267123
+    - rid: 8217073042509267076
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267077
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267078
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -6503,12 +5840,36 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266952
+          rid: 8217073042509267036
         m_Children:
-        - rid: 8217073042509266973
-        - rid: 8217073042509266974
+        - rid: 8217073042509267124
+        - rid: 8217073042509267125
         m_RegisteredObservers: []
-    - rid: 8217073042509266964
+    - rid: 8217073042509267079
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Chancellor_Default
+    - rid: 8217073042509267080
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267081
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267082
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6517,18 +5878,18 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266953
+          rid: 8217073042509267044
         Line:
-          rid: 8217073040926704383
+          rid: 8217073042509267126
         Type:
-          rid: 8217073040926704384
+          rid: 8217073042509267127
         Song:
-          rid: 8217073040926704385
+          rid: 8217073042509267128
         LengthSeconds:
-          rid: 8217073040926704386
+          rid: 8217073042509267129
         BubblePerLine:
-          rid: 8217073040926704387
-    - rid: 8217073042509266965
+          rid: 8217073042509267130
+    - rid: 8217073042509267083
       type: {class: OnSongModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6537,13 +5898,69 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266953
+          rid: 8217073042509267044
         m_Children:
-        - rid: 8217073042509266975
+        - rid: 8217073042509267131
         m_RegisteredObservers: []
         Song:
-          rid: 8217073040926704389
-    - rid: 8217073042509266966
+          rid: 8217073042509267132
+    - rid: 8217073042509267084
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Chancellor_Heartbroken
+    - rid: 8217073042509267085
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267086
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Another quiet day at court.
+    - rid: 8217073042509267087
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267088
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267089
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267090
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267091
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6552,12 +5969,20 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266955
+          rid: 8217073042509267053
         Who:
-          rid: 8217073040926704390
+          rid: 8217073042509267133
         ToStoryline:
-          rid: 8217073040926704391
-    - rid: 8217073042509266967
+          rid: 8217073042509267134
+    - rid: 8217073042509267092
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    - rid: 8217073042509267093
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6566,12 +5991,12 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266956
+          rid: 8217073042509267054
         Who:
-          rid: 8217073040926704392
+          rid: 8217073042509267135
         ToStoryline:
-          rid: 8217073040926704393
-    - rid: 8217073042509266968
+          rid: 8217073042509267136
+    - rid: 8217073042509267094
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6580,12 +6005,140 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266956
+          rid: 8217073042509267054
         Who:
-          rid: 8217073040926704394
+          rid: 8217073042509267137
         ToStoryline:
-          rid: 8217073040926704395
-    - rid: 8217073042509266969
+          rid: 8217073042509267138
+    - rid: 8217073042509267095
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    - rid: 8217073042509267096
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: No one sang me any songs
+    - rid: 8217073042509267097
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267098
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267099
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267100
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267101
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: That song... I must go and pray.
+    - rid: 8217073042509267102
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267103
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267104
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267105
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267106
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 
+    - rid: 8217073042509267107
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267108
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    - rid: 8217073042509267109
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 3
+    - rid: 8217073042509267110
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267111
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6594,12 +6147,12 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266960
+          rid: 8217073042509267064
         Who:
-          rid: 8217073040926704396
+          rid: 8217073042509267139
         ToStoryline:
-          rid: 8217073040926704397
-    - rid: 8217073042509266970
+          rid: 8217073042509267140
+    - rid: 8217073042509267112
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6608,12 +6161,20 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266960
+          rid: 8217073042509267064
         Who:
-          rid: 8217073040926704398
+          rid: 8217073042509267141
         ToStoryline:
-          rid: 8217073040926704399
-    - rid: 8217073042509266971
+          rid: 8217073042509267142
+    - rid: 8217073042509267113
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: a8bf945b174434f3799f980f7d49d9c5, type: 2}
+    - rid: 8217073042509267114
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6622,18 +6183,18 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266961
+          rid: 8217073042509267067
         Line:
-          rid: 8217073040926704400
+          rid: 8217073042509267143
         Type:
-          rid: 8217073040926704401
+          rid: 8217073042509267144
         Song:
-          rid: 8217073040926704402
+          rid: 8217073042509267145
         LengthSeconds:
-          rid: 8217073040926704403
+          rid: 8217073042509267146
         BubblePerLine:
-          rid: 8217073040926704404
-    - rid: 8217073042509266972
+          rid: 8217073042509267147
+    - rid: 8217073042509267115
       type: {class: OnSongModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6642,13 +6203,77 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266961
+          rid: 8217073042509267067
         m_Children:
-        - rid: 8217073042509266976
+        - rid: 8217073042509267148
         m_RegisteredObservers: []
         Song:
-          rid: 8217073040926704406
-    - rid: 8217073042509266973
+          rid: 8217073042509267149
+    - rid: 8217073042509267116
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Priest_Moved
+    - rid: 8217073042509267117
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267118
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267119
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: You sang me 2 songs I am grateful
+    - rid: 8217073042509267120
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267121
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267122
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267123
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267124
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6657,18 +6282,18 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266963
+          rid: 8217073042509267078
         Line:
-          rid: 8217073040926704407
+          rid: 8217073042509267150
         Type:
-          rid: 8217073040926704408
+          rid: 8217073042509267151
         Song:
-          rid: 8217073040926704409
+          rid: 8217073042509267152
         LengthSeconds:
-          rid: 8217073040926704410
+          rid: 8217073042509267153
         BubblePerLine:
-          rid: 8217073040926704411
-    - rid: 8217073042509266974
+          rid: 8217073042509267154
+    - rid: 8217073042509267125
       type: {class: SayAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6677,18 +6302,58 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266963
+          rid: 8217073042509267078
         Line:
-          rid: 8217073040926704412
+          rid: 8217073042509267155
         Type:
-          rid: 8217073040926704413
+          rid: 8217073042509267156
         Song:
-          rid: 8217073040926704414
+          rid: 8217073042509267157
         LengthSeconds:
-          rid: 8217073040926704415
+          rid: 8217073042509267158
         BubblePerLine:
-          rid: 8217073040926704416
-    - rid: 8217073042509266975
+          rid: 8217073042509267159
+    - rid: 8217073042509267126
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: Why does that song hurt so much?
+    - rid: 8217073042509267127
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267128
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267129
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267130
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267131
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6697,12 +6362,140 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266965
+          rid: 8217073042509267083
         Who:
-          rid: 8217073040926704417
+          rid: 8217073042509267160
         ToStoryline:
-          rid: 8217073040926704418
-    - rid: 8217073042509266976
+          rid: 8217073042509267161
+    - rid: 8217073042509267132
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    - rid: 8217073042509267133
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267134
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9ebff4c49aeaf479b8ade2faae57013f, type: 2}
+    - rid: 8217073042509267135
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267136
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9ebff4c49aeaf479b8ade2faae57013f, type: 2}
+    - rid: 8217073042509267137
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 11
+    - rid: 8217073042509267138
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9e19f9b339bea4ecfb2f2ae5ac24b77b, type: 2}
+    - rid: 8217073042509267139
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 11
+    - rid: 8217073042509267140
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 9e19f9b339bea4ecfb2f2ae5ac24b77b, type: 2}
+    - rid: 8217073042509267141
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267142
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 3134d0cb16679432ebfab8c726e70ed0, type: 2}
+    - rid: 8217073042509267143
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2 songs plus broke her heart
+    - rid: 8217073042509267144
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267145
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267146
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267147
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267148
       type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -6711,8 +6504,128 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 8217073042509266972
+          rid: 8217073042509267115
         Who:
-          rid: 8217073040926704419
+          rid: 8217073042509267162
         ToStoryline:
-          rid: 8217073040926704420
+          rid: 8217073042509267163
+    - rid: 8217073042509267149
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: a8bf945b174434f3799f980f7d49d9c5, type: 2}
+    - rid: 8217073042509267150
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: The treasury will not count itself.
+    - rid: 8217073042509267151
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267152
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073042509267153
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267154
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267155
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 
+    - rid: 8217073042509267156
+      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 8217073042509267157
+      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: a8bf945b174434f3799f980f7d49d9c5, type: 2}
+    - rid: 8217073042509267158
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 3
+    - rid: 8217073042509267159
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267160
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267161
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7070ae06f415844c99b20b9140d41b5b, type: 2}
+    - rid: 8217073042509267162
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073042509267163
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 7070ae06f415844c99b20b9140d41b5b, type: 2}

@@ -10,7 +10,7 @@ public struct ScheduleEntry
     public GameObject start; // where the NPC is placed when the entry begins; empty: wherever it is
     public GameObject target;
     public Conversation conversation;
-    public Song advanceSong;
+    public Song advanceSong; // TODO borrar viejo sistema
     public bool Covers(int hour)
     {
         return hour >= startHour && hour < endHour;

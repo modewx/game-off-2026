@@ -9,7 +9,8 @@ public enum BubbleType
     Basic,
     Journal,
     Song,
-    Devil
+    Devil,
+    CanReply
 }
 
 [Serializable]
