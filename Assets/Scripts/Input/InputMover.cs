@@ -51,7 +51,7 @@ public class PlayerInput : MonoBehaviour
         moveCharacter.ApplyMoveDirection(new Vector2(world.x, world.z));
         
 
-         Debug.Log($"----- Camera Forward {camera.transform.forward} forward {forward} right { right}");
+        //  Debug.Log($"----- Camera Forward {camera.transform.forward} forward {forward} right { right}");
 
     }
 
