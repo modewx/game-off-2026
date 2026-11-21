@@ -15,6 +15,8 @@ public partial class ExecuteScheduleAction : StateAction
     [SerializeReference] public BlackboardVariable<bool> UseNavmeshAgentRadiusToDetermineArrive = new(true);
     // On: the NPC says its conversation by itself on arrival. Off: it only plays when the player listens.
     [SerializeReference] public BlackboardVariable<bool> SayLinesOnArrival = new(false);
+    // Off: an entry's Start Location is ignored and the NPC sets off from wherever it is.
+    [SerializeReference] public BlackboardVariable<bool> TeleportToStartLocation = new(true);
 
     private const float k_DefaultLineSeconds = 2.5f;
     private const float k_ArriveTolerance = 0.1f;
@@ -47,6 +49,7 @@ public partial class ExecuteScheduleAction : StateAction
             LogFailure("Execute Schedule needs the SpeechBubble prefab in Bubble.", isError: true);
             return Status.Failure;
         }
+        m_Schedule.teleportsToStart = TeleportToStartLocation.ValueOrDefault(true); // the meeting check reads it
 
         return OnUpdate();
     }
@@ -93,7 +96,7 @@ public partial class ExecuteScheduleAction : StateAction
             return false;
         }
 
-        if (m_Entry.start != null && !m_Agent.Warp(m_Entry.start.transform.position))
+        if (m_Entry.start != null && m_Schedule.teleportsToStart && !m_Agent.Warp(m_Entry.start.transform.position))
             LogFailure($"Couldn't teleport to {m_Entry.start.name}: it isn't near the NavMesh.");
         m_Step = Step.Walking;
         if (m_Entry.target == null)
@@ -198,7 +201,9 @@ public partial class ExecuteScheduleAction : StateAction
     private bool ShowNextLine()
     {
         List<ConversationLine> lines = m_Entry.conversation != null ? m_Entry.conversation.lines : null;
-        if (lines == null || m_NextLine >= lines.Count) return false;
+        if (lines == null) return false;
+        while (m_NextLine < lines.Count && !lines[m_NextLine].Applies) m_NextLine++;
+        if (m_NextLine >= lines.Count) return false;
 
         ConversationLine line = lines[m_NextLine++];
         if (m_Bubble == null) m_Bubble = UnityEngine.Object.Instantiate(Bubble.ValueOrDefault()).GetComponent<SpeechBubble>();

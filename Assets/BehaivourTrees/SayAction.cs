@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Behavior;
 using UnityEngine;
 using Unity.Properties;
@@ -7,6 +8,7 @@ using Unity.Properties;
 [NodeDescription(name: "Say", story: "[Npc] Says [Line] as [Type] [Song] for [LengthSeconds]", category: "Action", id: "869b57fd082ed81e2e256244f06f52be")]
 public partial class SayAction : StateAction, IUsesConversationInteraction
 {
+    // End a bubble's text with |seconds (e.g. "Hello there|1.5") to give it its own length instead of Length Seconds.
     [SerializeReference] public BlackboardVariable<string> Line;
     [SerializeReference] public BlackboardVariable<BubbleType> Type = new(BubbleType.Basic);
     // Only used with the Song type: absorbing the bubble gives the player this song. An empty Line shows its title.
@@ -29,22 +31,40 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
         }
 
         Role speaker = State != null ? State.data.characterRole : Role.Default;
-        if (!AddLines(m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), LengthSeconds.ValueOrDefault(), BubblePerLine.ValueOrDefault()))
+        if (!AddLines(m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), LengthSeconds.ValueOrDefault(), BubblePerLine.ValueOrDefault(),
+                LineConditions(this, m_Interaction, speaker)))
             LogFailure("Say has the Song type but no Song, so the player can't absorb it.");
         return Status.Success;
     }
 
+    // Whens between a Say and its Conversation Interaction make its lines optional: they show only while the Whens hold.
+    internal static List<StateCondition> LineConditions(Node say, ConversationInteractionModifier interaction, Role owner)
+    {
+        List<WhenModifier> outer = NodeContext.AllAbove<WhenModifier>(interaction);
+        List<StateCondition> conditions = NodeContext.AllAbove<WhenModifier>(say).FindAll(w => !outer.Contains(w)).ConvertAll(w =>
+        {
+            StateCondition c = w.Condition;
+            if (c.who == Role.Default) c.who = owner; // checked later by the conversation, not by this NPC's graph
+            return c;
+        });
+        return conditions.Count > 0 ? conditions : null;
+    }
+
     // False when a Song line has no song; its bubble still shows.
-    internal static bool AddLines(ConversationInteractionModifier interaction, Role speaker, string text, BubbleType type, Song song, float seconds, bool bubblePerLine)
+    internal static bool AddLines(ConversationInteractionModifier interaction, Role speaker, string text, BubbleType type, Song song, float seconds, bool bubblePerLine,
+        List<StateCondition> conditions)
     {
         if (type != BubbleType.Song) song = null;
-        if (string.IsNullOrWhiteSpace(text) && song != null) text = !string.IsNullOrWhiteSpace(song.InventoryTitle) ? song.InventoryTitle : song.name;
+        string title = song == null ? null : !string.IsNullOrWhiteSpace(song.InventoryTitle) ? song.InventoryTitle : song.name;
+        if (string.IsNullOrWhiteSpace(text) && song != null) text = title;
 
         text ??= string.Empty;
         foreach (string bubble in bubblePerLine ? text.Split('\n') : new[] { text })
         {
             if (string.IsNullOrWhiteSpace(bubble)) continue;
-            interaction.AddLine(new ConversationLine { speaker = speaker, text = bubble.Trim(), type = type, song = song, seconds = seconds });
+            (string said, float own) = LineTiming.Parse(bubble.Trim(), seconds);
+            if (said.Length == 0 && song != null) said = title; // "|3" on a Song line still shows its title
+            interaction.AddLine(new ConversationLine { speaker = speaker, text = said, type = type, song = song, seconds = own, conditions = conditions });
         }
         return type != BubbleType.Song || song != null;
     }

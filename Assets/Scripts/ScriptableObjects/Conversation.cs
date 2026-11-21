@@ -23,6 +23,12 @@ public struct ConversationLine
     public float seconds;
     [Tooltip("Lines next to each other with the same step show together. A line added with + gets the next step.")]
     public int step;
+    [Tooltip("Seconds after its step starts before this line appears, for a speaker's first line in the step; its later lines in the step follow in turn. In a step with a Devil line, Space shows it straight away.")]
+    public float delaySeconds;
+    // From Whens around the Say that added it, with Default already turned into that NPC's role. Null: always shown.
+    [NonSerialized] public List<StateCondition> conditions;
+
+    public bool Applies => conditions == null || NpcWorld.Instance.Holds(Role.Default, conditions);
 }
 
 [CreateAssetMenu(menuName = "Game/Conversation")]

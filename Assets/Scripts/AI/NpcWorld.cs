@@ -13,6 +13,7 @@ public class NpcWorld : MonoBehaviour
     private readonly List<SongEffect> m_SongEffects = new();
     private readonly List<InvalidSong> m_InvalidSongs = new();
     private readonly List<Chatter> m_Chatter = new();
+    private readonly List<SongChatter> m_SongChatter = new();
     private readonly Dictionary<Role, Rule> m_Followed = new(); // only for Trace
 
     // Debug print
@@ -59,6 +60,10 @@ public class NpcWorld : MonoBehaviour
 
     public void AddChatter(Chatter chatter) => m_Chatter.Add(chatter);
 
+    public bool HasChatter(Role role) => m_Chatter.Exists(chatter => chatter.owner == role);
+
+    public void AddSongChatter(SongChatter chatter) => m_SongChatter.Add(chatter);
+
     // The best matching Auto Says lines, ranked like schedule entries.
     public bool TryGetChatter(Role role, out AutomaticConversation phase)
     {
@@ -73,7 +78,9 @@ public class NpcWorld : MonoBehaviour
     }
 
     // The player can sing to an NPC while at least one of its On Song reactions applies.
-    public bool CanReactToSongs(Role listener) => m_SongEffects.Exists(e => e.owner == listener && Holds(e.owner, e.conditions));
+    public bool CanReactToSongs(Role listener) =>
+        m_SongEffects.Exists(e => e.owner == listener && Holds(e.owner, e.conditions))
+        || m_SongChatter.Exists(c => c.owner == listener && Holds(c.owner, c.conditions));
 
     public bool IsSongInvalid(Song song, Role listener) =>
         m_InvalidSongs.Exists(i => i.song == song && i.owner == listener && Holds(i.owner, i.conditions));
@@ -118,24 +125,56 @@ public class NpcWorld : MonoBehaviour
     // For conversations betewwn multiple, remove self so it does not loop
     private bool OthersPlanToBeThere(Rule rule, int hour)
     {
-        foreach (Role other in OtherSpeakers(rule.entry.conversation, rule.owner))
+        List<Role> others = OtherSpeakers(rule.entry.conversation, rule.owner);
+        if (others.Count == 0) return true;
+        if (!TryPlannedSpot(rule.owner, rule.entry, out Vector3 spot)) return false;
+        string id = rule.entry.conversation.id;
+        foreach (Role other in others)
         {
-            if (rule.entry.target == null || !TryPlannedTarget(other, hour, out GameObject theirs)) return false;
-            if (Vector3.Distance(theirs.transform.position, rule.entry.target.transform.position) > MeetingRadius) return false;
+            // A conversation the other NPC has in its own graph too: it has to be on that entry now, not just nearby.
+            if (HasConversation(other, id) && Best(other, hour, checkMeetings: false)?.entry.conversation?.id != id) return false;
+            if (!TryPlannedSpot(other, hour, out Vector3 theirs)) return false;
+            if (Vector3.Distance(theirs, spot) > MeetingRadius) return false;
         }
         return true;
     }
 
-    private bool TryPlannedTarget(Role role, int hour, out GameObject target)
+    private bool HasConversation(Role role, string id) =>
+        !string.IsNullOrEmpty(id) && m_Rules.Exists(r => r.owner == role && r.entry.conversation != null && r.entry.conversation.id == id);
+
+    private bool TryPlannedSpot(Role role, int hour, out Vector3 spot)
     {
-        target = null;
+        spot = default;
+        ScheduleEntry entry;
         if (HasRules(role))
-            target = Best(role, hour, checkMeetings: false)?.entry.target;
-        else if (m_Npcs.TryGetValue(role, out InternalState npc) && npc.TryGetComponent(out NpcSchedule schedule)
-                 && schedule.TryGetEntry(hour, out ScheduleEntry entry))
-            target = entry.target;
-        return target != null;
+        {
+            Rule best = Best(role, hour, checkMeetings: false);
+            if (best == null) return false;
+            entry = best.entry;
+        }
+        else if (!m_Npcs.TryGetValue(role, out InternalState npc) || !npc.TryGetComponent(out NpcSchedule schedule)
+                 || !schedule.TryGetEntry(hour, out entry))
+            return false;
+        return TryPlannedSpot(role, entry, out spot);
     }
+
+    // Where the NPC will be on this entry: its destination, else its start location if it's teleported there,
+    // else where it stands now, since it won't move.
+    private bool TryPlannedSpot(Role role, ScheduleEntry entry, out Vector3 spot)
+    {
+        GameObject place = entry.target != null ? entry.target : Teleports(role) ? entry.start : null;
+        if (place != null)
+        {
+            spot = place.transform.position;
+            return true;
+        }
+        bool found = m_Npcs.TryGetValue(role, out InternalState npc);
+        spot = found ? npc.transform.position : default;
+        return found;
+    }
+
+    private bool Teleports(Role role) =>
+        !m_Npcs.TryGetValue(role, out InternalState npc) || !npc.TryGetComponent(out NpcSchedule schedule) || schedule.teleportsToStart;
 
     public static List<Role> OtherSpeakers(Conversation conversation, Role host)
     {
@@ -152,11 +191,26 @@ public class NpcWorld : MonoBehaviour
     public int PlaySong(Song song, Role listener)
     {
         List<SongEffect> matching = m_SongEffects.FindAll(e => e.song == song && e.owner == listener && Holds(e.owner, e.conditions));
+        List<SongChatter> replies = m_SongChatter.FindAll(c => c.song == song && c.owner == listener && Holds(c.owner, c.conditions));
         int hour = AdvancingClock.Instance != null ? AdvancingClock.Instance.Hour : -1;
         string routine = m_Npcs.TryGetValue(listener, out InternalState heard) ? heard.data.routine : "?";
-        Trace($"{song.name} sung to {listener} at hour {hour}, routine '{routine}': {matching.Count} reaction(s)");
+        Trace($"{song.name} sung to {listener} at hour {hour}, routine '{routine}': {matching.Count + replies.Count} reaction(s)");
         foreach (SongEffect e in matching) Apply(e.owner, e.effect);
-        return matching.Count;
+        foreach (SongChatter c in replies) Say(c, hour);
+        return matching.Count + replies.Count;
+    }
+
+    private void Say(SongChatter c, int hour)
+    {
+        // The song's effects may move the speaker to another entry. Follow it now, so the chatter that comes with it
+        // doesn't count as new chatter and interrupt this reply straight away.
+        if (hour >= 0 && HasRules(c.speaker)) TrySelect(c.speaker, hour, out _);
+        if (m_Npcs.TryGetValue(c.speaker, out InternalState npc) && npc.TryGetComponent(out AutomaticChatter chatter))
+        {
+            Trace($"{c.speaker} {c.mode} chatter \"{c.phase.lines[0].text}\"");
+            chatter.Play(c.phase, c.mode);
+        }
+        else Debug.LogWarning($"{c.speaker} has no AutomaticChatter, so its Say Auto for {c.song.name} was skipped.");
     }
 
     public void Apply(Role owner, StateEffect effect)

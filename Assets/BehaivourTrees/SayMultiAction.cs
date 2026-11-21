@@ -28,8 +28,10 @@ public partial class SayMultiAction : StateAction, IUsesConversationInteraction
             return Status.Failure;
         }
 
-        Role speaker = Speaker.ValueOrDefault() != Role.Default ? Speaker.ValueOrDefault() : State != null ? State.data.characterRole : Role.Default;
-        if (!SayAction.AddLines(m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), LengthSeconds.ValueOrDefault(), BubblePerLine.ValueOrDefault()))
+        Role owner = State != null ? State.data.characterRole : Role.Default;
+        Role speaker = Speaker.ValueOrDefault() != Role.Default ? Speaker.ValueOrDefault() : owner;
+        if (!SayAction.AddLines(m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), LengthSeconds.ValueOrDefault(), BubblePerLine.ValueOrDefault(),
+                SayAction.LineConditions(this, m_Interaction, owner)))
             LogFailure("Say Multi has the Song type but no Song, so the player can't absorb it.");
         return Status.Success;
     }

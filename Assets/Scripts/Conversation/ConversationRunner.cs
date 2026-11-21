@@ -65,6 +65,7 @@ public class ConversationRunner : MonoBehaviour
             if (!speaks) continue;
             if (Vector3.Distance(npc.transform.position, closest.transform.position) <= listenRadius) speakers.Add(npc);
         }
+        //no seguro si remover
         if (devil != null && !speakers.Contains(devil)) speakers.Add(devil);
 
         StartCoroutine(Listen(conversation, speakers));
@@ -90,7 +91,13 @@ public class ConversationRunner : MonoBehaviour
     {
         listening = true;
         bool firstTime = heard.Add(conversation);
-        var lines = firstTime ? conversation.lines : conversation.lines.FindAll(line => line.type != BubbleType.Devil);
+        var lines = new List<ConversationLine>();
+        foreach (var line in conversation.lines)
+        {
+            if (!firstTime && line.type == BubbleType.Devil) continue;
+            if (line.Applies) lines.Add(line);
+            else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
+        }
         var hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
         var bubbles = new Dictionary<Transform, SpeechBubble>();
         SetMuted(speakers, true);
@@ -101,28 +108,53 @@ public class ConversationRunner : MonoBehaviour
             while (i < lines.Count && lines[i].step == group[0].step) group.Add(lines[i++]);
 
             var devils = new List<CharacterTime>();
+            var shown = new List<ConversationLine>();
+            // A speaker with several lines in this step says them in turn in its bubble; the others' bubbles stay up meanwhile.
+            var turns = new List<Turn>();
             foreach (var bubble in bubbles.Values) bubble.gameObject.SetActive(false);
             foreach (var line in group)
             {
                 var anchor = AnchorOf(line, speakers);
-                if (!anchor.gameObject.activeSelf) anchor.gameObject.SetActive(true);
-                if (line.type == BubbleType.Devil && anchor.TryGetComponent<CharacterTime>(out var devilTime)) devils.Add(devilTime);
-                if (!bubbles.TryGetValue(anchor, out var bubble))
-                    bubbles[anchor] = bubble = Instantiate(bubblePrefab);
-                bubble.gameObject.SetActive(true);
-                bubble.transform.position = anchor.position + bubbleOffset;
-                bubble.Show(line);
+                if (line.type == BubbleType.Devil && anchor.TryGetComponent<CharacterTime>(out var devilTime) && !devils.Contains(devilTime))
+                    devils.Add(devilTime);
+                var turn = turns.Find(t => t.anchor == anchor);
+                if (turn == null) turns.Add(turn = new Turn { anchor = anchor });
+                turn.lines.Add(line);
             }
             bool devilSpeaks = group.Exists(line => line.type == BubbleType.Devil);
             CharacterTime.SetState(devilSpeaks ? TimeState.Frozen : TimeState.Paused, devils.ToArray());
 
+            float stepStart = Time.unscaledTime;
+            bool took = false; // a song or journal bubble was taken in this step
             absorbPressed = spacePressed = false;
-            while (!spacePressed)
+            while (true)
             {
-                if (absorbPressed && group.Exists(IsAbsorbable))
+                float now = Time.unscaledTime;
+                // Space advances any step; steps with a Devil line wait for it (or Q), the rest also move on by themselves.
+                if (spacePressed)
                 {
-                    group.FindAll(IsAbsorbable).ForEach(Collect);
+                    spacePressed = false;
+                    if (!Advance(turns, bubbles, shown)) break;
+                }
+                // Other steps move on by themselves: each line stays up for its seconds (Seconds Speaking when 0).
+                foreach (var turn in turns)
+                {
+                    if (turn.Waiting ? now - stepStart >= turn.lines[0].delaySeconds
+                        : !devilSpeaks && turn.HasMore && now - turn.shownAt >= LineSeconds(turn.Current, conversation))
+                        ShowNext(turn, bubbles, shown);
+                }
+                if (!devilSpeaks && turns.TrueForAll(t => !t.Waiting && !t.HasMore && now - t.shownAt >= LineSeconds(t.Current, conversation)))
                     break;
+
+                // Q (or E) on a step with a song or journal bubble takes it and advances like Space, in any conversation;
+                // once taken, it keeps advancing that step.
+                if (absorbPressed && (took || shown.Exists(IsAbsorbable)))
+                {
+                    var taking = shown.FindAll(IsAbsorbable);
+                    taking.ForEach(Collect);
+                    shown.RemoveAll(IsAbsorbable);
+                    took |= taking.Count > 0;
+                    if (!Advance(turns, bubbles, shown)) break;
                 }
                 absorbPressed = false;
                 yield return null;
@@ -135,6 +167,49 @@ public class ConversationRunner : MonoBehaviour
         listening = false;
     }
 
+    // One speaker's lines within a step, said in turn in its bubble.
+    private sealed class Turn
+    {
+        public Transform anchor;
+        public readonly List<ConversationLine> lines = new();
+        public int index = -1; // -1: its first line is still waiting for its Delay Seconds
+        public float shownAt;
+
+        public bool Waiting => index < 0;
+        public bool HasMore => index >= 0 && index + 1 < lines.Count;
+        public ConversationLine Current => lines[index];
+    }
+
+    // Shows lines still waiting for their delay, else the next line of each speaker that has more. False when nothing is left.
+    private bool Advance(List<Turn> turns, Dictionary<Transform, SpeechBubble> bubbles, List<ConversationLine> shown)
+    {
+        var next = turns.FindAll(t => t.Waiting);
+        if (next.Count == 0) next = turns.FindAll(t => t.HasMore);
+        next.ForEach(t => ShowNext(t, bubbles, shown));
+        return next.Count > 0;
+    }
+
+    private void ShowNext(Turn turn, Dictionary<Transform, SpeechBubble> bubbles, List<ConversationLine> shown)
+    {
+        turn.index++;
+        ShowLine(turn.Current, turn.anchor, bubbles);
+        shown.Add(turn.Current);
+        turn.shownAt = Time.unscaledTime;
+    }
+
+    private static float LineSeconds(ConversationLine line, Conversation conversation) =>
+        line.seconds > 0f ? line.seconds : conversation.secondsSpeaking;
+
+    private void ShowLine(ConversationLine line, Transform anchor, Dictionary<Transform, SpeechBubble> bubbles)
+    {
+        if (!anchor.gameObject.activeSelf) anchor.gameObject.SetActive(true);
+        if (!bubbles.TryGetValue(anchor, out var bubble))
+            bubbles[anchor] = bubble = Instantiate(bubblePrefab);
+        bubble.gameObject.SetActive(true);
+        bubble.transform.position = anchor.position + bubbleOffset;
+        bubble.Show(line);
+    }
+
     private static void SetMuted(List<NpcSchedule> npcs, bool muted)
     {
         foreach (var npc in npcs)
@@ -145,6 +220,7 @@ public class ConversationRunner : MonoBehaviour
 
     private Transform AnchorOf(ConversationLine line, List<NpcSchedule> speakers)
     {
+        if (line.speaker == Role.Devil) return transform;
         var speaker = speakers.Find(s => s.role == line.speaker);
         if (speaker != null) return speaker.transform;
         if (line.speaker != Role.Devil) Debug.LogWarning($"No nearby NPC with role {line.speaker} for line \"{line.text}\"");

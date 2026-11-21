@@ -109,11 +109,19 @@ internal class MultilineActionNodeInspectorUI : BehaviorGraphNodeInspectorUI
             AppUITextField singleLine = link.Field;
             // Fill the box from the node's saved value, not the hidden one-line field.
             string saved = link.Model.GetVariableLink(link.FieldName, typeof(string))?.Value as string;
-            var box = new AppUITextArea(saved ?? singleLine.value) { autoResize = true }; // grows with its text
+            var box = new AppUITextArea(saved ?? singleLine.value)
+            {
+                autoResize = true, // grows with its text
+                // App UI then inserts the newline for Enter itself; left to Unity's text field, Enter crashed the Editor.
+                // Only Ctrl+Enter would submit, and nothing listens to that.
+                submitOnEnter = true,
+                submitModifiers = UnityEngine.EventModifiers.Control,
+            };
 
             // Behavior's stylesheet stops text inside link fields from wrapping; let long lines wrap
-            // so the box grows downward instead of sideways.
-            box.Query<TextElement>().ForEach(text => text.style.whiteSpace = WhiteSpace.Normal);
+            // so the box grows downward instead of sideways. PreWrap, not Normal: Normal drops a trailing
+            // newline from the layout, and pressing Enter at the end then crashed Unity's cursor lookup.
+            box.Query<TextElement>().ForEach(text => text.style.whiteSpace = WhiteSpace.PreWrap);
 
             // Typing in the box goes through the original field, which saves it to the node.
             box.RegisterValueChangedCallback(evt => singleLine.value = evt.newValue);

@@ -7,6 +7,8 @@ public class NpcSchedule : MonoBehaviour
     public Role role;
     public int phase;
     public List<AutomaticConversation> automaticPhases = new();
+    // Set by Execute Schedule's Teleport To Start Location.
+    [System.NonSerialized] public bool teleportsToStart = true;
 
     public int CurrentScheduleIndex
     {
@@ -48,8 +50,8 @@ public class NpcSchedule : MonoBehaviour
     }
     public bool TryGetAutomaticPhase(out AutomaticConversation current)
     {
-        // Rule-driven NPCs don't use phases; their chatter comes from Auto Says nodes.
-        if (NpcWorld.Instance.HasRules(role)) return NpcWorld.Instance.TryGetChatter(role, out current);
+        // Rule-driven NPCs, and NPCs another graph gives Auto Says lines to, don't use phases.
+        if (NpcWorld.Instance.HasRules(role) || NpcWorld.Instance.HasChatter(role)) return NpcWorld.Instance.TryGetChatter(role, out current);
 
         current = default;
         bool found = false;

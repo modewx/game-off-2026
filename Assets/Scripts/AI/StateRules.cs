@@ -106,3 +106,22 @@ public class SongEffect
     public List<StateCondition> conditions;
     public StateEffect effect;
 }
+
+// How a Say Auto under On Song changes the NPC's chatter when it hears the song.
+[BlackboardEnum]
+public enum AutoSayMode
+{
+    Reply,       // said Loop Times times (once if -1), then the chatter before it carries on
+    Replace,     // said instead of the current chatter
+    InsertAfter, // added after the current chatter's lines, looping with this Say Auto's settings
+}
+
+public class SongChatter
+{
+    public Role owner;   // the NPC the song is sung to
+    public Role speaker; // the NPC that says the lines
+    public Song song;
+    public List<StateCondition> conditions;
+    public AutomaticConversation phase;
+    public AutoSayMode mode;
+}

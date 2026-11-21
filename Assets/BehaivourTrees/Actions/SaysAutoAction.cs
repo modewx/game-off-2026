@@ -7,19 +7,28 @@ using Action = Unity.Behavior.Action;
 
 // Chatter said by the NPC's AutomaticChatter outside conversations, e.g. while walking. Not added to any conversation.
 // Under a Schedule Entry it's only used while the NPC follows that entry; under When, while the conditions hold.
+// Under On Song it's said when the NPC hears the song, as Mode says.
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Say Auto", story: "automatically says [Lines]", category: "Action", id: "3f9a62fafe0f4d1f9dba6041d5b1babb")]
 public partial class SaysAutoAction : Action, IUsesConversationInteraction
 {
-    // One phrase per line, said in turn.
+    // Who says it; Default is the NPC this graph runs on. The conditions above still apply to that NPC.
+    [SerializeReference] public BlackboardVariable<Role> Role = new(global::Role.Default);
+    // One phrase per line, said in turn. End one with |seconds (e.g. "Hello there|1.5") to show it that long instead of Seconds Per Line.
+    // A line with only |seconds (e.g. "|4.0") is a pause before the next line.
     [SerializeReference] public BlackboardVariable<string> Lines;
     [SerializeReference] public BlackboardVariable<float> SecondsPerLine = new(3f);
-    // Pause after the last phrase before starting again; 0 starts again straight away.
-    [SerializeReference] public BlackboardVariable<float> Interval = new(0f);
+    // Pause before each loop after the first; 0 starts again straight away.
+    [SerializeReference] public BlackboardVariable<float> SecondsTillLoop = new(0f);
     // Times the lines are said through; -1 says them forever.
-    [SerializeReference] public BlackboardVariable<int> LoopTimes = new(-1);
+    [SerializeReference] public BlackboardVariable<int> LoopTimes = new(1);
     // On: the first line waits until the NPC is in the camera's view.
     [SerializeReference] public BlackboardVariable<bool> PlayWhenFirstOnScreen = new(false);
+    // Only used under On Song. Replace and Insert After last while the NPC follows the entry it's on once the song's effects apply.
+    [SerializeReference] public BlackboardVariable<AutoSayMode> Mode = new(AutoSayMode.Reply);
+    // Not used under On Song. On: when this chatter starts (e.g. its schedule entry begins), it cuts off song chatter
+    // the NPC is still saying. Off: it waits for that to finish.
+    [SerializeReference] public BlackboardVariable<bool> InterruptsPreviousChatter = new(true);
 
     private ConversationInteractionModifier m_ConversationInteraction;
 
@@ -38,7 +47,9 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
         var lines = new List<AutomaticLine>();
         foreach (string text in (Lines.ValueOrDefault() ?? string.Empty).Split('\n'))
         {
-            if (!string.IsNullOrWhiteSpace(text)) lines.Add(new AutomaticLine { text = text.Trim(), seconds = SecondsPerLine.ValueOrDefault(3f) });
+            if (string.IsNullOrWhiteSpace(text)) continue;
+            (string said, float seconds) = LineTiming.Parse(text.Trim(), SecondsPerLine.ValueOrDefault(3f));
+            lines.Add(new AutomaticLine { text = said, seconds = seconds });
         }
         if (lines.Count == 0)
         {
@@ -50,18 +61,40 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
         ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         if (entry != null) conditions.Add(entry.WhileFollowing);
 
-        NpcWorld.Instance.AddChatter(new Chatter
+        var phase = new AutomaticConversation
         {
-            owner = schedule.role,
-            conditions = conditions,
-            phase = new AutomaticConversation
+            interval = SecondsTillLoop.ValueOrDefault(),
+            lines = lines,
+            loopTimes = LoopTimes.ValueOrDefault(-1),
+            playWhenFirstOnScreen = PlayWhenFirstOnScreen.ValueOrDefault(),
+            interruptsPrevious = InterruptsPreviousChatter.ValueOrDefault(true),
+        };
+
+        global::Role speaker = Role.ValueOrDefault();
+        if (speaker == global::Role.Default) speaker = schedule.role;
+
+        OnSongModifier onSong = NodeContext.FindAbove<OnSongModifier>(this);
+        if (onSong != null)
+        {
+            NpcWorld.Instance.AddSongChatter(new SongChatter
             {
-                interval = Interval.ValueOrDefault(),
-                lines = lines,
-                loopTimes = LoopTimes.ValueOrDefault(-1),
-                playWhenFirstOnScreen = PlayWhenFirstOnScreen.ValueOrDefault(),
-            },
+                owner = schedule.role,
+                speaker = speaker,
+                song = onSong.Song.ValueOrDefault(),
+                conditions = conditions,
+                phase = phase,
+                mode = Mode.ValueOrDefault(),
+            });
+            return Status.Success;
+        }
+
+        // The chatter's conditions are checked for the speaker, so Default has to name this NPC.
+        conditions = conditions.ConvertAll(c =>
+        {
+            if (c.who == global::Role.Default) c.who = schedule.role;
+            return c;
         });
+        NpcWorld.Instance.AddChatter(new Chatter { owner = speaker, conditions = conditions, phase = phase });
         return Status.Success;
     }
 }
