@@ -19,7 +19,8 @@ public partial class ScheduleEntryModifier : Modifier
     // Where the NPC is teleported when this entry begins, e.g. to place it when the game starts in a later chapter.
     // Empty: it starts wherever it is (or at the start location of the Schedule Entry above).
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> StartLocation;
-    // Where the NPC walks to and stays. Empty: the destination of the Schedule Entry above.
+    // Where the NPC walks to and stays. Empty: the destination of the Schedule Entry above, or at the top level
+    // it stays where it is (at the start location, if there is one).
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> DestinationLocation;
     // On: Id is typed by hand and the editor leaves it alone.
     [SerializeReference] public BlackboardVariable<bool> ManualId;

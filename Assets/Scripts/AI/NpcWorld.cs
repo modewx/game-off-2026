@@ -69,7 +69,6 @@ public class NpcWorld : MonoBehaviour
             if (best == null || Outranks(chatter.conditions, best.conditions)) best = chatter;
         }
         phase = best != null ? best.phase : default;
-        Debug.Log($"[GetChatter] ---- {role} best {phase} valid {best != null}");
         return best != null;
     }
 

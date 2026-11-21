@@ -95,15 +95,22 @@ public partial class ExecuteScheduleAction : StateAction
 
         if (m_Entry.start != null && !m_Agent.Warp(m_Entry.start.transform.position))
             LogFailure($"Couldn't teleport to {m_Entry.start.name}: it isn't near the NavMesh.");
-        m_Agent.SetDestination(m_Entry.target.transform.position);
         m_Step = Step.Walking;
+        if (m_Entry.target == null)
+        {
+            // No destination: it stays where it is.
+            m_Agent.ResetPath();
+            SetModes(NavigationState.Idle, InteractState.NoInteract);
+            return true;
+        }
+        m_Agent.SetDestination(m_Entry.target.transform.position);
         SetModes(NavigationState.Walking, InteractState.NoInteract);
         return true;
     }
 
     private Status UpdateWalking()
     {
-        if (!(ArriveWithinRadius && NearTarget()))
+        if (m_Entry.target != null && !(ArriveWithinRadius && NearTarget()))
         {
             if (m_Agent.pathPending) return Status.Running;
             if (m_Agent.pathStatus == NavMeshPathStatus.PathInvalid)
@@ -216,7 +223,7 @@ public partial class ExecuteScheduleAction : StateAction
     }
 
     private bool TryGetCurrentEntry(out ScheduleEntry entry) =>
-        m_Schedule.TryGetEntry(m_Schedule.GetCurrentHour(), out entry) && entry.target != null;
+        m_Schedule.TryGetEntry(m_Schedule.GetCurrentHour(), out entry);
 
     private bool IsStillCurrent() =>
         TryGetCurrentEntry(out ScheduleEntry now)
