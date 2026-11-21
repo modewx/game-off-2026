@@ -89,7 +89,7 @@ public class Chatter
 {
     public Role owner;
     public List<StateCondition> conditions;
-    public AutomaticPhase phase;
+    public AutomaticConversation phase;
 }
 
 public class InvalidSong

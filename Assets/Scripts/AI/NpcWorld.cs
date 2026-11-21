@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -59,7 +60,7 @@ public class NpcWorld : MonoBehaviour
     public void AddChatter(Chatter chatter) => m_Chatter.Add(chatter);
 
     // The best matching Auto Says lines, ranked like schedule entries.
-    public bool TryGetChatter(Role role, out AutomaticPhase phase)
+    public bool TryGetChatter(Role role, out AutomaticConversation phase)
     {
         Chatter best = null;
         foreach (Chatter chatter in m_Chatter)
@@ -68,6 +69,7 @@ public class NpcWorld : MonoBehaviour
             if (best == null || Outranks(chatter.conditions, best.conditions)) best = chatter;
         }
         phase = best != null ? best.phase : default;
+        Debug.Log($"[GetChatter] ---- {role} best {phase} valid {best != null}");
         return best != null;
     }
 

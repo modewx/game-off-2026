@@ -12,11 +12,15 @@ public struct AutomaticLine
 }
 
 [Serializable]
-public struct AutomaticPhase
+public struct AutomaticConversation
 {
     public int phase;
     public float interval;
     public List<AutomaticLine> lines;
+    // Times the lines are said through; -1 (or 0, as in phases saved before this existed) says them forever.
+    public int loopTimes;
+    // Waits for the NPC to come into the camera's view before the first line.
+    public bool playWhenFirstOnScreen;
 }
 
 [RequireComponent(typeof(NpcSchedule))]
@@ -37,6 +41,8 @@ public class AutomaticChatter : MonoBehaviour
     private bool speaking;
     private bool dirty;
     private float timeLeft;
+    private bool started;
+    private int timesSaid;
 
     void Awake()
     {
@@ -95,21 +101,45 @@ public class AutomaticChatter : MonoBehaviour
         if (current.lines != lines)
         {
             lines = current.lines;
+            started = false;
+            speaking = false;
+            timesSaid = 0;
+        }
+        if (!started)
+        {
+            if (current.playWhenFirstOnScreen && !OnScreen()) return;
+            started = true;
             SayFrom(0);
             return;
         }
+        if (Done(current)) return;
 
         timeLeft -= Time.deltaTime;
         if (timeLeft > 0f) return;
 
         if (!speaking) SayFrom(0);
         else if (index + 1 < lines.Count) SayFrom(index + 1);
-        else if (current.interval > 0f)
+        else
         {
-            speaking = false;
-            timeLeft = current.interval;
+            timesSaid++;
+            if (Done(current)) speaking = false;
+            else if (current.interval > 0f)
+            {
+                speaking = false;
+                timeLeft = current.interval;
+            }
+            else SayFrom(0);
         }
-        else SayFrom(0);
+    }
+
+    private bool Done(AutomaticConversation current) => current.loopTimes > 0 && timesSaid >= current.loopTimes;
+
+    private bool OnScreen()
+    {
+        Camera camera = Camera.main;
+        if (camera == null) return true;
+        Vector3 view = camera.WorldToViewportPoint(transform.position);
+        return view.z > 0f && view.x >= 0f && view.x <= 1f && view.y >= 0f && view.y <= 1f;
     }
 
     private void SayFrom(int line)

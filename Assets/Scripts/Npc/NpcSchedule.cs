@@ -6,7 +6,7 @@ public class NpcSchedule : MonoBehaviour
     public List<ScheduleEntry> entries = new();
     public Role role;
     public int phase;
-    public List<AutomaticPhase> automaticPhases = new();
+    public List<AutomaticConversation> automaticPhases = new();
 
     public int CurrentScheduleIndex
     {
@@ -46,7 +46,7 @@ public class NpcSchedule : MonoBehaviour
     {
         return AdvancingClock.Instance.Hour;
     }
-    public bool TryGetAutomaticPhase(out AutomaticPhase current)
+    public bool TryGetAutomaticPhase(out AutomaticConversation current)
     {
         // Rule-driven NPCs don't use phases; their chatter comes from Auto Says nodes.
         if (NpcWorld.Instance.HasRules(role)) return NpcWorld.Instance.TryGetChatter(role, out current);

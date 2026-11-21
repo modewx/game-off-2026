@@ -31,7 +31,7 @@ public class PlayerInput : MonoBehaviour
         //         break;
 
         // }
-        Debug.Log($"---- Move {value.Get<Vector2>()}");
+        // Debug.Log($"---- Move {value.Get<Vector2>()}");
         var inputDir = value.Get<Vector2>();
 
         // var dir = new Vector2(moveCharacter.transform.forward.x, moveCharacter.transform.forward.z);

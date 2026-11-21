@@ -19,6 +19,8 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     private ScheduleEntryModifier m_ScheduleEntry;
     private Conversation m_Conversation;
 
+    private AutomaticConversation m_AutoChatter;
+
     public void SetScheduleEntry(ScheduleEntryModifier entry) => m_ScheduleEntry = entry;
     public ScheduleEntryModifier GetScheduleEntry() => m_ScheduleEntry;
 
@@ -29,6 +31,14 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + 1;
         lines.Add(line);
     }
+
+     public void AddAutoChatter(AutomaticLine line)
+    {
+        var lines = m_AutoChatter.lines;
+        // line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + 1;
+        lines.Add(line);
+    }
+
 
     protected override Status OnStart()
     {

@@ -11,9 +11,14 @@ using Action = Unity.Behavior.Action;
 public partial class ExecuteScheduleAction : StateAction
 {
     [SerializeReference] public BlackboardVariable<GameObject> Bubble;
+    // On: arrived within the agent's radius of the target, even while repathing, so NPCs sent to the same spot don't push each other forever.
+    [SerializeReference] public BlackboardVariable<bool> UseNavmeshAgentRadiusToDetermineArrive = new(true);
+    // On: the NPC says its conversation by itself on arrival. Off: it only plays when the player listens.
+    [SerializeReference] public BlackboardVariable<bool> SayLinesOnArrival = new(false);
 
     private const float k_DefaultLineSeconds = 2.5f;
     private const float k_ArriveTolerance = 0.1f;
+    private const float k_ArriveRadiusEpsilon = 0.1f;
     private const float k_StoppedSpeed = 0.05f;
     private static readonly Vector3 k_BubbleOffset = new(0f, 2f, 0f);
 
@@ -98,13 +103,16 @@ public partial class ExecuteScheduleAction : StateAction
 
     private Status UpdateWalking()
     {
-        if (m_Agent.pathPending) return Status.Running;
-        if (m_Agent.pathStatus == NavMeshPathStatus.PathInvalid)
+        if (!(ArriveWithinRadius && NearTarget()))
         {
-            LogFailure($"No path to {m_Entry.target.name}.", isError: true);
-            return Status.Failure;
+            if (m_Agent.pathPending) return Status.Running;
+            if (m_Agent.pathStatus == NavMeshPathStatus.PathInvalid)
+            {
+                LogFailure($"No path to {m_Entry.target.name}.", isError: true);
+                return Status.Failure;
+            }
+            if (!PathFinished() && !NearTarget()) return Status.Running;
         }
-        if (!PathFinished() && !NearTarget()) return Status.Running;
 
         m_OtherSpeakers = NpcWorld.OtherSpeakers(m_Entry.conversation, m_Schedule.role);
         if (m_OtherSpeakers.Count > 0)
@@ -113,6 +121,7 @@ public partial class ExecuteScheduleAction : StateAction
             SetModes(NavigationState.Idle, InteractState.NoInteract);
             return UpdateWaitingForSpeakers();
         }
+        if (!SayLinesOnArrival.ValueOrDefault()) return FinishTalking();
 
         // Not interactable until the arrival lines are done, so songs answer a finished conversation.
         m_Step = Step.Talking;
@@ -132,8 +141,11 @@ public partial class ExecuteScheduleAction : StateAction
     {
         Vector3 offset = m_Entry.target.transform.position - GameObject.transform.position;
         offset.y = 0f;
-        return offset.magnitude <= m_Agent.stoppingDistance + k_ArriveTolerance;
+        float tolerance = ArriveWithinRadius ? m_Agent.radius + k_ArriveRadiusEpsilon : k_ArriveTolerance;
+        return offset.magnitude <= m_Agent.stoppingDistance + tolerance;
     }
+
+    private bool ArriveWithinRadius => UseNavmeshAgentRadiusToDetermineArrive.ValueOrDefault(true);
 
     // A conversation with other speakers isn't played on arrival; it plays when the player listens, once everyone is here.
     // If they aren't all here before the entry's hours end, the meeting is missed (see OnUpdate).

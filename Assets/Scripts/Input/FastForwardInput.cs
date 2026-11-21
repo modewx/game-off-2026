@@ -7,7 +7,7 @@ public class FastForwardInput : MonoBehaviour
 
     public void OnFastForward(InputValue value)
     {
-        Debug.Log("-------- FastFORWARD");
+        // Debug.Log("-------- FastFORWARD");
         AdvancingClock.Instance.SetTimeScale(value.isPressed ? fastScale : 1f);
     }
 }
