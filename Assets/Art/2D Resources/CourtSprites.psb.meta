@@ -97,28 +97,6 @@ ScriptedImporter:
     spritePosition: {x: 0, y: 0}
   multiSpriteImportData: []
   layeredSpriteImportData:
-  - name: Jester_Idle
-    originalName: 
-    pivot: {x: 0.5, y: 0}
-    alignment: 7
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 1647
-      y: 4
-      width: 395
-      height: 494
-    spriteID: d567b5988bb854d45a5cd42c631e8de0
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 1647, y: 4}
-    spritePosition: {x: 315, y: 204}
   - name: King_Idle
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -464,8 +442,8 @@ ScriptedImporter:
     layerID: 8
     mosaicPosition: {x: 1647, y: 4}
     flatten: 0
-    isImported: 1
-    isVisible: 1
+    isImported: 0
+    isVisible: 0
   - name: King_Idle
     spriteName: King_Idle
     isGroup: 0
