@@ -16,6 +16,7 @@ public class ConversationRunner : MonoBehaviour
     private readonly HashSet<Conversation> heard = new();
     private bool listening;
     private bool absorbPressed;
+    private bool interactPressed;
     private bool spacePressed;
 
     public bool Listening => listening;
@@ -27,10 +28,10 @@ public class ConversationRunner : MonoBehaviour
         else if (CharacterTime.World == TimeState.Running) TryStartListening();
     }
 
-    // E absorbs too while listening; the rest of the time it opens the song menu.
+    // While listening, E absorbs like Q (or skips a Devil line set to Open Inventory); the rest of the time it opens the song menu.
     public void OnInteract(InputValue value)
     {
-        if (value.isPressed && listening) absorbPressed = true;
+        if (value.isPressed && listening) interactPressed = true;
     }
 
     public void OnAdvance(InputValue value)
@@ -95,6 +96,8 @@ public class ConversationRunner : MonoBehaviour
         foreach (var line in conversation.lines)
         {
             if (!firstTime && line.type == BubbleType.Devil) continue;
+            if (line.type != BubbleType.Devil && line.skippableWithAction != SkipAction.DefaultSkip)
+                Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
             if (line.Applies) lines.Add(line);
             else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
         }
@@ -126,7 +129,7 @@ public class ConversationRunner : MonoBehaviour
 
             float stepStart = Time.unscaledTime;
             bool took = false; // a song or journal bubble was taken in this step
-            absorbPressed = spacePressed = false;
+            absorbPressed = interactPressed = spacePressed = false;
             while (true)
             {
                 float now = Time.unscaledTime;
@@ -146,9 +149,13 @@ public class ConversationRunner : MonoBehaviour
                 if (!devilSpeaks && turns.TrueForAll(t => !t.Waiting && !t.HasMore && now - t.shownAt >= LineSeconds(t.Current, conversation)))
                     break;
 
-                // Q (or E) on a step with a song or journal bubble takes it and advances like Space, in any conversation;
-                // once taken, it keeps advancing that step.
-                if (absorbPressed && (took || shown.Exists(IsAbsorbable)))
+                // Q (or E) on a step with a song or journal bubble takes it and advances like Space; once taken, it keeps
+                // advancing that step. In a step with a Devil line, only the showing Devil line decides: Absorb Bubble lets Q
+                // do this, Open Inventory lets E skip it, and otherwise only Space works.
+                bool absorb = devilSpeaks
+                    ? absorbPressed && DevilAllows(turns, SkipAction.AbsorbBubble)
+                    : (absorbPressed || interactPressed) && (took || shown.Exists(IsAbsorbable));
+                if (absorb)
                 {
                     var taking = shown.FindAll(IsAbsorbable);
                     taking.ForEach(Collect);
@@ -156,7 +163,11 @@ public class ConversationRunner : MonoBehaviour
                     took |= taking.Count > 0;
                     if (!Advance(turns, bubbles, shown)) break;
                 }
-                absorbPressed = false;
+                else if (devilSpeaks && interactPressed && DevilAllows(turns, SkipAction.OpenInventory))
+                {
+                    if (!Advance(turns, bubbles, shown)) break;
+                }
+                absorbPressed = interactPressed = false;
                 yield return null;
             }
         }
@@ -179,6 +190,9 @@ public class ConversationRunner : MonoBehaviour
         public bool HasMore => index >= 0 && index + 1 < lines.Count;
         public ConversationLine Current => lines[index];
     }
+
+    private static bool DevilAllows(List<Turn> turns, SkipAction action) =>
+        turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction == action);
 
     // Shows lines still waiting for their delay, else the next line of each speaker that has more. False when nothing is left.
     private bool Advance(List<Turn> turns, Dictionary<Transform, SpeechBubble> bubbles, List<ConversationLine> shown)

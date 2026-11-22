@@ -13,6 +13,15 @@ public enum BubbleType
     CanReply
 }
 
+// besides Space, what skips a Devil line while it's showing.
+public enum SkipAction
+{
+    DefaultSkip,   // only Space
+    AbsorbBubble,  // Q too, skip step's song and journal bubbles
+    OpenInventory, // E too
+    OnSelectSong, // Seleciona cancion
+}
+
 [Serializable]
 public struct ConversationLine
 {
@@ -25,6 +34,8 @@ public struct ConversationLine
     public int step;
     [Tooltip("Seconds after its step starts before this line appears, for a speaker's first line in the step; its later lines in the step follow in turn. In a step with a Devil line, Space shows it straight away.")]
     public float delaySeconds;
+    [Tooltip("Devil lines only, for now: besides Space, the action that skips this line, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them.")]
+    public SkipAction skippableWithAction;
     // From Whens around the Say that added it, with Default already turned into that NPC's role. Null: always shown.
     [NonSerialized] public List<StateCondition> conditions;
 
