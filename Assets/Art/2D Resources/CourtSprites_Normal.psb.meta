@@ -1,0 +1,712 @@
+fileFormatVersion: 2
+guid: c71f2533cb2eb6c419628bbddb06905d
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: b2a9591990af98743ba3ff7cf1000886, type: 3}
+  textureImporterSettings:
+    alphaSource: 1
+    mipMapMode: 0
+    enableMipMap: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+    convertToNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+    swizzle: 50462976
+    isReadable: 0
+    streamingMipmaps: 0
+    streamingMipmapsPriority: 0
+    vTOnly: 0
+    ignoreMipmapLimit: 0
+    nPOTScale: 1
+    sRGBTexture: 1
+    spriteMode: 2
+    spriteExtrude: 1
+    spriteMeshType: 0
+    alignment: 0
+    spritePivot: {x: 0.5, y: 0.5}
+    spritePixelsToUnits: 300
+    spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+    spriteGenerateFallbackPhysicsShape: 0
+    generateCubemap: 6
+    cubemapConvolution: 0
+    seamlessCubemap: 0
+    alphaIsTransparency: 1
+    spriteTessellationMethod: 0
+    spriteTessellationDetail: -1
+    spriteGeometrySubdivision: 0
+    textureType: 8
+    textureShape: 1
+    singleChannelComponent: 0
+    flipbookRows: 0
+    flipbookColumns: 0
+    ignorePngGamma: 0
+    cookieMode: 0
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+    normalMap: 0
+    textureFormat: 0
+    maxTextureSize: 0
+    lightmap: 0
+    compressionQuality: 0
+    linearTexture: 0
+    grayScaleToAlpha: 0
+    rGBM: 0
+    cubemapConvolutionSteps: 0
+    cubemapConvolutionExponent: 0
+    maxTextureSizeSet: 0
+    compressionQualitySet: 0
+    textureFormatSet: 0
+    applyGammaDecoding: 0
+  singleSpriteImportData:
+  - name: 
+    originalName: 
+    pivot: {x: 0, y: 0}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    spriteID: 62a744e56087f4a8eb7b710955eb129b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
+    spritePosition: {x: 0, y: 0}
+  multiSpriteImportData: []
+  layeredSpriteImportData:
+  - name: Jester_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1647
+      y: 4
+      width: 395
+      height: 494
+    spriteID: d3c615563efa73642b82e7449540265d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1647, y: 4}
+    spritePosition: {x: 315, y: 204}
+  - name: King_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 380
+      height: 625
+    spriteID: b87d819f59e313b49b3074d98b25ce59
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 4}
+    spritePosition: {x: 322, y: 200}
+  - name: Knight_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 392
+      y: 628
+      width: 317
+      height: 597
+    spriteID: cf6d80103e05dc747a4c32f3a295e289
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 392, y: 628}
+    spritePosition: {x: 354, y: 204}
+  - name: Princess_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 637
+      width: 366
+      height: 570
+    spriteID: d40c0b1028c36414f83b4dcd7121969b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 637}
+    spritePosition: {x: 330, y: 204}
+  - name: Priest_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1172
+      y: 4
+      width: 467
+      height: 455
+    spriteID: b9f2d9142b7768143859916c797fc916
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1172, y: 4}
+    spritePosition: {x: 279, y: 204}
+  - name: Queen_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 392
+      y: 4
+      width: 381
+      height: 616
+    spriteID: cd499ed5a43b27c42be741540695cd5c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 392, y: 4}
+    spritePosition: {x: 322, y: 204}
+  - name: Inquisitor_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 781
+      y: 4
+      width: 383
+      height: 604
+    spriteID: c1386f074d773164e89997325e702c45
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 781, y: 4}
+    spritePosition: {x: 321, y: 204}
+  - name: Devil_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 1215
+      width: 357
+      height: 564
+    spriteID: 73631f83f6352454a8894586299731e8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 1215}
+    spritePosition: {x: 334, y: 204}
+  - name: Treasurer_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 392
+      y: 1233
+      width: 317
+      height: 582
+    spriteID: b573080d3fe2b6e479518820b584d891
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 392, y: 1233}
+    spritePosition: {x: 354, y: 204}
+  - name: Chancellor_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1172
+      y: 1001
+      width: 316
+      height: 618
+    spriteID: 917f55fab0057f847bfc0c799f6da990
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1172, y: 1001}
+    spritePosition: {x: 355, y: 204}
+  - name: Duchess_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 781
+      y: 616
+      width: 355
+      height: 503
+    spriteID: a6eae2c27c39f2843ab80855ec4d3a45
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 781, y: 616}
+    spritePosition: {x: 335, y: 204}
+  - name: Commander_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1172
+      y: 467
+      width: 389
+      height: 526
+    spriteID: 5eecddf6a6ad8004f8ed5b9944079ce6
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1172, y: 467}
+    spritePosition: {x: 318, y: 204}
+  spriteImportData: []
+  rigSpriteImportData: []
+  sharedRigSpriteImportData: []
+  mosaicSpriteImportData: []
+  sharedRigCharacterData:
+    bones: []
+    parts: []
+    dimension: {x: 0, y: 0}
+    characterGroups: []
+    pivot: {x: 0, y: 0}
+    boneReadOnly: 0
+  characterData:
+    bones: []
+    parts: []
+    dimension: {x: 0, y: 0}
+    characterGroups: []
+    pivot: {x: 0, y: 0}
+    boneReadOnly: 0
+  platformSettings:
+  - name: DefaultTexturePlatform
+    overridden: 0
+    ignorePlatformSupport: 0
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
+  - name: Standalone
+    overridden: 0
+    ignorePlatformSupport: 0
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
+  - name: WebGL
+    overridden: 0
+    ignorePlatformSupport: 0
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
+  mosaicLayers: 1
+  characterMode: 0
+  documentPivot: {x: 0, y: 0}
+  documentAlignment: 7
+  importHiddenLayers: 0
+  layerMappingOption: 2
+  generatePhysicsShape: 0
+  paperDollMode: 0
+  keepDupilcateSpriteName: 1
+  generateTileAssets: 0
+  tilePaletteCellLayout: 0
+  tilePaletteHexagonLayout: 0
+  tilePaletteCellSize: {x: 1, y: 1, z: 0}
+  tilePaletteCellSizing: 0
+  transparencySortMode: 0
+  transparencySortAxis: {x: 0, y: 0, z: 1}
+  tileTemplate: {instanceID: 0}
+  padding: 4
+  spriteSizeExpand: 0
+  skeletonAssetReferenceID: 
+  pipeline: {instanceID: 0}
+  pipelineVersion: 
+  spriteCategoryList:
+    categories: []
+  spritePackingTag: 
+  resliceFromLayer: 0
+  pSDLayerImportSetting:
+  - spriteId: a7b799e50b3b147eca2ccaa5f43ea690
+    name: Jester
+    layerId: 9
+    flatten: 0
+    isGroup: 1
+    importLayer: 1
+  - spriteId: d567b5988bb854d45a5cd42c631e8de0
+    name: Jester_Idle
+    layerId: 8
+    flatten: 0
+    isGroup: 0
+    importLayer: 0
+  psdLayers:
+  - name: Jester_Idle
+    spriteName: Jester_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: d567b5988bb854d45a5cd42c631e8de0
+    layerID: 8
+    mosaicPosition: {x: 1647, y: 4}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: King_Idle
+    spriteName: King_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: f40525279a42b4683a7e68e49e9fc9bc
+    layerID: 29
+    mosaicPosition: {x: 4, y: 4}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Knight_Idle
+    spriteName: Knight_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 42c02523f4fee4853847ae48d160c963
+    layerID: 7
+    mosaicPosition: {x: 392, y: 628}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Princess_Idle
+    spriteName: Princess_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: a44b4da07bcca4ae18eaa11c13f73aaa
+    layerID: 6
+    mosaicPosition: {x: 4, y: 637}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Priest_Idle
+    spriteName: Priest_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 52c37ef6e4a144694a222bc3e9895ef0
+    layerID: 5
+    mosaicPosition: {x: 1172, y: 4}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Queen_Idle
+    spriteName: Queen_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 6fb49a1ff5d3e4e4e9b0ec0c3bbca5ed
+    layerID: 4
+    mosaicPosition: {x: 392, y: 4}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Inquisitor_Idle
+    spriteName: Inquisitor_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 710e65b3da89e402fbedf877157401d6
+    layerID: 3
+    mosaicPosition: {x: 781, y: 4}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Devil_Idle
+    spriteName: Devil_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 9933217d9a59a4d89b19acd148292655
+    layerID: 2
+    mosaicPosition: {x: 4, y: 1215}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Treasurer_Idle
+    spriteName: Treasurer_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: f7b42fa73b1224a0ca2e772f0bf3601a
+    layerID: 25
+    mosaicPosition: {x: 392, y: 1233}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Chancellor_Idle
+    spriteName: Chancellor_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: b68c2225af55f4accb83486ec478e756
+    layerID: 26
+    mosaicPosition: {x: 1172, y: 1001}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Duchess_Idle
+    spriteName: Duchess_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: f5294481f6b234c7487d4a558a00b009
+    layerID: 28
+    mosaicPosition: {x: 781, y: 616}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Commander_Idle
+    spriteName: Commander_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: e1c4a31a717b74e7bb11bf1b8d3a1b35
+    layerID: 27
+    mosaicPosition: {x: 1172, y: 467}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  - name: Jester_Idle
+    spriteName: Jester_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: d3c615563efa73642b82e7449540265d
+    layerID: 40
+    mosaicPosition: {x: 1647, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: King_Idle
+    spriteName: King_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: b87d819f59e313b49b3074d98b25ce59
+    layerID: 39
+    mosaicPosition: {x: 4, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Knight_Idle
+    spriteName: Knight_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: cf6d80103e05dc747a4c32f3a295e289
+    layerID: 41
+    mosaicPosition: {x: 392, y: 628}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Princess_Idle
+    spriteName: Princess_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: d40c0b1028c36414f83b4dcd7121969b
+    layerID: 38
+    mosaicPosition: {x: 4, y: 637}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Priest_Idle
+    spriteName: Priest_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: b9f2d9142b7768143859916c797fc916
+    layerID: 37
+    mosaicPosition: {x: 1172, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Queen_Idle
+    spriteName: Queen_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: cd499ed5a43b27c42be741540695cd5c
+    layerID: 36
+    mosaicPosition: {x: 392, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Inquisitor_Idle
+    spriteName: Inquisitor_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: c1386f074d773164e89997325e702c45
+    layerID: 35
+    mosaicPosition: {x: 781, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Devil_Idle
+    spriteName: Devil_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 73631f83f6352454a8894586299731e8
+    layerID: 34
+    mosaicPosition: {x: 4, y: 1215}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Treasurer_Idle
+    spriteName: Treasurer_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: b573080d3fe2b6e479518820b584d891
+    layerID: 33
+    mosaicPosition: {x: 392, y: 1233}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Chancellor_Idle
+    spriteName: Chancellor_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 917f55fab0057f847bfc0c799f6da990
+    layerID: 32
+    mosaicPosition: {x: 1172, y: 1001}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Duchess_Idle
+    spriteName: Duchess_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: a6eae2c27c39f2843ab80855ec4d3a45
+    layerID: 31
+    mosaicPosition: {x: 781, y: 616}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Commander_Idle
+    spriteName: Commander_Idle
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 5eecddf6a6ad8004f8ed5b9944079ce6
+    layerID: 30
+    mosaicPosition: {x: 1172, y: 467}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  mosaicPSDLayers: []
+  rigPSDLayers: []
+  sharedRigPSDLayers: []
+  importFileNodeState: 1
+  platformSettingsDirtyTick: 0
+  spriteSizeExpandChanged: 0
+  generateGOHierarchy: 0
+  textureAssetName: 
+  prefabAssetName: 
+  spriteLibAssetName: 
+  skeletonAssetName: 
+  secondarySpriteTextures:
+  - name: _NormalMap
+    texture: {fileID: 2800000, guid: 724f27bac1c9687409b5cd6737a03dbf, type: 3}
