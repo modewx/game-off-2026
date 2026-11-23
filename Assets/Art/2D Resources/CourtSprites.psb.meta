@@ -99,8 +99,8 @@ ScriptedImporter:
   layeredSpriteImportData:
   - name: Jester_Idle
     originalName: 
-    pivot: {x: 0.5, y: 0}
-    alignment: 7
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
@@ -420,7 +420,7 @@ ScriptedImporter:
   characterMode: 0
   documentPivot: {x: 0, y: 0}
   documentAlignment: 7
-  importHiddenLayers: 0
+  importHiddenLayers: 1
   layerMappingOption: 2
   generatePhysicsShape: 0
   paperDollMode: 0
@@ -465,7 +465,7 @@ ScriptedImporter:
     mosaicPosition: {x: 1647, y: 4}
     flatten: 0
     isImported: 1
-    isVisible: 1
+    isVisible: 0
   - name: King_Idle
     spriteName: King_Idle
     isGroup: 0
