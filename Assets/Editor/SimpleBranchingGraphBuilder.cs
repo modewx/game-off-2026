@@ -57,10 +57,11 @@ internal static class SimpleBranchingGraphBuilder
                 Node<ExecuteScheduleAction>()));
 
     private static Spec Entry(string id, string storyline, int startHour, int endHour, string destination, params Spec[] conversation) =>
-        Node<ScheduleEntryModifier>(
-            Fields(("Id", id), ("RequiredStoryline", Storyline(storyline)), ("StartHour", startHour), ("EndHour", endHour),
-                ("DestinationLocation", NavigationTargetAssets.FindOrCreate(destination))),
-            Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), conversation));
+        Node<HourModifier>(Fields(("From", startHour), ("To", endHour)),
+            Node<ScheduleEntryModifier>(
+                Fields(("Id", id), ("RequiredStoryline", Storyline(storyline)),
+                    ("DestinationLocation", NavigationTargetAssets.FindOrCreate(destination))),
+                Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), conversation)));
 
     private static Spec Say(string line) =>
         Node<SayAction>(Fields(("Line", line), ("Type", BubbleType.Basic), ("LengthSeconds", 2f)));

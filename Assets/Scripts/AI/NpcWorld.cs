@@ -182,7 +182,7 @@ public class NpcWorld : MonoBehaviour
     // else where it stands now, since it won't move.
     private bool TryPlannedSpot(Role role, ScheduleEntry entry, out Vector3 spot)
     {
-        GameObject place = entry.target != null ? entry.target : Teleports(role) ? entry.start : null;
+        GameObject place = entry.target != null ? entry.target : entry.teleportToStart && Teleports(role) ? entry.start : null;
         if (place != null)
         {
             spot = place.transform.position;

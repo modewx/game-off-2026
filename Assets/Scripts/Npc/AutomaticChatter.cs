@@ -31,7 +31,6 @@ public class AutomaticChatter : MonoBehaviour
 {
     [SerializeField] SpeechBubble bubblePrefab;
     [SerializeField] float defaultSeconds = 3f;
-    [SerializeField] Vector3 bubbleOffset = new(0f, 2f, 0f);
 
     public bool Muted { get; set; }
 
@@ -66,6 +65,7 @@ public class AutomaticChatter : MonoBehaviour
     private CharacterTime time;
     private InternalState state;
     private SpeechBubble bubble;
+    public SpeechBubble Bubble => bubble;
     private readonly Playback scheduled = new();
     private Playback song; // from a Say Auto under On Song; said instead of the scheduled chatter
     private Playback shown;
@@ -189,7 +189,7 @@ public class AutomaticChatter : MonoBehaviour
             current.dirty = false;
             shown = current;
         }
-        bubble.transform.position = transform.position + bubbleOffset;
+        bubble.PlaceAbove(transform);
     }
 
     private void Tick()

@@ -54,10 +54,11 @@ internal static class StorylineSampleBuilder
     {
         Spec say = Node<SayAction>(Fields(("Line", line), ("Type", BubbleType.Basic)));
         Spec content = songReactions.Length == 0 ? say : Node<SequenceComposite>(new[] { say }.Concat(songReactions).ToArray());
-        return Node<ScheduleEntryModifier>(
-            Fields(("Id", id), ("RequiredStoryline", Storyline(storyline)), ("StartHour", 8), ("EndHour", 20),
-                ("DestinationLocation", NavigationTargetAssets.FindOrCreate(destination))),
-            Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), content));
+        return Node<HourModifier>(Fields(("From", 8), ("To", 20)),
+            Node<ScheduleEntryModifier>(
+                Fields(("Id", id), ("RequiredStoryline", Storyline(storyline)),
+                    ("DestinationLocation", NavigationTargetAssets.FindOrCreate(destination))),
+                Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), content)));
     }
 
     private static Spec SetStoryline(Role who, string storyline) =>

@@ -8,7 +8,8 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 // Keeps each Schedule Entry's Id at "<Role>_<Storyline>_<Start>-<End>#<n>" (ScheduleEntryIds) unless its Manual Id is on.
-// Role comes from the For Role above it; storyline and hours as the entry resolves them, including from the entry above it.
+// Role comes from the For Role above it, hours from the Hour above it, and storyline as the entry resolves it
+// (including from the entry above it).
 // n numbers the entries that share the rest of the id in run order (left to right), so removing one renumbers the others.
 // A graph is checked a few times a second once it has been edited; one that is only loaded keeps its ids until then.
 [InitializeOnLoad]
@@ -55,7 +56,7 @@ internal static class ScheduleEntryIdSync
     }
 
     // True when an Id changed. The runtime graph is rebuilt so Play uses the new ids even before the graph is saved.
-    private static bool Apply(BehaviorAuthoringGraph graph)
+    internal static bool Apply(BehaviorAuthoringGraph graph)
     {
         var entries = new List<(BehaviorGraphNodeModel Node, string Key)>();
         var visited = new HashSet<NodeModel>();
@@ -92,16 +93,15 @@ internal static class ScheduleEntryIdSync
         {
             Type type = model.NodeType?.Type;
             if (type == typeof(ForRoleModifier)) role = Value<Role>(model, "Role").ToString();
+            else if (type == typeof(HourModifier))
+            {
+                start = Value<int>(model, "From");
+                end = Value<int>(model, "To");
+            }
             else if (type == typeof(ScheduleEntryModifier))
             {
                 StorylineAsset own = Value<StorylineAsset>(model, "RequiredStoryline");
                 if (own != null) storyline = own.Id;
-                int ownEnd = Value<int>(model, "EndHour");
-                if (ownEnd != 0)
-                {
-                    start = Value<int>(model, "StartHour");
-                    end = ownEnd;
-                }
                 if (!Value<bool>(model, "ManualId") && Field(model, "Id")?.LinkedVariable == null)
                     entries.Add((model, ScheduleEntryIds.Key(role, storyline, start, end)));
             }
@@ -128,7 +128,7 @@ internal static class ScheduleEntryIdSync
     }
 
     // Behavior's graph window type is internal to its editor assembly, so it's matched by name.
-    private static void Refresh(BehaviorAuthoringGraph graph)
+    internal static void Refresh(BehaviorAuthoringGraph graph)
     {
         foreach (EditorWindow window in Resources.FindObjectsOfTypeAll<EditorWindow>())
         {

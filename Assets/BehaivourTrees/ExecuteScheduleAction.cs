@@ -15,14 +15,14 @@ public partial class ExecuteScheduleAction : StateAction
     [SerializeReference] public BlackboardVariable<bool> UseNavmeshAgentRadiusToDetermineArrive = new(true);
     // On: the NPC says its conversation by itself on arrival. Off: it only plays when the player listens.
     [SerializeReference] public BlackboardVariable<bool> SayLinesOnArrival = new(false);
-    // Off: an entry's Start Location is ignored and the NPC sets off from wherever it is.
+    // Master switch for teleporting. On: an entry with Teleport To Start on places the NPC at its Start Location.
+    // Off: no entry teleports, and the NPC sets off from wherever it is.
     [SerializeReference] public BlackboardVariable<bool> TeleportToStartLocation = new(true);
 
     private const float k_DefaultLineSeconds = 2.5f;
     private const float k_ArriveTolerance = 0.1f;
     private const float k_ArriveRadiusEpsilon = 0.1f;
     private const float k_StoppedSpeed = 0.05f;
-    private static readonly Vector3 k_BubbleOffset = new(0f, 2f, 0f);
 
     private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, Talking, Interacting }
 
@@ -96,7 +96,8 @@ public partial class ExecuteScheduleAction : StateAction
             return false;
         }
 
-        if (m_Entry.start != null && m_Schedule.teleportsToStart && !m_Agent.Warp(m_Entry.start.transform.position))
+        if (m_Entry.start != null && m_Entry.teleportToStart && m_Schedule.teleportsToStart && !AtStart()
+            && !m_Agent.Warp(m_Entry.start.transform.position))
             LogFailure($"Couldn't teleport to {m_Entry.start.name}: it isn't near the NavMesh.");
         m_Step = Step.Walking;
         if (m_Entry.target == null)
@@ -147,6 +148,14 @@ public partial class ExecuteScheduleAction : StateAction
         || (m_Agent.remainingDistance <= m_Agent.stoppingDistance && m_Agent.velocity.sqrMagnitude < k_StoppedSpeed * k_StoppedSpeed);
 
     // Ignores height, so a target placed above the floor still counts.
+    // Within the agent's radius of the start location, ignoring height: no need to teleport.
+    private bool AtStart()
+    {
+        Vector3 offset = m_Entry.start.transform.position - GameObject.transform.position;
+        offset.y = 0f;
+        return offset.magnitude <= m_Agent.radius + k_ArriveRadiusEpsilon;
+    }
+
     private bool NearTarget()
     {
         Vector3 offset = m_Entry.target.transform.position - GameObject.transform.position;
@@ -208,7 +217,7 @@ public partial class ExecuteScheduleAction : StateAction
         ConversationLine line = lines[m_NextLine++];
         if (m_Bubble == null) m_Bubble = UnityEngine.Object.Instantiate(Bubble.ValueOrDefault()).GetComponent<SpeechBubble>();
         Transform speaker = NpcWorld.Instance.TryGetNpc(line.speaker, out InternalState npc) ? npc.transform : GameObject.transform;
-        m_Bubble.transform.position = speaker.position + k_BubbleOffset;
+        m_Bubble.PlaceAbove(speaker);
         m_Bubble.Show(line);
         NpcWorld.Trace($"{m_Schedule.role} shows \"{line.text}\"");
         m_LineTimeLeft = line.seconds > 0f ? line.seconds : k_DefaultLineSeconds;

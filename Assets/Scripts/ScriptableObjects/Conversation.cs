@@ -13,13 +13,13 @@ public enum BubbleType
     CanReply
 }
 
-// besides Space, what skips a Devil line while it's showing.
+// What skips a Devil line while it's showing. Anything but Default Skip replaces Space.
 public enum SkipAction
 {
-    DefaultSkip,   // only Space
-    AbsorbBubble,  // Q too, skip step's song and journal bubbles
-    OpenInventory, // E too
-    OnSelectSong, // Seleciona cancion
+    DefaultSkip,   // Space
+    AbsorbBubble,  // Q, takes the step's song and journal bubbles
+    OpenInventory, // E, opens the song menu if the step has a CanReply line
+    OnSelectSong,  // singing the right song in the menu
 }
 
 [Serializable]
@@ -34,7 +34,7 @@ public struct ConversationLine
     public int step;
     [Tooltip("Seconds after its step starts before this line appears, for a speaker's first line in the step; its later lines in the step follow in turn. In a step with a Devil line, Space shows it straight away.")]
     public float delaySeconds;
-    [Tooltip("Devil lines only, for now: besides Space, the action that skips this line, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them.")]
+    [Tooltip("Devil lines only, for now: the action that skips this line instead of Space, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them.")]
     public SkipAction skippableWithAction;
     // From Whens around the Say that added it, with Default already turned into that NPC's role. Null: always shown.
     [NonSerialized] public List<StateCondition> conditions;
@@ -53,7 +53,8 @@ public class Conversation : ScriptableObject
 
     [NonSerialized] private int m_LineCount = -1;
 
-    // + copies the last line, step included, so lines added at the end get the next step instead.
+    // + copies the last line, step included, so a copy added at the end gets the next step instead.
+    // Lines that aren't copies (added from a file or a merge) keep their own step.
     private void OnValidate()
     {
         if (m_LineCount >= 0)
@@ -61,7 +62,9 @@ public class Conversation : ScriptableObject
             for (int i = Mathf.Max(m_LineCount, 1); i < lines.Count; i++)
             {
                 ConversationLine line = lines[i];
-                line.step = lines[i - 1].step + 1;
+                ConversationLine previous = lines[i - 1];
+                if (line.text != previous.text || line.step != previous.step) continue;
+                line.step = previous.step + 1;
                 lines[i] = line;
             }
         }
