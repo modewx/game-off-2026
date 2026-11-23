@@ -53,6 +53,7 @@ public partial class ScheduleEntryModifier : Modifier
             return Status.Failure;
         }
         m_Owner = schedule.role;
+        schedule.followsRules = true;
         if (!GameObject.TryGetComponent(out m_State)) m_State = GameObject.AddComponent<InternalState>();
         m_State.data.characterRole = m_Owner;
         NpcWorld.Instance.Register(m_State);
