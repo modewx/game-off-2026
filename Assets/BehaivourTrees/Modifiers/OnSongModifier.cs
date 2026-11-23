@@ -10,7 +10,7 @@ public partial class OnSongModifier : InOrderComposite
 {
     [SerializeReference] public BlackboardVariable<Song> Song;
     // On: the last line of the Conversation Interaction above becomes a CanReply line, so E opens the song menu on it.
-    [SerializeReference] public BlackboardVariable<bool> MakeLastLineCanReply;
+    [SerializeReference] public BlackboardVariable<bool> MakeLastLineCanReply = new(true);
 
     protected override Status OnStart()
     {
