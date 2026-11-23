@@ -26,7 +26,7 @@ public class Navigate : MonoBehaviour
             hasRoute = true;
         }
 
-        Debug.Log($"----- agent.pathPending {agent.pathPending}");
-         Debug.Log($"----- agent.pathPending {agent.pathStatus.ToString()}");
+        // Debug.Log($"----- agent.pathPending {agent.pathPending}");
+        //  Debug.Log($"----- agent.pathPending {agent.pathStatus.ToString()}");
     }
 }
