@@ -3440,6 +3440,7 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
@@ -3447,6 +3448,7 @@ MonoBehaviour:
     endHour: 24
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
@@ -3803,6 +3805,7 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
@@ -3810,6 +3813,7 @@ MonoBehaviour:
     endHour: 24
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
@@ -6517,7 +6521,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 6994b29ac39eb48efae161340becfbf9, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 71a7ad4fdbf09420d82b1c633609371e, type: 2}
   m_BuildHeightMesh: 0
 --- !u!1 &2119374672
 GameObject:

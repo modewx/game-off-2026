@@ -15,14 +15,17 @@ public partial class ScheduleEntryModifier : Modifier
     // above, or any storyline at the top level (a fallback routine).
     [SerializeReference] public BlackboardVariable<StorylineAsset> RequiredStoryline;
     [SerializeReference] public BlackboardVariable<int> MinPhase;
-    // Where the NPC is teleported when this entry begins, e.g. to place it when the game starts in a later chapter.
-    // Empty: it starts wherever it is (or at the start location of the Schedule Entry above).
+    // Where the NPC is teleported when this entry begins, if Teleport To Start is on, e.g. to place it when the game
+    // starts in a later chapter. Empty: the start location of the Schedule Entry above, if any.
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> StartLocation;
     // Where the NPC walks to and stays. Empty: the destination of the Schedule Entry above, or at the top level
-    // it stays where it is (at the start location, if there is one).
+    // it stays where it is (at the start location, if it's teleported there).
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> DestinationLocation;
     // On: Id is typed by hand and the editor leaves it alone.
     [SerializeReference] public BlackboardVariable<bool> ManualId;
+    // On: when this entry begins, the NPC is teleported to its Start Location (its own or the one above), unless it's
+    // already there. Also needs Execute Schedule's Teleport To Start Location on. Each entry decides for itself.
+    [SerializeReference] public BlackboardVariable<bool> TeleportToStart;
 
     private Role m_Owner;
     private string m_RuleId;
@@ -143,6 +146,7 @@ public partial class ScheduleEntryModifier : Modifier
             endHour = hours != null ? hours.EndHour : 0,
             minPhase = MinPhase.ValueOrDefault(),
             start = m_Start,
+            teleportToStart = TeleportToStart.ValueOrDefault(), // not inherited
             target = m_Destination,
         };
 
