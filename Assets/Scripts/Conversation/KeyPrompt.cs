@@ -1,8 +1,12 @@
 using TMPro;
 using UnityEngine;
 
+[DefaultExecutionOrder(200)]
 public class KeyPrompt : MonoBehaviour
 {
+    private SpeechBubble above;
+    private float gap;
+
     // Without a prefab, the key shows as plain text.
     public static KeyPrompt Create(KeyPrompt prefab, string key, float size, Color color)
     {
@@ -27,11 +31,25 @@ public class KeyPrompt : MonoBehaviour
 
     public void Show(Vector3 position)
     {
+        above = null;
         transform.position = position;
+        gameObject.SetActive(true);
+    }
+
+    // Follows the bubble after the bubbles are laid out for the frame.
+    public void ShowAbove(SpeechBubble bubble, float gap)
+    {
+        above = bubble;
+        this.gap = gap;
         gameObject.SetActive(true);
     }
 
     public void Hide() => gameObject.SetActive(false);
 
-    void LateUpdate() => transform.rotation = Camera.main.transform.rotation;
+    void LateUpdate()
+    {
+        var cam = Camera.main.transform;
+        if (above != null) transform.position = above.Top + cam.up * gap;
+        transform.rotation = cam.rotation;
+    }
 }

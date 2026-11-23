@@ -7,6 +7,8 @@ public class SongMenu : MonoBehaviour
 {
     [SerializeField] UIDocument document;
     [SerializeField] int coherence = 3;
+    [Tooltip("Behind the Devil's line shown at the top of the menu.")]
+    [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
 
     private ConversationRunner runner;
     private NpcSchedule target;
@@ -40,15 +42,29 @@ public class SongMenu : MonoBehaviour
         }
     }
 
-    // A null npc shows the menu to look at only: songs can't be picked.
-    public void Open(NpcSchedule npc)
+    // A null npc shows the menu to look at only: songs can't be picked. The Devil's line, if any, shows at the top,
+    // since the menu covers its bubble.
+    public void Open(NpcSchedule npc, string devilLine = null)
     {
         target = npc;
         Sang = false;
         IsOpen = true;
 
         var root = ResetRoot();
-        root.style.flexDirection = FlexDirection.Row;
+        root.style.flexDirection = FlexDirection.Column;
+        if (!string.IsNullOrWhiteSpace(devilLine))
+        {
+            var hint = Text(devilLine, 26);
+            hint.style.backgroundColor = devilColor;
+            hint.style.unityTextAlign = TextAnchor.MiddleCenter;
+            hint.style.paddingTop = hint.style.paddingBottom = 14;
+            hint.style.marginBottom = 0;
+            root.Add(hint);
+        }
+        var columns = new VisualElement();
+        columns.style.flexDirection = FlexDirection.Row;
+        columns.style.flexGrow = 1;
+        root.Add(columns);
 
         var left = Column($"Journal (Coherence: {coherence})");
         foreach (var note in runner.journal) left.Add(Text(note, 18));
@@ -66,8 +82,8 @@ public class SongMenu : MonoBehaviour
             right.Add(button);
         }
 
-        root.Add(left);
-        root.Add(right);
+        columns.Add(left);
+        columns.Add(right);
     }
 
     private bool IsInvalid(Song song) => NpcWorld.Instance.IsSongInvalid(song, target.role);

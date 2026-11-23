@@ -1,11 +1,25 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Febucci.TextAnimatorForUnity.TextMeshPro;
 using Febucci.TextAnimatorForUnity;
 
+[DefaultExecutionOrder(100)]
 public class SpeechBubble : MonoBehaviour
 {
+    private static readonly List<SpeechBubble> visible = new();
+    private static int laidOutFrame = -1;
+    private static int created;
+
+    // Statics survive between plays when the editor skips domain reload.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        visible.Clear();
+        laidOutFrame = -1;
+    }
+
     [SerializeField] Image background;
     [SerializeField] TMP_Text label;
     [SerializeField] TextAnimator_TMP textAnimator;
@@ -38,6 +52,8 @@ public class SpeechBubble : MonoBehaviour
     private Image[] sparkles;
     private Vector2[] sparkleSpots;
     private bool shiny;
+    private Transform speaker;
+    private int id;
     private readonly Vector3[] corners = new Vector3[4];
 
     public float WorldHeight
@@ -77,11 +93,64 @@ public class SpeechBubble : MonoBehaviour
         return new Vector3(speaker.position.x, top + headGap, speaker.position.z);
     }
 
+    // From now on, every frame, the bubble sits above this speaker, moved up if it would cover another bubble.
     public void PlaceAbove(Transform speaker)
     {
+        this.speaker = speaker;
         var head = HeadOf(speaker);
         transform.position = head;
         transform.position += head - Bottom;
+    }
+
+    void OnEnable() => visible.Add(this);
+    void OnDisable() => visible.Remove(this);
+
+    void LateUpdate()
+    {
+        if (laidOutFrame == Time.frameCount) return;
+        laidOutFrame = Time.frameCount;
+        LayoutAll();
+    }
+
+    // Lower bubbles on screen keep their place above their speaker's head; the rest move up until they stop
+    // overlapping, and any bubble past the edge of the screen is pushed back in. Rows of 40 pixels and then a
+    // fixed order keep bubbles at about the same height from swapping places every frame.
+    private static void LayoutAll()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        var up = cam.transform.up;
+        var order = new List<(SpeechBubble bubble, Vector3 screen)>();
+        foreach (var bubble in visible)
+        {
+            if (bubble.speaker == null) continue;
+            bubble.PlaceAbove(bubble.speaker);
+            order.Add((bubble, cam.WorldToScreenPoint(bubble.Bottom)));
+        }
+        order.Sort((a, b) =>
+        {
+            int rows = Mathf.FloorToInt(a.screen.y / 40f).CompareTo(Mathf.FloorToInt(b.screen.y / 40f));
+            return rows != 0 ? rows : a.bubble.id.CompareTo(b.bubble.id);
+        });
+
+        var placed = new List<Rect>();
+        foreach (var (bubble, screen) in order)
+        {
+            var rect = bubble.ScreenRect(cam);
+            if (screen.z <= 0f || rect.height <= 0f) continue;
+            float perPixel = bubble.WorldHeight / rect.height;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                int hit = placed.FindIndex(r => r.Overlaps(rect));
+                if (hit < 0) break;
+                bubble.transform.position += up * ((placed[hit].yMax - rect.yMin + 4f) * perPixel);
+                rect = bubble.ScreenRect(cam);
+            }
+            float dx = Mathf.Max(0f, -rect.xMin) - Mathf.Max(0f, rect.xMax - Screen.width);
+            float dy = Mathf.Max(0f, -rect.yMin) - Mathf.Max(0f, rect.yMax - Screen.height);
+            bubble.transform.position += (cam.transform.right * dx + up * dy) * perPixel;
+            placed.Add(bubble.ScreenRect(cam));
+        }
     }
 
     public Rect ScreenRect(Camera cam)
@@ -99,6 +168,7 @@ public class SpeechBubble : MonoBehaviour
 
     void Awake()
     {
+        id = created++;
         baseSprite = background.sprite;
         baseScale = transform.localScale;
         backgroundPosition = background.rectTransform.anchoredPosition;
@@ -135,6 +205,12 @@ public class SpeechBubble : MonoBehaviour
             rect.localScale = Vector3.one * Mathf.Abs(Mathf.Sin(t * 3f + i * 1.7f));
             rect.localRotation = Quaternion.Euler(0f, 0f, 45f + t * 90f);
         }
+    }
+
+    public void Grow(float factor)
+    {
+        baseScale *= factor;
+        transform.localScale = baseScale;
     }
 
     private void SetShiny(bool on)

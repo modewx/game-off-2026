@@ -8,6 +8,8 @@ public class ConversationRunner : MonoBehaviour
     [SerializeField] SpeechBubble bubblePrefab;
     [SerializeField] NpcSchedule devil;
     [SerializeField] float listenRadius = 3f;
+    [Tooltip("Conversation bubbles next to the prefab's size, which idle chatter keeps.")]
+    [SerializeField] float dialogueScale = 1.5f;
     [Tooltip("Prefab with a KeyPrompt on its root. The root sits on top of the bubble or head, so build the icon above it. Empty: a plain Q in text.")]
     [SerializeField] KeyPrompt qPrompt;
     [Tooltip("Same as Q Prompt, for E. Empty: a plain E in text.")]
@@ -48,8 +50,8 @@ public class ConversationRunner : MonoBehaviour
         }
         // Above the NPC's idle chatter bubble while it shows one, so the Q doesn't cover it.
         var chatter = closest.TryGetComponent<AutomaticChatter>(out var talk) ? talk.Bubble : null;
-        var below = chatter != null ? chatter.Top : bubblePrefab.HeadOf(closest.transform);
-        listenPrompt.Show(below + Vector3.up * promptGap);
+        if (chatter != null) listenPrompt.ShowAbove(chatter, promptGap);
+        else listenPrompt.Show(bubblePrefab.HeadOf(closest.transform) + Vector3.up * promptGap);
     }
 
     public bool Listening => listening;
@@ -193,7 +195,8 @@ public class ConversationRunner : MonoBehaviour
                     var reply = replyTo.Current;
                     if (DevilAllows(turns, SkipAction.OpenInventory)) Advance(turns, bubbles, shown);
                     HidePrompts();
-                    menu.Open(listener);
+                    var devilTurn = turns.Find(t => !t.Waiting && t.Current.type == BubbleType.Devil);
+                    menu.Open(listener, devilTurn?.Current.text);
                     while (menu.IsOpen) yield return null;
                     if (menu.Sang) answered.Add((reply.speaker, reply.text));
                     absorbPressed = interactPressed = spacePressed = false;
@@ -273,43 +276,13 @@ public class ConversationRunner : MonoBehaviour
     {
         if (!anchor.gameObject.activeSelf) anchor.gameObject.SetActive(true);
         if (!bubbles.TryGetValue(anchor, out var bubble))
+        {
             bubbles[anchor] = bubble = Instantiate(bubblePrefab);
+            bubble.Grow(dialogueScale);
+        }
         bubble.gameObject.SetActive(true);
         bubble.Show(line);
-        LayoutBubbles(bubbles);
-    }
-
-    // Each bubble sits just above its speaker's head. Lower ones on screen keep their place, the rest move up until
-    // they stop overlapping, and any bubble past the edge of the screen is pushed back in.
-    private void LayoutBubbles(Dictionary<Transform, SpeechBubble> bubbles)
-    {
-        var cam = Camera.main;
-        var up = cam.transform.up;
-        var anchors = new List<Transform>();
-        foreach (var (anchor, bubble) in bubbles)
-            if (bubble.gameObject.activeSelf) anchors.Add(anchor);
-        anchors.Sort((a, b) => cam.WorldToScreenPoint(bubblePrefab.HeadOf(a)).y.CompareTo(cam.WorldToScreenPoint(bubblePrefab.HeadOf(b)).y));
-
-        var placed = new List<Rect>();
-        foreach (var anchor in anchors)
-        {
-            var bubble = bubbles[anchor];
-            float height = bubble.WorldHeight;
-            bubble.PlaceAbove(anchor);
-            var rect = bubble.ScreenRect(cam);
-            if (rect.height <= 0f || cam.WorldToScreenPoint(bubble.transform.position).z <= 0f) continue;
-            for (int tries = 0; tries < 8; tries++)
-            {
-                int hit = placed.FindIndex(r => r.Overlaps(rect));
-                if (hit < 0) break;
-                bubble.transform.position += up * ((placed[hit].yMax - rect.yMin + 4f) * height / rect.height);
-                rect = bubble.ScreenRect(cam);
-            }
-            float dx = Mathf.Max(0f, -rect.xMin) - Mathf.Max(0f, rect.xMax - Screen.width);
-            float dy = Mathf.Max(0f, -rect.yMin) - Mathf.Max(0f, rect.yMax - Screen.height);
-            bubble.transform.position += (cam.transform.right * dx + up * dy) * (height / rect.height);
-            placed.Add(bubble.ScreenRect(cam));
-        }
+        bubble.PlaceAbove(anchor);
     }
 
     private static void SetMuted(List<NpcSchedule> npcs, bool muted)
@@ -350,7 +323,7 @@ public class ConversationRunner : MonoBehaviour
                 prompt.Hide();
                 continue;
             }
-            prompt.Show(bubbles[anchor].Top + Camera.main.transform.up * promptGap);
+            prompt.ShowAbove(bubbles[anchor], promptGap);
         }
     }
 
