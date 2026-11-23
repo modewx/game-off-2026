@@ -16,25 +16,28 @@ MonoBehaviour:
   speaker: 0
   secondsSpeaking: 2.5
   lines:
-  - speaker: 0
+  - speaker: 8
     text: Ok this is the first song she <fade>banned</fade>
     type: 0
     song: {fileID: 0}
     seconds: 0
     step: 0
     delaySeconds: 0
-  - speaker: 0
+    skippableWithAction: 0
+  - speaker: 8
     text: Radioactive
     type: 2
-    song: {fileID: 11400000, guid: bcc8ab3fad9b21f448822e533dbd4555, type: 2}
+    song: {fileID: 11400000, guid: 2922e4c3eb9ec43089d349ea7d885ae2, type: 2}
     seconds: 0
     step: 1
     delaySeconds: 0
-  - speaker: 0
+    skippableWithAction: 0
+  - speaker: 8
     text: Sing it back to me
-    type: 0
+    type: 4
     song: {fileID: 0}
     seconds: 0
     step: 2
     delaySeconds: 0
+    skippableWithAction: 0
   missedStoryline: 

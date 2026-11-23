@@ -5,12 +5,12 @@ using UnityEngine.InputSystem;
 public class CharacterMovement : MonoBehaviour
 {
     [SerializeField]
-    float moveSpeed;
+    public float moveSpeed;
     [SerializeField]
     float gravity = -0.0981f;
 
     [SerializeField]
-    float runMultiplyer = 4.0f;
+    public float runMultiplyer = 4.0f;
 
     [SerializeField]
     float gravityScale = 1.0f;
@@ -21,6 +21,11 @@ public class CharacterMovement : MonoBehaviour
     private Camera camera;
     private float verticalVelocity;
     private float currentMoveSpeed;
+
+    // private Vector2 moveDirExtra;
+    // private Vector2 moveDirExtra;
+
+    private bool controlsEnabled = true;
 
 
 
@@ -36,14 +41,26 @@ public class CharacterMovement : MonoBehaviour
 
     public void ApplyMoveDirection(Vector2 moveDirection)
     {
-        moveDir = moveDirection;
+        if (controlsEnabled)
+        {
+            moveDir = moveDirection;
+        }
     }
 
-    public void OnShift(InputValue value)
+    
+    public void SetSpeed(float speed)
     {
-        running = value.isPressed;
-        
+
+        moveSpeed = speed;   
     }
+
+
+
+    // public void SetMove(Vector2 moveDirection, float moveSpeed)
+    // {
+    //     this.moveDir = moveDirection;
+    //     this.moveSpeed = moveSpeed;
+    // }
 
 
     void Update()

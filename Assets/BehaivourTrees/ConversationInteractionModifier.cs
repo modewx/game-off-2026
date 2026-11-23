@@ -20,9 +20,13 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     private Conversation m_Conversation;
 
     private AutomaticConversation m_AutoChatter;
+    private bool m_LastLineCanReply;
 
     public void SetScheduleEntry(ScheduleEntryModifier entry) => m_ScheduleEntry = entry;
     public ScheduleEntryModifier GetScheduleEntry() => m_ScheduleEntry;
+
+    // From an On Song below; applied once every line is added, so it's the conversation's real last line.
+    public void MakeLastLineCanReply() => m_LastLineCanReply = true;
 
     // Each added line is its own step, after any lines from the Conversation Object.
     public void AddLine(ConversationLine line)
@@ -48,6 +52,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
             return Status.Failure;
         }
 
+        m_LastLineCanReply = false;
         Conversation start = ConversationObject.ValueOrDefault();
         m_Conversation = start != null ? Object.Instantiate(start) : ScriptableObject.CreateInstance<Conversation>();
         string id = ConversationId.ValueOrDefault(), missed = StorylineIfMissed.StorylineId();
@@ -60,7 +65,14 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
 
     protected override Status Finished(Status result)
     {
-        if (m_Conversation.lines.Count == 0)
+        var lines = m_Conversation.lines;
+        if (m_LastLineCanReply && lines.Count > 0)
+        {
+            ConversationLine last = lines[lines.Count - 1];
+            last.type = BubbleType.CanReply;
+            lines[lines.Count - 1] = last;
+        }
+        if (lines.Count == 0)
         {
             Object.Destroy(m_Conversation);
             m_Conversation = null;

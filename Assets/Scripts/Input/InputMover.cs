@@ -1,11 +1,16 @@
+using System;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerInput : MonoBehaviour
+public class InputMover : MonoBehaviour
 {
     private CharacterMovement moveCharacter;
     private Camera camera;
+
+    private Vector2 lastNonZeroMoveDir;
+
+    private bool controlsEnabled = true;
 
     void Start()
     {
@@ -45,22 +50,45 @@ public class PlayerInput : MonoBehaviour
         //     camera.transform.forward.z
         // );
         // dir.Normalize();
-       Vector3 right = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
+        Vector3 right = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
         Vector3 forward = Vector3.Cross(right, Vector3.up);
         Vector3 world = forward * inputDir.y + right * inputDir.x;
-        moveCharacter.ApplyMoveDirection(new Vector2(world.x, world.z));
+        Vector2 moveVec = new Vector2(world.x, world.z);
+       
+        if (controlsEnabled)
+        {
+            moveCharacter.ApplyMoveDirection(moveVec);
+        }
+        if (Math.Abs(moveVec.x) > 0.0f || Math.Abs(moveVec.y) > 0.0f)
+            {
+                //  Debug.Log($"------ Sotred Last NonZero Move {new Vector2(lastNonZeroMoveDir.x, lastNonZeroMoveDir.y)}");   
+                lastNonZeroMoveDir = moveVec;
+            }
         
 
         //  Debug.Log($"----- Camera Forward {camera.transform.forward} forward {forward} right { right}");
 
     }
 
+    public Vector2 GetLastNonZeroMoveDir()
+    {
+        return lastNonZeroMoveDir;
+    }
+
 
     public void OnShift(InputValue value)
     {
-        moveCharacter.running = value.isPressed;
-        
-        
+        if (controlsEnabled)
+        {
+            moveCharacter.running = value.isPressed;
+        }
+
+
+    }
+
+    public void EnableControls(bool enable = true)
+    {
+        controlsEnabled = enable;
     }
 
     // Update is called once per frame

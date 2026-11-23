@@ -9,11 +9,22 @@ using UnityEngine;
 public partial class OnSongModifier : InOrderComposite
 {
     [SerializeReference] public BlackboardVariable<Song> Song;
+    // On: the last line of the Conversation Interaction above becomes a CanReply line, so E opens the song menu on it.
+    [SerializeReference] public BlackboardVariable<bool> MakeLastLineCanReply;
 
     protected override Status OnStart()
     {
-        if (Song.ValueOrDefault() != null) return RunChildren();
-        LogFailure("On Song needs a Song.", isError: true);
-        return Status.Failure;
+        if (Song.ValueOrDefault() == null)
+        {
+            LogFailure("On Song needs a Song.", isError: true);
+            return Status.Failure;
+        }
+        if (MakeLastLineCanReply.ValueOrDefault())
+        {
+            ConversationInteractionModifier interaction = NodeContext.FindAbove<ConversationInteractionModifier>(this);
+            if (interaction != null) interaction.MakeLastLineCanReply();
+            else LogFailure("On Song has Make Last Line Can Reply on, but no Conversation Interaction above it.");
+        }
+        return RunChildren();
     }
 }
