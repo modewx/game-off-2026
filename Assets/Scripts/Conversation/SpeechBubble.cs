@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,6 +34,10 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] float headGap = 0.15f;
     [Tooltip("Only for speakers with no renderer to find the head of.")]
     [SerializeField] Vector3 fallbackOffset = new(0f, 2f, 0f);
+    [Header("Size")]
+    [Tooltip("Longer text wraps here and the bubble grows taller.")]
+    [SerializeField] float maxTextWidth = 270f;
+    [SerializeField] float minTextWidth = 60f;
     [Header("Shiny (CanReply)")]
     [Tooltip("Empty: the normal bubble sprite, tinted with Shiny Color.")]
     [SerializeField] UnityEngine.Sprite shinySprite;
@@ -53,6 +58,7 @@ public class SpeechBubble : MonoBehaviour
     private Vector2[] sparkleSpots;
     private bool shiny;
     private Transform speaker;
+    private Vector2 padding;
     private int id;
     private readonly Vector3[] corners = new Vector3[4];
 
@@ -173,10 +179,14 @@ public class SpeechBubble : MonoBehaviour
         baseScale = transform.localScale;
         backgroundPosition = background.rectTransform.anchoredPosition;
         labelPosition = label.rectTransform.anchoredPosition;
+        padding = -label.rectTransform.sizeDelta;
+        label.enableAutoSizing = false;
+        label.fontSize = label.fontSizeMax;
     }
 
     public void Show(ConversationLine line)
     {
+        FitTo(line.text);
         typewriter.ShowText(line.text);
 
         background.color = line.type switch
@@ -207,6 +217,15 @@ public class SpeechBubble : MonoBehaviour
         }
     }
 
+    // The label stretches with the root, and the background is sized to match it.
+    private void FitTo(string text)
+    {
+        var size = label.GetPreferredValues(Regex.Replace(text, "<[^>]*>", ""), maxTextWidth, 0f);
+        var root = (RectTransform)transform;
+        root.sizeDelta = new Vector2(Mathf.Clamp(size.x + 1f, minTextWidth, maxTextWidth), size.y) + padding;
+        background.rectTransform.sizeDelta = root.sizeDelta;
+    }
+
     public void Grow(float factor)
     {
         baseScale *= factor;
@@ -220,7 +239,16 @@ public class SpeechBubble : MonoBehaviour
         if (on && sparkles == null) CreateSparkles();
         if (sparkles != null)
             foreach (var sparkle in sparkles) sparkle.gameObject.SetActive(on);
-        if (on) return;
+        if (on)
+        {
+            var edge = background.rectTransform.rect.size * background.rectTransform.localScale.x * 0.5f;
+            for (int i = 0; i < sparkleCount; i++)
+            {
+                float angle = i * Mathf.PI * 2f / sparkleCount;
+                sparkleSpots[i] = backgroundPosition + new Vector2(Mathf.Cos(angle) * edge.x, Mathf.Sin(angle) * edge.y);
+            }
+            return;
+        }
         transform.localScale = baseScale;
         background.rectTransform.anchoredPosition = backgroundPosition;
         label.rectTransform.anchoredPosition = labelPosition;
@@ -230,7 +258,6 @@ public class SpeechBubble : MonoBehaviour
     {
         sparkles = new Image[sparkleCount];
         sparkleSpots = new Vector2[sparkleCount];
-        var edge = background.rectTransform.rect.size * background.rectTransform.localScale.x * 0.5f;
         for (int i = 0; i < sparkleCount; i++)
         {
             var sparkle = new GameObject("Sparkle", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -239,8 +266,6 @@ public class SpeechBubble : MonoBehaviour
             sparkle.color = sparkleColor;
             sparkle.raycastTarget = false;
             sparkle.rectTransform.sizeDelta = Vector2.one * sparkleSize;
-            float angle = i * Mathf.PI * 2f / sparkleCount;
-            sparkleSpots[i] = backgroundPosition + new Vector2(Mathf.Cos(angle) * edge.x, Mathf.Sin(angle) * edge.y);
             sparkles[i] = sparkle;
         }
     }
