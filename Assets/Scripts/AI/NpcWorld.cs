@@ -1,12 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Behavior;
 using UnityEngine;
 
 public class NpcWorld : MonoBehaviour
 {
+    // When set, every NPC under Dynamic Npcs Parent runs this graph instead of its own; the rest (e.g. hard-coded NPCs) keep theirs.
+    [SerializeField] public BehaviorGraph GlobalRuleGraph;
+    [SerializeField] public GameObject DynamicNpcsParent;
     private static NpcWorld s_Instance;
-    public static NpcWorld Instance => s_Instance != null ? s_Instance : new GameObject(nameof(NpcWorld)).AddComponent<NpcWorld>();
+    // The one placed in the scene, or a new one when there's none.
+    public static NpcWorld Instance => s_Instance != null ? s_Instance
+        : s_Instance = FindAnyObjectByType<NpcWorld>() ?? new GameObject(nameof(NpcWorld)).AddComponent<NpcWorld>();
 
     private readonly Dictionary<Role, InternalState> m_Npcs = new();
     private readonly List<Rule> m_Rules = new();
@@ -29,7 +35,21 @@ public class NpcWorld : MonoBehaviour
     void Awake()
     {
         s_Instance = this;
+        UseGlobalRuleGraph();
         foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Include)) Register(npc);
+    }
+
+    // Runs before any graph starts (Awake comes before Start), so the agents start on the global graph.
+    private void UseGlobalRuleGraph()
+    {
+        if (GlobalRuleGraph == null) return;
+        if (DynamicNpcsParent == null)
+        {
+            Debug.LogWarning("NpcWorld has a Global Rule Graph but no Dynamic Npcs Parent, so every NPC keeps its own graph.", this);
+            return;
+        }
+        foreach (BehaviorGraphAgent agent in DynamicNpcsParent.GetComponentsInChildren<BehaviorGraphAgent>(true))
+            if (agent.Graph != GlobalRuleGraph) agent.Graph = GlobalRuleGraph;
     }
 
     // Also re-keys an NPC whose role changed since it was registered.

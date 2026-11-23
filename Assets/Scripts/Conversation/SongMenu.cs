@@ -77,7 +77,7 @@ public class SongMenu : MonoBehaviour
     // Old schedule NPCs still use advanceSong.
     private static bool CanSingTo(NpcSchedule npc, ScheduleEntry entry)
     {
-        if (!NpcWorld.Instance.HasRules(npc.role)) return entry.advanceSong != null;
+        if (!npc.followsRules) return entry.advanceSong != null;
         return npc.TryGetComponent(out InternalState state) && state.data.interactState == InteractState.ReadyToInteract
             && NpcWorld.Instance.CanReactToSongs(npc.role);
     }
@@ -87,7 +87,7 @@ public class SongMenu : MonoBehaviour
     private void Choose(Song song)
     {
         if (IsInvalid(song)) return;
-        if (NpcWorld.Instance.HasRules(target.role))
+        if (target.followsRules)
         {
             if (NpcWorld.Instance.PlaySong(song, target.role) > 0)
             {

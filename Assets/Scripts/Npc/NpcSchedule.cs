@@ -16,9 +16,13 @@ public class NpcSchedule : MonoBehaviour
         get;
     }
 
+    // Set when this NPC's own graph gives it a Schedule Entry. Rules are kept per role, so an NPC that only shares its role
+    // with a rule-driven one (e.g. a hard-coded NPC on NpcTest) keeps following its entries here.
+    [System.NonSerialized] public bool followsRules;
+
     public bool TryGetEntry(int hour, out ScheduleEntry entry)
     {
-        if (NpcWorld.Instance.HasRules(role))
+        if (followsRules)
             return NpcWorld.Instance.TrySelect(role, hour, out entry);
 
         entry = default;
@@ -50,8 +54,10 @@ public class NpcSchedule : MonoBehaviour
     }
     public bool TryGetAutomaticPhase(out AutomaticConversation current)
     {
-        // Rule-driven NPCs, and NPCs another graph gives Auto Says lines to, don't use phases.
-        if (NpcWorld.Instance.HasRules(role) || NpcWorld.Instance.HasChatter(role)) return NpcWorld.Instance.TryGetChatter(role, out current);
+        // Rule-driven NPCs, and NPCs another graph gives Auto Says lines to, don't use phases. A hard-coded NPC sharing its role
+        // with a rule-driven one keeps its phases.
+        if (followsRules || (!NpcWorld.Instance.HasRules(role) && NpcWorld.Instance.HasChatter(role)))
+            return NpcWorld.Instance.TryGetChatter(role, out current);
 
         current = default;
         bool found = false;
