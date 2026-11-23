@@ -5,7 +5,8 @@ using Modifier = Unity.Behavior.Modifier;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Schedule Entry", story: "id [Id] requires [RequiredStoryline] from [StartHour] to [EndHour] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
+[NodeDescription(name: "Schedule Entry", story: "id [Id] requires [RequiredStoryline] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
+// Its hours come from the Hour above it.
 public partial class ScheduleEntryModifier : Modifier
 {
     // Rule id used by "When Default CameFrom Is <Id>". The editor keeps it as "<Role>_<Storyline>_<Start>-<End>#<n>" unless Manual Id is on.
@@ -13,8 +14,6 @@ public partial class ScheduleEntryModifier : Modifier
     // The entry only applies while the NPC is in this storyline. Empty: the storyline of the Schedule Entry
     // above, or any storyline at the top level (a fallback routine).
     [SerializeReference] public BlackboardVariable<StorylineAsset> RequiredStoryline;
-    [SerializeReference] public BlackboardVariable<int> StartHour;
-    [SerializeReference] public BlackboardVariable<int> EndHour;
     [SerializeReference] public BlackboardVariable<int> MinPhase;
     // Where the NPC is teleported when this entry begins, e.g. to place it when the game starts in a later chapter.
     // Empty: it starts wherever it is (or at the start location of the Schedule Entry above).
@@ -54,6 +53,8 @@ public partial class ScheduleEntryModifier : Modifier
         }
         m_Owner = schedule.role;
         schedule.followsRules = true;
+        if (NodeContext.FindAbove<HourModifier>(this) == null)
+            LogFailure("Schedule Entry has no Hour above it, so it has no hours and never applies.");
         if (!GameObject.TryGetComponent(out m_State)) m_State = GameObject.AddComponent<InternalState>();
         m_State.data.characterRole = m_Owner;
         NpcWorld.Instance.Register(m_State);
@@ -131,13 +132,15 @@ public partial class ScheduleEntryModifier : Modifier
         return outer != null ? outer.ResolveStoryline() : string.Empty;
     }
 
-    // This node's values. Anything left at 0 or empty is taken from the Schedule Entry above it.
+    // This node's values. The hours come from the Hour above; anything else left at 0 or empty is taken from the
+    // Schedule Entry above it.
     internal ScheduleEntry Resolve()
     {
+        HourModifier hours = NodeContext.FindAbove<HourModifier>(this);
         var entry = new ScheduleEntry
         {
-            startHour = StartHour.ValueOrDefault(),
-            endHour = EndHour.ValueOrDefault(),
+            startHour = hours != null ? hours.StartHour : 0,
+            endHour = hours != null ? hours.EndHour : 0,
             minPhase = MinPhase.ValueOrDefault(),
             start = m_Start,
             target = m_Destination,
@@ -147,7 +150,6 @@ public partial class ScheduleEntryModifier : Modifier
         if (outer == null) return entry;
 
         ScheduleEntry inherited = outer.Resolve();
-        if (entry.endHour == 0) { entry.startHour = inherited.startHour; entry.endHour = inherited.endHour; }
         if (entry.minPhase == 0) entry.minPhase = inherited.minPhase;
         if (entry.start == null) entry.start = inherited.start;
         if (entry.target == null) entry.target = inherited.target;
