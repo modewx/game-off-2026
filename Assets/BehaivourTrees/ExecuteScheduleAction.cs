@@ -23,7 +23,6 @@ public partial class ExecuteScheduleAction : StateAction
     private const float k_ArriveTolerance = 0.1f;
     private const float k_ArriveRadiusEpsilon = 0.1f;
     private const float k_StoppedSpeed = 0.05f;
-    private static readonly Vector3 k_BubbleOffset = new(0f, 2f, 0f);
 
     private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, Talking, Interacting }
 
@@ -218,7 +217,7 @@ public partial class ExecuteScheduleAction : StateAction
         ConversationLine line = lines[m_NextLine++];
         if (m_Bubble == null) m_Bubble = UnityEngine.Object.Instantiate(Bubble.ValueOrDefault()).GetComponent<SpeechBubble>();
         Transform speaker = NpcWorld.Instance.TryGetNpc(line.speaker, out InternalState npc) ? npc.transform : GameObject.transform;
-        m_Bubble.transform.position = speaker.position + k_BubbleOffset;
+        m_Bubble.PlaceAbove(speaker);
         m_Bubble.Show(line);
         NpcWorld.Trace($"{m_Schedule.role} shows \"{line.text}\"");
         m_LineTimeLeft = line.seconds > 0f ? line.seconds : k_DefaultLineSeconds;

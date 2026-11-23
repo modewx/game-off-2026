@@ -8,16 +8,49 @@ public class ConversationRunner : MonoBehaviour
     [SerializeField] SpeechBubble bubblePrefab;
     [SerializeField] NpcSchedule devil;
     [SerializeField] float listenRadius = 3f;
-    [SerializeField] Vector3 bubbleOffset = new(0f, 2f, 0f);
+    [Tooltip("Prefab with a KeyPrompt on its root. The root sits on top of the bubble or head, so build the icon above it. Empty: a plain Q in text.")]
+    [SerializeField] KeyPrompt qPrompt;
+    [Tooltip("Same as Q Prompt, for E. Empty: a plain E in text.")]
+    [SerializeField] KeyPrompt ePrompt;
+    [Tooltip("Space between a bubble or head and the key prompt above it.")]
+    [SerializeField] float promptGap = 0.2f;
+    [SerializeField] float promptSize = 4f;
+    [SerializeField] Color promptColor = new(1f, 0.95f, 0.6f);
 
     public List<string> journal = new();
     public List<Song> songs = new();
 
     private readonly HashSet<Conversation> heard = new();
+    private readonly HashSet<(Role, string)> answered = new();
     private bool listening;
     private bool absorbPressed;
     private bool interactPressed;
     private bool spacePressed;
+    private SongMenu menu;
+    private KeyPrompt listenPrompt;
+    private readonly Dictionary<Transform, KeyPrompt> absorbPrompts = new();
+    private readonly Dictionary<Transform, KeyPrompt> replyPrompts = new();
+
+    void Awake()
+    {
+        menu = GetComponent<SongMenu>();
+        listenPrompt = KeyPrompt.Create(qPrompt, "Q", promptSize, promptColor);
+    }
+
+    // ponytail: scans every NPC each frame, fine for a few dozen
+    void LateUpdate()
+    {
+        var closest = !listening && CharacterTime.World == TimeState.Running ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
+        if (closest == null)
+        {
+            listenPrompt.Hide();
+            return;
+        }
+        // Above the NPC's idle chatter bubble while it shows one, so the Q doesn't cover it.
+        var chatter = closest.TryGetComponent<AutomaticChatter>(out var talk) ? talk.Bubble : null;
+        var below = chatter != null ? chatter.Top : bubblePrefab.HeadOf(closest.transform);
+        listenPrompt.Show(below + Vector3.up * promptGap);
+    }
 
     public bool Listening => listening;
 
@@ -28,7 +61,7 @@ public class ConversationRunner : MonoBehaviour
         else if (CharacterTime.World == TimeState.Running) TryStartListening();
     }
 
-    // While listening, E absorbs like Q (or skips a Devil line set to Open Inventory); the rest of the time it opens the song menu.
+    // While listening, E absorbs like Q (or skips a Devil line set to Open Inventory), or opens the song menu on a CanReply line.
     public void OnInteract(InputValue value)
     {
         if (value.isPressed && listening) interactPressed = true;
@@ -98,7 +131,7 @@ public class ConversationRunner : MonoBehaviour
             if (!firstTime && line.type == BubbleType.Devil) continue;
             if (line.type != BubbleType.Devil && line.skippableWithAction != SkipAction.DefaultSkip)
                 Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
-            if (line.Applies) lines.Add(line);
+            if (line.Applies) lines.Add(TurnOffIfAnswered(line));
             else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
         }
         var hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
@@ -125,6 +158,7 @@ public class ConversationRunner : MonoBehaviour
                 turn.lines.Add(line);
             }
             bool devilSpeaks = group.Exists(line => line.type == BubbleType.Devil);
+            bool holds = devilSpeaks || group.Exists(line => line.type == BubbleType.CanReply);
             CharacterTime.SetState(devilSpeaks ? TimeState.Frozen : TimeState.Paused, devils.ToArray());
 
             float stepStart = Time.unscaledTime;
@@ -133,25 +167,40 @@ public class ConversationRunner : MonoBehaviour
             while (true)
             {
                 float now = Time.unscaledTime;
-                // Space advances any step; steps with a Devil line wait for it (or Q), the rest also move on by themselves.
+                // Space advances any step, except past a Devil line that asks for another action or past a song or journal bubble.
                 if (spacePressed)
                 {
                     spacePressed = false;
-                    if (!Advance(turns, bubbles, shown)) break;
+                    bool blocked = devilSpeaks ? DevilAsksAction(turns) : shown.Exists(IsAbsorbable);
+                    if (!blocked && !Advance(turns, bubbles, shown)) break;
                 }
                 // Other steps move on by themselves: each line stays up for its seconds (Seconds Speaking when 0).
                 foreach (var turn in turns)
                 {
                     if (turn.Waiting ? now - stepStart >= turn.lines[0].delaySeconds
-                        : !devilSpeaks && turn.HasMore && now - turn.shownAt >= LineSeconds(turn.Current, conversation))
+                        : !holds && turn.HasMore && now - turn.shownAt >= LineSeconds(turn.Current, conversation))
                         ShowNext(turn, bubbles, shown);
                 }
-                if (!devilSpeaks && turns.TrueForAll(t => !t.Waiting && !t.HasMore && now - t.shownAt >= LineSeconds(t.Current, conversation)))
+                if (!holds && turns.TrueForAll(t => !t.Waiting && !t.HasMore && now - t.shownAt >= LineSeconds(t.Current, conversation)))
                     break;
 
                 // Q (or E) on a step with a song or journal bubble takes it and advances like Space; once taken, it keeps
                 // advancing that step. In a step with a Devil line, only the showing Devil line decides: Absorb Bubble lets Q
-                // do this, Open Inventory lets E skip it, and otherwise only Space works.
+                // do this, Open Inventory lets E skip it (opening the menu on a CanReply line), and On Select Song waits for the song.
+                var replyTo = ReplyTurn(turns);
+                if (interactPressed && replyTo != null && CanReply(turns, devilSpeaks) && replyTo.anchor.TryGetComponent<NpcSchedule>(out var listener))
+                {
+                    var reply = replyTo.Current;
+                    if (DevilAllows(turns, SkipAction.OpenInventory)) Advance(turns, bubbles, shown);
+                    HidePrompts();
+                    menu.Open(listener);
+                    while (menu.IsOpen) yield return null;
+                    if (menu.Sang) answered.Add((reply.speaker, reply.text));
+                    absorbPressed = interactPressed = spacePressed = false;
+                    if (menu.Sang && !Advance(turns, bubbles, shown)) break;
+                    continue;
+                }
+
                 bool absorb = devilSpeaks
                     ? absorbPressed && DevilAllows(turns, SkipAction.AbsorbBubble)
                     : (absorbPressed || interactPressed) && (took || shown.Exists(IsAbsorbable));
@@ -168,9 +217,12 @@ public class ConversationRunner : MonoBehaviour
                     if (!Advance(turns, bubbles, shown)) break;
                 }
                 absorbPressed = interactPressed = false;
+                ShowPrompts(turns, devilSpeaks, shown, bubbles);
                 yield return null;
             }
         }
+
+        HidePrompts();
 
         foreach (var bubble in bubbles.Values) Destroy(bubble.gameObject);
         foreach (var npc in hidden) npc.gameObject.SetActive(false);
@@ -190,6 +242,9 @@ public class ConversationRunner : MonoBehaviour
         public bool HasMore => index >= 0 && index + 1 < lines.Count;
         public ConversationLine Current => lines[index];
     }
+
+    private static bool DevilAsksAction(List<Turn> turns) =>
+        turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction != SkipAction.DefaultSkip);
 
     private static bool DevilAllows(List<Turn> turns, SkipAction action) =>
         turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction == action);
@@ -220,14 +275,90 @@ public class ConversationRunner : MonoBehaviour
         if (!bubbles.TryGetValue(anchor, out var bubble))
             bubbles[anchor] = bubble = Instantiate(bubblePrefab);
         bubble.gameObject.SetActive(true);
-        bubble.transform.position = anchor.position + bubbleOffset;
         bubble.Show(line);
+        LayoutBubbles(bubbles);
+    }
+
+    // Each bubble sits just above its speaker's head. Lower ones on screen keep their place, the rest move up until
+    // they stop overlapping, and any bubble past the edge of the screen is pushed back in.
+    private void LayoutBubbles(Dictionary<Transform, SpeechBubble> bubbles)
+    {
+        var cam = Camera.main;
+        var up = cam.transform.up;
+        var anchors = new List<Transform>();
+        foreach (var (anchor, bubble) in bubbles)
+            if (bubble.gameObject.activeSelf) anchors.Add(anchor);
+        anchors.Sort((a, b) => cam.WorldToScreenPoint(bubblePrefab.HeadOf(a)).y.CompareTo(cam.WorldToScreenPoint(bubblePrefab.HeadOf(b)).y));
+
+        var placed = new List<Rect>();
+        foreach (var anchor in anchors)
+        {
+            var bubble = bubbles[anchor];
+            float height = bubble.WorldHeight;
+            bubble.PlaceAbove(anchor);
+            var rect = bubble.ScreenRect(cam);
+            if (rect.height <= 0f || cam.WorldToScreenPoint(bubble.transform.position).z <= 0f) continue;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                int hit = placed.FindIndex(r => r.Overlaps(rect));
+                if (hit < 0) break;
+                bubble.transform.position += up * ((placed[hit].yMax - rect.yMin + 4f) * height / rect.height);
+                rect = bubble.ScreenRect(cam);
+            }
+            float dx = Mathf.Max(0f, -rect.xMin) - Mathf.Max(0f, rect.xMax - Screen.width);
+            float dy = Mathf.Max(0f, -rect.yMin) - Mathf.Max(0f, rect.yMax - Screen.height);
+            bubble.transform.position += (cam.transform.right * dx + up * dy) * (height / rect.height);
+            placed.Add(bubble.ScreenRect(cam));
+        }
     }
 
     private static void SetMuted(List<NpcSchedule> npcs, bool muted)
     {
         foreach (var npc in npcs)
             if (npc.TryGetComponent<AutomaticChatter>(out var chatter)) chatter.Muted = muted;
+    }
+
+    private static Turn ReplyTurn(List<Turn> turns) =>
+        turns.Find(t => !t.Waiting && t.Current.type == BubbleType.CanReply && t.anchor.TryGetComponent<NpcSchedule>(out _));
+
+    private static bool CanReply(List<Turn> turns, bool devilSpeaks) =>
+        !devilSpeaks || DevilAllows(turns, SkipAction.OpenInventory) || DevilAllows(turns, SkipAction.OnSelectSong);
+
+    // Q above each song or journal bubble while Q would take it, E above the CanReply bubble while E would open the menu.
+    private void ShowPrompts(List<Turn> turns, bool devilSpeaks, List<ConversationLine> shown, Dictionary<Transform, SpeechBubble> bubbles)
+    {
+        bool canAbsorb = devilSpeaks ? DevilAllows(turns, SkipAction.AbsorbBubble) : shown.Exists(IsAbsorbable);
+        var reply = CanReply(turns, devilSpeaks) ? ReplyTurn(turns) : null;
+        Place(absorbPrompts, qPrompt, "Q", canAbsorb ? turns.FindAll(t => !t.Waiting && IsAbsorbable(t.Current)).ConvertAll(t => t.anchor) : new List<Transform>(), bubbles);
+        Place(replyPrompts, ePrompt, "E", reply != null ? new List<Transform> { reply.anchor } : new List<Transform>(), bubbles);
+    }
+
+    private void HidePrompts()
+    {
+        Place(absorbPrompts, qPrompt, "Q", new List<Transform>(), null);
+        Place(replyPrompts, ePrompt, "E", new List<Transform>(), null);
+    }
+
+    private void Place(Dictionary<Transform, KeyPrompt> prompts, KeyPrompt prefab, string key, List<Transform> above, Dictionary<Transform, SpeechBubble> bubbles)
+    {
+        foreach (var anchor in above)
+            if (!prompts.ContainsKey(anchor)) prompts[anchor] = KeyPrompt.Create(prefab, key, promptSize, promptColor);
+        foreach (var (anchor, prompt) in prompts)
+        {
+            if (!above.Contains(anchor))
+            {
+                prompt.Hide();
+                continue;
+            }
+            prompt.Show(bubbles[anchor].Top + Camera.main.transform.up * promptGap);
+        }
+    }
+
+    // A CanReply line already answered with the right song shows as a plain line when heard again.
+    private ConversationLine TurnOffIfAnswered(ConversationLine line)
+    {
+        if (line.type == BubbleType.CanReply && answered.Contains((line.speaker, line.text))) line.type = BubbleType.Basic;
+        return line;
     }
 
     private static bool IsAbsorbable(ConversationLine line) => line.type is BubbleType.Journal or BubbleType.Song;

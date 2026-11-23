@@ -138,14 +138,14 @@ MonoBehaviour:
     skippableWithAction: 0
   - speaker: 5
     text: "Lo \xFAnico que nos queda por que esta en espa\xF1ol..."
-    type: 0
+    type: 4
     song: {fileID: 0}
     seconds: 0
     step: 9
     delaySeconds: 0
     skippableWithAction: 0
   - speaker: 12
-    text: " y c\xE1ntalas con E cerca de alguien."
+    text: "Aqu\xED puedes hacer reply."
     type: 3
     song: {fileID: 0}
     seconds: 0
@@ -153,7 +153,23 @@ MonoBehaviour:
     delaySeconds: 0
     skippableWithAction: 0
   - speaker: 12
-    text: "Ah y el diablo habla espa\xF1ol "
+    text: "Pica E para abrir el men\xFA de canciones."
+    type: 3
+    song: {fileID: 0}
+    seconds: 0
+    step: 9
+    delaySeconds: 0
+    skippableWithAction: 2
+  - speaker: 12
+    text: "Selecciona la canci\xF3n del men\xFA."
+    type: 3
+    song: {fileID: 0}
+    seconds: 0
+    step: 9
+    delaySeconds: 0
+    skippableWithAction: 3
+  - speaker: 12
+    text: "Ah, y el diablo habla espa\xF1ol."
     type: 3
     song: {fileID: 0}
     seconds: 0
