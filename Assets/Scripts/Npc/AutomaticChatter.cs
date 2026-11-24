@@ -48,6 +48,8 @@ public class AutomaticChatter : MonoBehaviour
         public int index;
         public int timesSaid;
         public float timeLeft;
+        public List<AutomaticLine> original; // an Insert After's copy of the chatter it went after, until it has said those lines
+        public int originalCount;
 
         public List<AutomaticLine> Lines => phase.lines;
         public bool Done => phase.loopTimes > 0 && timesSaid >= phase.loopTimes;
@@ -58,7 +60,10 @@ public class AutomaticChatter : MonoBehaviour
             started = speaking = false;
             index = timesSaid = 0;
             timeLeft = 0f;
+            original = null;
         }
+
+        public Playback Copy() => (Playback)MemberwiseClone();
     }
 
     private NpcSchedule schedule;
@@ -68,6 +73,8 @@ public class AutomaticChatter : MonoBehaviour
     public SpeechBubble Bubble => bubble;
     private readonly Playback scheduled = new();
     private Playback song; // from a Say Auto under On Song; said instead of the scheduled chatter
+    private Playback leaving; // the previous entry's chatter finishing its pass before the new entry's starts
+    private string scheduledRoutine;
     private Playback shown;
 
     void Awake()
@@ -114,6 +121,8 @@ public class AutomaticChatter : MonoBehaviour
                 break;
             default:
                 next.Reset(phase);
+                // Counts as the scheduled chatter ending, for Set nodes waiting on it.
+                NpcWorld.Instance.ChatterFinished(scheduled.Lines);
                 break;
         }
         song = next;
@@ -133,6 +142,8 @@ public class AutomaticChatter : MonoBehaviour
         phase.lines = lines;
         next.Reset(phase);
         next.started = true;
+        next.original = current.Lines;
+        next.originalCount = inserted;
         if (!current.speaking)
         {
             SayFrom(next, inserted);
@@ -161,7 +172,7 @@ public class AutomaticChatter : MonoBehaviour
         }
         if (IsRunning()) Tick();
 
-        Playback current = song ?? scheduled;
+        Playback current = song ?? leaving ?? scheduled;
         if (!current.speaking || current.Lines == null || current.Lines.Count == 0)
         {
             Hide();
@@ -200,7 +211,8 @@ public class AutomaticChatter : MonoBehaviour
             NpcWorld.Trace($"{name} {song.mode} chatter {(song.Done ? "ended" : "interrupted")} \"{song.Lines[0].text}\"");
             song = song.resumes;
         }
-        Advance(song ?? scheduled);
+        if (leaving != null && leaving.Done) leaving = null;
+        Advance(song ?? leaving ?? scheduled);
     }
 
     // Also cut off when the rules give the NPC new chatter that interrupts, e.g. as its next schedule entry starts.
@@ -213,8 +225,36 @@ public class AutomaticChatter : MonoBehaviour
     {
         if (!schedule.TryGetAutomaticPhase(out var current) || current.lines == null || current.lines.Count == 0)
             current = default;
-        if (current.lines != scheduled.Lines) scheduled.Reset(current);
-        else scheduled.phase = current;
+        string routine = state != null ? state.data.routine : null;
+        bool newEntry = routine != scheduledRoutine;
+        scheduledRoutine = routine;
+        if (current.lines == scheduled.Lines)
+        {
+            scheduled.phase = current;
+            return;
+        }
+        if (newEntry)
+        {
+            if (Interrupts(current)) leaving = null;
+            else if (leaving == null && Lasting() == scheduled && MidPass(scheduled)) HandOver();
+        }
+        scheduled.Reset(current);
+    }
+
+    // The new entry's chatter decides; with none, an empty Say Auto there does, else the old chatter finishes its pass.
+    private bool Interrupts(AutomaticConversation next) =>
+        next.lines != null && next.lines.Count > 0 ? next.interruptsPrevious
+            : NpcWorld.Instance.TryGetChatterFlag(schedule.role, out bool interrupts) && interrupts;
+
+    private static bool MidPass(Playback p) => p.started && p.speaking && !p.Done && p.Lines != null && p.Lines.Count > 0;
+
+    // Said once to the end of the pass it's in, even if it loops forever, then the new entry's chatter starts.
+    private void HandOver()
+    {
+        leaving = scheduled.Copy();
+        leaving.phase.loopTimes = leaving.timesSaid + 1;
+        if (shown == scheduled) shown = leaving;
+        NpcWorld.Trace($"{name} finishes \"{leaving.Lines[0].text}\" before its next entry's chatter");
     }
 
     private void Advance(Playback p)
@@ -224,6 +264,7 @@ public class AutomaticChatter : MonoBehaviour
         {
             if (p.phase.playWhenFirstOnScreen && !OnScreen()) return;
             p.started = true;
+            if (p == scheduled) NpcWorld.Instance.ChatterStarted(p.Lines);
             SayFrom(p, 0);
             return;
         }
@@ -237,7 +278,11 @@ public class AutomaticChatter : MonoBehaviour
         else
         {
             p.timesSaid++;
-            if (p.Done) p.speaking = false;
+            if (p.Done)
+            {
+                p.speaking = false;
+                if (p == scheduled) NpcWorld.Instance.ChatterFinished(p.Lines);
+            }
             else if (p.phase.interval > 0f)
             {
                 p.speaking = false;
@@ -257,6 +302,11 @@ public class AutomaticChatter : MonoBehaviour
 
     private void SayFrom(Playback p, int line)
     {
+        if (p.original != null && line >= p.originalCount)
+        {
+            NpcWorld.Instance.ChatterFinished(p.original);
+            p.original = null;
+        }
         p.index = line;
         p.speaking = true;
         p.dirty = true;

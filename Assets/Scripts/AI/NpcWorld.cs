@@ -21,6 +21,9 @@ public class NpcWorld : MonoBehaviour
     private readonly List<Chatter> m_Chatter = new();
     private readonly List<SongChatter> m_SongChatter = new();
     private readonly Dictionary<Role, Rule> m_Followed = new(); // only for Trace
+    private readonly List<InteractionWait> m_Waits = new();
+    private readonly HashSet<Conversation> m_Heard = new();
+    private readonly HashSet<string> m_HeardIds = new();
 
     // Debug print
     internal static void Trace(string message) => Debug.Log($"[Rules] {message}");
@@ -80,22 +83,158 @@ public class NpcWorld : MonoBehaviour
 
     public void AddChatter(Chatter chatter) => m_Chatter.Add(chatter);
 
-    public bool HasChatter(Role role) => m_Chatter.Exists(chatter => chatter.owner == role);
+    public bool HasChatter(Role role) => m_Chatter.Exists(chatter => chatter.owner == role && !chatter.FlagOnly);
 
     public void AddSongChatter(SongChatter chatter) => m_SongChatter.Add(chatter);
 
     // The best matching Auto Says lines, ranked like schedule entries.
     public bool TryGetChatter(Role role, out AutomaticConversation phase)
     {
-        Chatter best = null;
-        foreach (Chatter chatter in m_Chatter)
-        {
-            if (chatter.owner != role || !Holds(role, chatter.conditions)) continue;
-            if (best == null || Outranks(chatter.conditions, best.conditions)) best = chatter;
-        }
+        Chatter best = BestChatter(role, flagOnly: false);
         phase = best != null ? best.phase : default;
         return best != null;
     }
+
+    // For an entry with no chatter: the Interrupts Previous Chatter of an empty Say Auto there, if any.
+    public bool TryGetChatterFlag(Role role, out bool interrupts)
+    {
+        Chatter best = BestChatter(role, flagOnly: true);
+        interrupts = best != null && best.phase.interruptsPrevious;
+        return best != null;
+    }
+
+    private Chatter BestChatter(Role role, bool flagOnly)
+    {
+        Chatter best = null;
+        foreach (Chatter chatter in m_Chatter)
+        {
+            if (chatter.owner != role || chatter.FlagOnly != flagOnly || !Holds(role, chatter.conditions)) continue;
+            if (best == null || Outranks(chatter.conditions, best.conditions)) best = chatter;
+        }
+        return best;
+    }
+
+    public void AddWait(InteractionWait wait) => m_Waits.Add(wait);
+
+    // In graph order, each checking its Whens now, so one can change what a later one checks.
+    public void ApplyDelayed(InteractionWait wait)
+    {
+        foreach (DelayedEffect delayed in wait.effects)
+        {
+            if (Holds(wait.owner, delayed.conditions)) Apply(wait.owner, delayed.effect);
+            else Trace($"{wait.owner} skips '{delayed.effect.pattern}' after '{wait.Name}': its When doesn't hold");
+        }
+    }
+
+    // The player heard it to the end. Counts for the waits on this conversation, and on others with its Conversation Id
+    // whose NPC is following that entry now.
+    public void ConversationFinished(Conversation conversation)
+    {
+        if (conversation == null) return;
+        m_Heard.Add(conversation);
+        bool hasId = !string.IsNullOrWhiteSpace(conversation.id);
+        if (hasId) m_HeardIds.Add(conversation.id);
+        foreach (InteractionWait wait in m_Waits)
+        {
+            if (wait.done || wait.heard || wait.conversation == null) continue;
+            if (wait.conversation != conversation && !(hasId && wait.conversation.id == conversation.id && Follows(wait))) continue;
+            wait.heard = true;
+            Trace($"{wait.owner} heard '{wait.Name}'");
+        }
+    }
+
+    public bool HasHeard(Conversation conversation) =>
+        conversation != null && (m_Heard.Contains(conversation) || (!string.IsNullOrWhiteSpace(conversation.id) && m_HeardIds.Contains(conversation.id)));
+
+    public void ChatterStarted(List<AutomaticLine> lines) => UpdateChatterWaits(lines, finished: false);
+
+    public void ChatterFinished(List<AutomaticLine> lines) => UpdateChatterWaits(lines, finished: true);
+
+    private void UpdateChatterWaits(List<AutomaticLine> lines, bool finished)
+    {
+        if (lines == null) return;
+        foreach (InteractionWait wait in m_Waits)
+        {
+            if (wait.done) continue;
+            foreach (ChatterWait c in wait.chatter)
+            {
+                if (c.chatter.phase.lines != lines || c.finished || c.skipped) continue;
+                c.started = true;
+                if (!finished) continue;
+                c.finished = true;
+                Trace($"{wait.owner}'s Say Auto \"{lines[0].text}\" after '{wait.Name}' ended");
+            }
+        }
+    }
+
+    void LateUpdate()
+    {
+        bool running = CharacterTime.World == TimeState.Running;
+        foreach (InteractionWait wait in m_Waits)
+        {
+            if (wait.done || !wait.active || (wait.conversation != null && !wait.heard) || !ChatterDone(wait, running)) continue;
+            End(wait, $"{wait.owner}'s wait for '{wait.Name}' ended, so the Set nodes after it apply", apply: true);
+        }
+        m_Waits.RemoveAll(wait => wait.done);
+    }
+
+    // A Say Auto that started is waited for to its last line. One that hasn't only counts while it's what its NPC would
+    // say, and once nothing else is left it holds the wait for its timeout; another NPC's that waits to be on screen doesn't.
+    private bool ChatterDone(InteractionWait wait, bool running)
+    {
+        var unstarted = new List<ChatterWait>();
+        foreach (ChatterWait c in wait.chatter)
+        {
+            if (c.finished || c.skipped) continue;
+            if (c.started) return false;
+            if (BestChatter(c.chatter.owner, flagOnly: false) == c.chatter) unstarted.Add(c);
+        }
+        if (unstarted.Count == 0) return true;
+
+        if (running) wait.idleSeconds += Time.deltaTime;
+        foreach (ChatterWait c in unstarted)
+        {
+            bool offScreen = c.chatter.owner != wait.owner && c.chatter.phase.playWhenFirstOnScreen;
+            if (!offScreen && (c.timeout < 0f || wait.idleSeconds < c.timeout)) continue;
+            c.skipped = true;
+            Trace($"{wait.owner}'s wait for '{wait.Name}' skips Say Auto \"{c.chatter.phase.lines[0].text}\": "
+                  + (offScreen ? $"{c.chatter.owner} hasn't come on screen to start it" : "it didn't start in time"));
+        }
+        return unstarted.TrueForAll(c => c.skipped);
+    }
+
+    // When its entry's hours end, a wait whose conversation was heard applies its Set nodes without waiting for its
+    // Say Autos, and one that wasn't is dropped. Runs before the next entry is picked, so the new storyline picks it.
+    private void EndWaits(Role role, int hour)
+    {
+        foreach (InteractionWait wait in m_Waits)
+        {
+            if (wait.done || wait.owner != role || !wait.HoursEnded(hour)) continue;
+            if (!wait.active) wait.done = true;
+            else if (wait.conversation == null || wait.heard)
+                End(wait, $"{role}'s hours for '{wait.Name}' ended, so the Set nodes after it apply without waiting for its Say Auto", apply: true);
+            else End(wait, $"{role}'s hours for '{wait.Name}' ended before the player heard it, so the Set nodes after it are dropped", apply: false);
+        }
+    }
+
+    // A song changing the NPC, or the NPC moving to another entry before the hours end, cancels the Set nodes still waiting.
+    private void CancelWaits(Role role, Predicate<InteractionWait> which, string why)
+    {
+        foreach (InteractionWait wait in m_Waits)
+        {
+            if (!wait.done && wait.active && wait.owner == role && which(wait))
+                End(wait, $"The Set nodes after {role}'s '{wait.Name}' are cancelled: {why}", apply: false);
+        }
+    }
+
+    private void End(InteractionWait wait, string why, bool apply)
+    {
+        wait.done = true;
+        Trace(why);
+        if (apply) ApplyDelayed(wait);
+    }
+
+    private bool Follows(InteractionWait wait) => m_Npcs.TryGetValue(wait.owner, out InternalState npc) && npc.data.routine == wait.entryId;
 
     // The player can sing to an NPC while at least one of its On Song reactions applies.
     public bool CanReactToSongs(Role listener) =>
@@ -112,6 +251,7 @@ public class NpcWorld : MonoBehaviour
         entry = default;
         if (!m_Npcs.TryGetValue(role, out InternalState npc)) return false;
 
+        EndWaits(role, hour);
         Rule best = Best(role, hour, checkMeetings: true);
         if (!m_Followed.TryGetValue(role, out Rule followed) || followed != best)
         {
@@ -122,8 +262,14 @@ public class NpcWorld : MonoBehaviour
 
         if (npc.data.routine != best.id)
         {
-            npc.data.cameFrom = npc.data.routine;
+            string left = npc.data.routine;
+            CancelWaits(role, wait => wait.entryId == left, $"{role} moved to '{best.id}'");
+            npc.data.cameFrom = left;
             npc.data.routine = best.id;
+        }
+        foreach (InteractionWait wait in m_Waits)
+        {
+            if (wait.owner == role && wait.entryId == best.id) wait.active = true;
         }
         entry = best.entry;
         return true;
@@ -215,6 +361,9 @@ public class NpcWorld : MonoBehaviour
         int hour = AdvancingClock.Instance != null ? AdvancingClock.Instance.Hour : -1;
         string routine = m_Npcs.TryGetValue(listener, out InternalState heard) ? heard.data.routine : "?";
         Trace($"{song.name} sung to {listener} at hour {hour}, routine '{routine}': {matching.Count + replies.Count} reaction(s)");
+        // Its own reactions changing it take priority over the Set nodes still waiting on its conversation.
+        if (matching.Exists(e => (e.effect.who == Role.Default ? e.owner : e.effect.who) == listener))
+            CancelWaits(listener, wait => true, $"{song.name} changed {listener}'s state");
         foreach (SongEffect e in matching) Apply(e.owner, e.effect);
         foreach (SongChatter c in replies) Say(c, hour);
         return matching.Count + replies.Count;

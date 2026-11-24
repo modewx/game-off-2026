@@ -33,12 +33,23 @@ public partial class ScheduleEntryModifier : Modifier
     private GameObject m_Start;          // the scene objects the locations point at
     private GameObject m_Destination;
     private Conversation m_Conversation;  // set by a Conversation Interaction below this node
+    private ConversationInteractionModifier m_Interaction; // the entry holds one conversation, so one interaction
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
 
     // This entry's own copy of the NPC's state; a nested Schedule Entry starts from a copy of it.
     public InternalStateData InitialState { get; private set; }
 
+    internal Role Owner => m_Owner;
+
     public void SetConversation(Conversation conversation) => m_Conversation = conversation;
+
+    // False when another Conversation Interaction is already under this entry.
+    internal bool ClaimInteraction(ConversationInteractionModifier interaction)
+    {
+        if (m_Interaction != null && m_Interaction != interaction) return false;
+        m_Interaction = interaction;
+        return true;
+    }
 
     public void ModifyInitialState(StatePattern pattern)
     {

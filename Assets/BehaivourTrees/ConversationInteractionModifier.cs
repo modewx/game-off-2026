@@ -12,12 +12,13 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     [SerializeReference] public BlackboardVariable<string> ConversationId;
     // Optional starting lines; it's copied, so the asset itself is never changed.
     [SerializeReference] public BlackboardVariable<Conversation> ConversationObject;
-    // Only used when Say Multi adds lines for other characters: the storyline set on everyone if they aren't all
-    // there before the Schedule Entry's hours end (empty: "Missed_<ConversationId>").
+    // Set on this NPC and the conversation's other speakers when it doesn't reach its destination, or they don't all
+    // arrive, before the Schedule Entry's hours end. Empty: nothing is set.
     [SerializeReference] public BlackboardVariable<StorylineAsset> StorylineIfMissed;
 
     private ScheduleEntryModifier m_ScheduleEntry;
     private Conversation m_Conversation;
+    private InteractionWait m_Wait; // what the Set nodes below wait for
 
     private AutomaticConversation m_AutoChatter;
     private bool m_LastLineCanReply;
@@ -27,6 +28,10 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
 
     // From an On Song below; applied once every line is added, so it's the conversation's real last line.
     public void MakeLastLineCanReply() => m_LastLineCanReply = true;
+
+    internal void AddDelayedEffect(DelayedEffect effect) => m_Wait.effects.Add(effect);
+
+    internal void AddChatterWait(ChatterWait chatter) => m_Wait.chatter.Add(chatter);
 
     // Each added line is its own step, after any lines from the Conversation Object.
     public void AddLine(ConversationLine line)
@@ -52,12 +57,25 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
             return Status.Failure;
         }
 
+        if (!m_ScheduleEntry.ClaimInteraction(this))
+            LogFailure("A Schedule Entry holds one conversation, so only the last Conversation Interaction under it is used.", isError: true);
+
         m_LastLineCanReply = false;
         Conversation start = ConversationObject.ValueOrDefault();
         m_Conversation = start != null ? Object.Instantiate(start) : ScriptableObject.CreateInstance<Conversation>();
-        string id = ConversationId.ValueOrDefault(), missed = StorylineIfMissed.StorylineId();
+        string id = ConversationId.ValueOrDefault();
         if (!string.IsNullOrWhiteSpace(id)) m_Conversation.id = id.Trim();
-        if (!string.IsNullOrWhiteSpace(missed)) m_Conversation.missedStoryline = missed.Trim();
+        StorylineAsset missed = StorylineIfMissed.ValueOrDefault();
+        if (missed != null) m_Conversation.storylineIfMissed = missed;
+
+        ScheduleEntry hours = m_ScheduleEntry.Resolve();
+        m_Wait = new InteractionWait
+        {
+            owner = m_ScheduleEntry.Owner,
+            entryId = m_ScheduleEntry.RuleId,
+            startHour = hours.startHour,
+            endHour = hours.endHour,
+        };
 
         NodeContext.HandDown<IUsesConversationInteraction>(this, user => user.SetConversationInteraction(this));
         return RunChildren();
@@ -78,6 +96,20 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
             m_Conversation = null;
         }
         m_ScheduleEntry.SetConversation(m_Conversation);
+        StartWait();
         return result;
+    }
+
+    private void StartWait()
+    {
+        if (m_Wait.effects.Count == 0) return;
+        m_Wait.conversation = m_Conversation;
+        if (m_Conversation == null && m_Wait.chatter.Count == 0)
+        {
+            LogFailure("Conversation Interaction has no lines and no Say Auto that ends, so the Set nodes under it apply now.");
+            NpcWorld.Instance.ApplyDelayed(m_Wait);
+            return;
+        }
+        NpcWorld.Instance.AddWait(m_Wait);
     }
 }

@@ -121,6 +121,7 @@ public class ConversationRunner : MonoBehaviour
         yield return Play(conversation, speakers);
         talking.ForEach(state => state.EndInteraction());
         CharacterTime.SetState(TimeState.Running);
+        NpcWorld.Instance.ConversationFinished(conversation);
     }
 
     public IEnumerator Play(Conversation conversation, List<NpcSchedule> speakers)

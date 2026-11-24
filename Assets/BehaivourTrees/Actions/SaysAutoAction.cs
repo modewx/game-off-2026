@@ -8,6 +8,8 @@ using Action = Unity.Behavior.Action;
 // Chatter said by the NPC's AutomaticChatter outside conversations, e.g. while walking. Not added to any conversation.
 // Under a Schedule Entry it's only used while the NPC follows that entry; under When, while the conditions hold.
 // Under On Song it's said when the NPC hears the song, as Mode says.
+// Under a Conversation Interaction, the Set nodes there wait for it to end, unless it says its lines forever.
+// With no Lines it says nothing: it only gives its entry, when the entry has no chatter, its Interrupts Previous Chatter.
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Say Auto", story: "automatically says [Lines]", category: "Action", id: "3f9a62fafe0f4d1f9dba6041d5b1babb")]
 public partial class SaysAutoAction : Action, IUsesConversationInteraction
@@ -27,8 +29,12 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
     // Only used under On Song. Replace and Insert After last while the NPC follows the entry it's on once the song's effects apply.
     [SerializeReference] public BlackboardVariable<AutoSayMode> Mode = new(AutoSayMode.Reply);
     // Not used under On Song. On: when this chatter starts (e.g. its schedule entry begins), it cuts off song chatter
-    // the NPC is still saying. Off: it waits for that to finish.
+    // the NPC is still saying, and the previous entry's chatter. Off: it waits for the song chatter to finish, and for
+    // the previous entry's chatter to finish the pass it's in. An entry with no chatter acts as Off.
     [SerializeReference] public BlackboardVariable<bool> InterruptsPreviousChatter = new(true);
+    // Under a Conversation Interaction: the seconds it can hold up the Set nodes there before it starts, counted once
+    // nothing else is left to wait for. -1: no limit.
+    [SerializeReference] public BlackboardVariable<float> WaitTimeout = new(-1f);
 
     private ConversationInteractionModifier m_ConversationInteraction;
 
@@ -51,9 +57,10 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
             (string said, float seconds) = LineTiming.Parse(text.Trim(), SecondsPerLine.ValueOrDefault(3f));
             lines.Add(new AutomaticLine { text = said, seconds = seconds });
         }
-        if (lines.Count == 0)
+        OnSongModifier onSong = NodeContext.FindAbove<OnSongModifier>(this);
+        if (lines.Count == 0 && (onSong != null || !InterruptsPreviousChatter.ValueOrDefault(true)))
         {
-            LogFailure("Auto Says has no lines.");
+            LogFailure(onSong != null ? "Auto Says has no lines." : "Auto Says has no lines and Interrupts Previous Chatter is off, so it does nothing.");
             return Status.Success;
         }
 
@@ -73,7 +80,6 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
         global::Role speaker = Role.ValueOrDefault();
         if (speaker == global::Role.Default) speaker = schedule.role;
 
-        OnSongModifier onSong = NodeContext.FindAbove<OnSongModifier>(this);
         if (onSong != null)
         {
             NpcWorld.Instance.AddSongChatter(new SongChatter
@@ -94,7 +100,10 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
             if (c.who == global::Role.Default) c.who = schedule.role;
             return c;
         });
-        NpcWorld.Instance.AddChatter(new Chatter { owner = speaker, conditions = conditions, phase = phase });
+        var chatter = new Chatter { owner = speaker, conditions = conditions, phase = phase };
+        NpcWorld.Instance.AddChatter(chatter);
+        if (m_ConversationInteraction != null && !chatter.FlagOnly && phase.loopTimes > 0)
+            m_ConversationInteraction.AddChatterWait(new ChatterWait { chatter = chatter, timeout = WaitTimeout.ValueOrDefault(-1f) });
         return Status.Success;
     }
 }
