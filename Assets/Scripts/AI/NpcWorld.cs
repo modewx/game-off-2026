@@ -357,7 +357,8 @@ public class NpcWorld : MonoBehaviour
         if (conversation == null) return others;
         foreach (ConversationLine line in conversation.lines)
         {
-            if (line.speaker != host && line.speaker != Role.Default && !others.Contains(line.speaker)) others.Add(line.speaker);
+            // The Devil joins from anywhere, so nobody waits for it.
+            if (line.speaker != host && line.speaker != Role.Default && line.speaker != Role.Devil && !others.Contains(line.speaker)) others.Add(line.speaker);
         }
         return others;
     }

@@ -14,6 +14,7 @@ public enum BubbleType
 }
 
 // What skips a Devil line while it's showing. Anything but Default Skip replaces Space.
+[BlackboardEnum]
 public enum SkipAction
 {
     DefaultSkip,   // Space
@@ -36,6 +37,8 @@ public struct ConversationLine
     public float delaySeconds;
     [Tooltip("Devil lines only, for now: the action that skips this line instead of Space, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them.")]
     public SkipAction skippableWithAction;
+    [Tooltip("Devil lines only: the NPC whose head shows the bubble, e.g. Devil for its own body. Default: over the player.")]
+    public Role above;
     // From Whens around the Say that added it, with Default already turned into that NPC's role. Null: always shown.
     [NonSerialized] public List<StateCondition> conditions;
 

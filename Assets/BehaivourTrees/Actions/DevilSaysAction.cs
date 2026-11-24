@@ -1,0 +1,47 @@
+using System;
+using Unity.Behavior;
+using UnityEngine;
+using Unity.Properties;
+
+// The Devil interrupts the conversation right where this node sits: time freezes until Skip With is done.
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "Devil Says", story: "Devil says [Line] above [Above] skipped with [SkipWith]", category: "Action", id: "6a05e32a83b74980b1c75c2956b2553c")]
+public partial class DevilSaysAction : StateAction, IUsesConversationInteraction
+{
+    [SerializeReference] public BlackboardVariable<string> Line;
+    [SerializeReference] public BlackboardVariable<Role> Above; // Default: over the player
+    [SerializeReference] public BlackboardVariable<SkipAction> SkipWith = new(SkipAction.DefaultSkip);
+
+    private ConversationInteractionModifier m_Interaction;
+
+    public void SetConversationInteraction(ConversationInteractionModifier interaction) => m_Interaction = interaction;
+    public ConversationInteractionModifier GetConversationInteraction() => m_Interaction;
+
+    protected override Status OnStart()
+    {
+        if (m_Interaction == null)
+        {
+            LogFailure("Devil Says must be under a Conversation Interaction.", isError: true);
+            return Status.Failure;
+        }
+
+        string text = Line.ValueOrDefault()?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            LogFailure("Devil Says has no Line, so it's skipped.");
+            return Status.Success;
+        }
+
+        Role owner = State != null ? State.data.characterRole : Role.Default;
+        m_Interaction.AddLine(new ConversationLine
+        {
+            speaker = Role.Devil,
+            text = text,
+            type = BubbleType.Devil,
+            above = Above.ValueOrDefault(),
+            skippableWithAction = SkipWith.ValueOrDefault(),
+            conditions = SayAction.LineConditions(this, m_Interaction, owner),
+        });
+        return Status.Success;
+    }
+}

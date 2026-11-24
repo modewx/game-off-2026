@@ -6,7 +6,6 @@ using UnityEngine.InputSystem;
 public class ConversationRunner : MonoBehaviour
 {
     [SerializeField] SpeechBubble bubblePrefab;
-    [SerializeField] NpcSchedule devil;
     [SerializeField] float listenRadius = 3f;
     [Tooltip("Conversation bubbles next to the prefab's size, which idle chatter keeps.")]
     [SerializeField] float dialogueScale = 1.5f;
@@ -97,12 +96,12 @@ public class ConversationRunner : MonoBehaviour
         foreach (var npc in FindObjectsByType<NpcSchedule>(FindObjectsSortMode.None))
         {
             // Say Multi lines name their speaker's role, so those NPCs join even with a different conversation of their own.
-            bool speaks = ConversationOf(npc) == conversation || conversation.lines.Exists(line => line.speaker == npc.role);
+            bool speaks = ConversationOf(npc) == conversation
+                || conversation.lines.Exists(line => line.speaker == npc.role || (line.above != Role.Default && line.above == npc.role));
             if (!speaks) continue;
-            if (Vector3.Distance(npc.transform.position, closest.transform.position) <= listenRadius) speakers.Add(npc);
+            // The Devil follows the player, not the conversation, so it joins from anywhere.
+            if (npc.role == Role.Devil || Vector3.Distance(npc.transform.position, closest.transform.position) <= listenRadius) speakers.Add(npc);
         }
-        //no seguro si remover
-        if (devil != null && !speakers.Contains(devil)) speakers.Add(devil);
 
         StartCoroutine(Listen(conversation, speakers));
     }
@@ -339,10 +338,12 @@ public class ConversationRunner : MonoBehaviour
 
     private Transform AnchorOf(ConversationLine line, List<NpcSchedule> speakers)
     {
-        if (line.speaker == Role.Devil) return transform;
-        var speaker = speakers.Find(s => s.role == line.speaker);
+        bool devil = line.speaker == Role.Devil;
+        if (devil && line.above == Role.Default) return transform;
+        var who = devil ? line.above : line.speaker;
+        var speaker = speakers.Find(s => s.role == who);
         if (speaker != null) return speaker.transform;
-        if (line.speaker != Role.Devil) Debug.LogWarning($"No nearby NPC with role {line.speaker} for line \"{line.text}\"");
+        Debug.LogWarning($"No nearby NPC with role {who} for line \"{line.text}\"");
         return transform;
     }
 
