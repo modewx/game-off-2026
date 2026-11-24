@@ -30,6 +30,8 @@ public class FireEffectHandler : IEffectHandler
 
     public float moveSpeedMultiplyerMin = 1.35f;
     public float moveSpeedMultiplyerMax = 1.65f;
+
+    public bool autoTriggerRunOnMaxEffect = false;
     private float prevMoveSpeed;
 
     
@@ -49,6 +51,8 @@ public class FireEffectHandler : IEffectHandler
 
     private int firesTurnedOn = 0;
 
+    private bool triggeredRun = false;
+
    
 
     public FireEffectHandler()
@@ -64,6 +68,7 @@ public class FireEffectHandler : IEffectHandler
         runTimerSeconds = 0.0f;
         runTimerSeconds = runDurationSeconds;
         this.effectData = effectData;
+        triggeredRun = false;
 
         exitedFire = false;
        
@@ -104,6 +109,14 @@ public class FireEffectHandler : IEffectHandler
     public void Update(EffectTimer timer)
     {
         totalEffectTimerSeconds += Time.deltaTime;
+        if (autoTriggerRunOnMaxEffect && !triggeredRun && totalEffectTimerSeconds-Time.deltaTime > timer.duration)
+        {
+            ExitEffectArea();
+            
+            // var moveVec = new Vector2(UnityEngine.Random.Range(-1.0f, 1.0f), UnityEngine.Random.Range(-1.0f, 1.0f)).normalized;
+            // characterMovement.ApplyMoveDirection(moveVec);
+            // characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
+        } 
         if (exitedFire)
         {
 
@@ -116,9 +129,10 @@ public class FireEffectHandler : IEffectHandler
                 // Debug.Log($"------ Last Player Move {lastPlayerMove}");
                 var prob = UnityEngine.Random.value;
 
-                if (prob <= 0.1f)
+                if (prob <= 0.1f || ( autoTriggerRunOnMaxEffect && !triggeredRun))
                 {
                     moveVec = new Vector2(UnityEngine.Random.Range(-1.0f, 1.0f), UnityEngine.Random.Range(-1.0f, 1.0f)).normalized;
+                    triggeredRun = true;
                 }
                 else
                 {
@@ -164,7 +178,7 @@ public class FireEffectHandler : IEffectHandler
             float speedMult = moveSpeedMultiplyerMin + moveSpeedMultFactor * fireToTurn;
             characterMovement.SetSpeed(prevMoveSpeed * speedMult);
             // Debug.Log($"--------- Speed mult {speedMult}");
-                // Debug.Log($"-------- firesToTurn {firesToTurn} timer.currentTimerSeconds {totalEffectTimerSeconds} {timer.duration} {totalEffectTimerSeconds / timer.duration}");
+            // Debug.Log($"-------- firesToTurn {firesToTurn} timer.currentTimerSeconds {totalEffectTimerSeconds} {timer.duration} {totalEffectTimerSeconds / timer.duration}");
 
             // for (var i = 0; i < fireToTurn; i++)
             // {
