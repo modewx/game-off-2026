@@ -153,8 +153,10 @@ MonoBehaviour:
   - rid: 4518708555874304708
   - rid: 4518708555874304709
   - rid: 4518708557626212549
-  - rid: 4518708557626212927
-  m_VersionTimestamp: 639310442093821669
+  - rid: 4518708560231923802
+  - rid: 4518708560231924191
+  - rid: 4518708560231924575
+  m_VersionTimestamp: 639310605316701435
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -8351717336535341105}
   m_RuntimeGraph: {fileID: 4202920088370437001}
@@ -285,32 +287,41 @@ MonoBehaviour:
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
-  - Name: Say
-    Story: '[Npc] Says [Line] as [Type] [Song] for [LengthSeconds]'
-    RuntimeTypeString: SayAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+  - Name: New Conversation Interaction
+    Story: 'ConversationId[ConversationId] or [ConversationObject]'
+    RuntimeTypeString: ConversationInteractionModifier, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
-      m_Value0: 2222577032252332934
-      m_Value1: 13714146893026698542
+      m_Value0: 210111862285281060
+      m_Value1: 17023857894058534564
     Variables:
-    - Name: Line
+    - Name: ConversationId
       Type:
         m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: Type
+    - Name: ConversationObject
       Type:
-        m_SerializableType: BubbleType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: Conversation, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
-    - Name: Song
+    - Name: StorylineIfMissed
       Type:
-        m_SerializableType: Song, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
-    - Name: LengthSeconds
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Set Storyline
+    Story: 'Set [Who] To storyline [ToStoryline]'
+    RuntimeTypeString: SetStorylineAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 7584752045436019009
+      m_Value1: 14016209264408232094
+    Variables:
+    - Name: Who
       Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: Role, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
-    - Name: BubblePerLine
+    - Name: ToStoryline
       Type:
-        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -325,8 +336,6 @@ MonoBehaviour:
   m_HasMissingTypeInManagedRef: 0
   m_EnumDependencyCache:
     Entries:
-    - EnumTypeId: BubbleType, Assembly-CSharp
-      SignatureHash: add87b2b6bb28f1e87c0101d87702770
     - EnumTypeId: Role, Assembly-CSharp
       SignatureHash: b9ae81e841bba46d4ecd82be5b2ff4cb
   references:
@@ -640,6 +649,7 @@ MonoBehaviour:
           rid: 4518708552817442820
         m_Connections:
         - rid: 4518708553094004998
+        - rid: 4518708560231924576
     - rid: 4518708552817442841
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -1546,7 +1556,7 @@ MonoBehaviour:
     - rid: 4518708553094004997
       type: {class: ModifierNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: -3171.387, y: 655.4418}
+        Position: {x: -3253.4941, y: 1103.2988}
         ID:
           m_Value0: 11649057384737037574
           m_Value1: 7113500482620078196
@@ -1585,7 +1595,8 @@ MonoBehaviour:
         m_IsFloating: 0
         m_NodeModel:
           rid: 4518708553094004997
-        m_Connections: []
+        m_Connections:
+        - rid: 4518708560231923803
     - rid: 4518708553094005000
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -13314,8 +13325,7 @@ MonoBehaviour:
         m_IsFloating: 0
         m_NodeModel:
           rid: 4518708557626212549
-        m_Connections:
-        - rid: 4518708557626212928
+        m_Connections: []
     - rid: 4518708557626212676
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -13334,130 +13344,346 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 12
-    - rid: 4518708557626212927
-      type: {class: MultilineActionNodeModel, ns: , asm: Assembly-CSharp-Editor}
+    - rid: 4518708560231923802
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: -4612.5156, y: 629.64}
+        Position: {x: -3254.1636, y: 1332.6865}
         ID:
-          m_Value0: 2291333960229620578
-          m_Value1: 13763908215905497222
+          m_Value0: 15205691020983103222
+          m_Value1: 16725312655778306885
         Parents: []
         PortModels:
-        - rid: 4518708557626212928
-        - rid: 4518708557626212929
+        - rid: 4518708560231923803
+        - rid: 4518708560231923804
         NodeType:
-          m_SerializableType: SayAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: ConversationInteractionModifier, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
-          m_Value0: 2222577032252332934
-          m_Value1: 13714146893026698542
+          m_Value0: 210111862285281060
+          m_Value1: 17023857894058534564
         m_FieldValues:
-        - rid: 4518708557626212930
-        - rid: 4518708557626212931
-        - rid: 4518708557626212932
-        - rid: 4518708557626212933
-        - rid: 4518708557626212934
-    - rid: 4518708557626212928
+        - rid: 4518708560231923930
+        - rid: 4518708560231923931
+        - rid: 4518708560231923932
+    - rid: 4518708560231923803
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 4518708557626212927
+          rid: 4518708560231923802
         m_Connections:
-        - rid: 4518708557626212551
-    - rid: 4518708557626212929
+        - rid: 4518708553094004999
+    - rid: 4518708560231923804
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 4518708557626212927
-        m_Connections: []
-    - rid: 4518708557626212930
+          rid: 4518708560231923802
+        m_Connections:
+        - rid: 4518708560231924192
+    - rid: 4518708560231923930
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        FieldName: Line
+        FieldName: ConversationId
         Type:
           m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 4518708557626212935
+          rid: 4518708560231923933
         LinkedVariable:
-          rid: -2
-    - rid: 4518708557626212931
+          rid: 4518708560231923937
+    - rid: 4518708560231923931
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        FieldName: Type
+        FieldName: ConversationObject
         Type:
-          m_SerializableType: BubbleType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Conversation, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 4518708557626212936
+          rid: 4518708560231923934
         LinkedVariable:
           rid: -2
-    - rid: 4518708557626212932
+    - rid: 4518708560231923932
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        FieldName: Song
+        FieldName: StorylineIfMissed
         Type:
-          m_SerializableType: Song, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 4518708557626212937
+          rid: 4518708560231923935
         LinkedVariable:
           rid: -2
-    - rid: 4518708557626212933
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: LengthSeconds
-        Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 4518708557626212938
-        LinkedVariable:
-          rid: -2
-    - rid: 4518708557626212934
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: BubblePerLine
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 4518708557626212939
-        LinkedVariable:
-          rid: -2
-    - rid: 4518708557626212935
+    - rid: 4518708560231923933
       type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-        m_Value: I'm the devil!
-    - rid: 4518708557626212936
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+        m_Value: 
+    - rid: 4518708560231923934
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-        m_Value: 3
-    - rid: 4518708557626212937
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+        m_Value: {fileID: 11400000, guid: f39909abde3a4bc48a648fc6ecce7318, type: 2}
+    - rid: 4518708560231923935
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 4518708557626212938
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+    - rid: 4518708560231923937
+      type: {class: 'TypedVariableModel`1[[System.String, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 8468149396730221921
+          m_Value1: 17751983644649554326
+        Name: New String
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 
+    - rid: 4518708560231924191
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: -3253.813, y: 1512.0093}
+        ID:
+          m_Value0: 9952199938952403346
+          m_Value1: 9085481992930118769
+        Parents: []
+        PortModels:
+        - rid: 4518708560231924192
+        - rid: 4518708560231924193
+        NodeType:
+          m_SerializableType: SetStorylineAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 7584752045436019009
+          m_Value1: 14016209264408232094
+        m_FieldValues:
+        - rid: 4518708560231924194
+        - rid: 4518708560231924195
+    - rid: 4518708560231924192
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4518708560231924191
+        m_Connections:
+        - rid: 4518708560231923804
+    - rid: 4518708560231924193
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4518708560231924191
+        m_Connections: []
+    - rid: 4518708560231924194
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Who
+        Type:
+          m_SerializableType: Role, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708560231924196
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924195
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: ToStoryline
+        Type:
+          m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708560231924197
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924196
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-        m_Value: 2
-    - rid: 4518708557626212939
+        m_Value: 4
+    - rid: 4518708560231924197
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: baa376c6eb1bdbf499302e6852459ef8, type: 2}
+    - rid: 4518708560231924575
+      type: {class: ModifierNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: -2919.1658, y: 1109.6665}
+        ID:
+          m_Value0: 11939012448281708435
+          m_Value1: 820706865788987437
+        Parents: []
+        PortModels:
+        - rid: 4518708560231924576
+        - rid: 4518708560231924577
+        NodeType:
+          m_SerializableType: ScheduleEntryModifier, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 14764791698232694754
+          m_Value1: 13396822432771125573
+        m_FieldValues:
+        - rid: 4518708560231924704
+        - rid: 4518708560231924705
+        - rid: 4518708560231924706
+        - rid: 4518708560231924707
+        - rid: 4518708560231924708
+        - rid: 4518708560231924709
+        - rid: 4518708560231924710
+    - rid: 4518708560231924576
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4518708560231924575
+        m_Connections:
+        - rid: 4518708552817442840
+    - rid: 4518708560231924577
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4518708560231924575
+        m_Connections: []
+    - rid: 4518708560231924704
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Id
+        Type:
+          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708560231924711
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924705
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: RequiredStoryline
+        Type:
+          m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708560231924712
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924706
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: StartLocation
+        Type:
+          m_SerializableType: NavigationTargetAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708560231924713
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924707
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: DestinationLocation
+        Type:
+          m_SerializableType: NavigationTargetAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708560231924714
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924708
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: MinPhase
+        Type:
+          m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708560231924715
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924709
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: ManualId
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708560231924716
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924710
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: TeleportToStart
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708560231924717
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708560231924711
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: RedBaron_Bern_Baron_Walks_Off_Tutorial_8-9#1
+    - rid: 4518708560231924712
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: baa376c6eb1bdbf499302e6852459ef8, type: 2}
+    - rid: 4518708560231924713
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4518708560231924714
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 6d007c2a20a5d46459ee887dbcaa7281, type: 2}
+    - rid: 4518708560231924715
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708560231924716
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708560231924717
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -13713,17 +13939,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
   m_Name: SimpleBranchingGraph_Bern Blackboard
   m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
-  VersionTimestamp: 639306206296585250
+  VersionTimestamp: 639310536380137210
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 1452775942672920374
+    m_Value1: 13523587064690912281
   m_Blackboard:
     m_Variables:
     - rid: 8217073036174557564
+    - rid: 4518708560231923938
   m_SharedBlackboardVariableGuids: []
   references:
     version: 2
     RefIds:
+    - rid: 4518708560231923938
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 8468149396730221921
+          m_Value1: 17751983644649554326
+        Name: New String
+        m_Value: 
     - rid: 8217073036174557564
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -13749,13 +13984,24 @@ MonoBehaviour:
     m_Value1: 13523587064690912281
   m_Variables:
   - rid: 8217073036174557565
-  m_VersionTimestamp: 639306206296585250
+  - rid: 4518708560231923936
+  m_VersionTimestamp: 639310536380137210
   m_CommandBuffer:
     m_Commands: []
   m_RuntimeBlackboardAsset: {fileID: 447541610769410408}
   references:
     version: 2
     RefIds:
+    - rid: 4518708560231923936
+      type: {class: 'TypedVariableModel`1[[System.String, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 8468149396730221921
+          m_Value1: 17751983644649554326
+        Name: New String
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 
     - rid: 8217073036174557565
       type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -17419,39 +17665,95 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 12
-    - rid: 4518708557626213065
+    - rid: 4518708560231923943
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 4518708560231923944
       type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: I'm the devil!
-    - rid: 4518708557626213066
-      type: {class: 'BlackboardVariable`1[[BubbleType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+          m_Value0: 8468149396730221921
+          m_Value1: 17751983644649554326
+        Name: New String
+        m_Value: 
+    - rid: 4518708560231924065
+      type: {class: 'BlackboardVariable`1[[Conversation, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-        m_Value: 3
-    - rid: 4518708557626213067
-      type: {class: 'BlackboardVariable`1[[Song, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+        m_Value: {fileID: 11400000, guid: f39909abde3a4bc48a648fc6ecce7318, type: 2}
+    - rid: 4518708560231924066
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 4518708557626213068
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+    - rid: 4518708560231924323
+      type: {class: 'BlackboardVariable`1[[Role, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-        m_Value: 2
-    - rid: 4518708557626213069
+        m_Value: 4
+    - rid: 4518708560231924324
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: baa376c6eb1bdbf499302e6852459ef8, type: 2}
+    - rid: 4518708561844109419
+      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: RedBaron_Bern_Baron_Walks_Off_Tutorial_8-9#1
+    - rid: 4518708561844109420
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: baa376c6eb1bdbf499302e6852459ef8, type: 2}
+    - rid: 4518708561844109421
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4518708561844109422
+      type: {class: 'BlackboardVariable`1[[NavigationTargetAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 11400000, guid: 6d007c2a20a5d46459ee887dbcaa7281, type: 2}
+    - rid: 4518708561844109549
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708561844109550
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -17459,13 +17761,21 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 4518708557626213320
+    - rid: 4518708561844109551
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708561844110057
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Blackboard:
-          rid: 4518708557626213322
+          rid: 4518708561844110059
         m_Source: {fileID: -3643129854669277108, guid: 497a73401cded4feb9232b0df0a80d93, type: 2}
-    - rid: 4518708557626213321
+    - rid: 4518708561844110058
       type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -17476,15 +17786,15 @@ MonoBehaviour:
         m_Parent:
           rid: -2
         m_Child:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         Repeat: 1
         AllowMultipleRepeatsPerTick: 0
-    - rid: 4518708557626213322
+    - rid: 4518708561844110059
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 4518708557626213325
-    - rid: 4518708557626213323
+        - rid: 4518708561844110061
+    - rid: 4518708561844110060
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -17493,24 +17803,16 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213321
+          rid: 4518708561844110058
         m_Children:
-        - rid: 4518708557626213326
-        - rid: 4518708557626213327
-        - rid: 4518708557626213328
-        - rid: 4518708557626213329
-        - rid: 4518708557626213330
-        - rid: 4518708557626213331
+        - rid: 4518708561844110062
+        - rid: 4518708561844110063
+        - rid: 4518708561844110064
+        - rid: 4518708561844110065
+        - rid: 4518708561844110066
+        - rid: 4518708561844110067
         m_RegisteredObservers: []
-    - rid: 4518708557626213324
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 0}
-    - rid: 4518708557626213325
+    - rid: 4518708561844110061
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -17518,7 +17820,7 @@ MonoBehaviour:
           m_Value1: 16012536859225397656
         Name: SpeechBubble
         m_Value: {fileID: 2895975980873292526, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
-    - rid: 4518708557626213326
+    - rid: 4518708561844110062
       type: {class: HourModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17527,26 +17829,26 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         m_Children:
-        - rid: 4518708557626213332
-        - rid: 4518708557626213333
-        - rid: 4518708557626213334
-        - rid: 4518708557626213335
-        - rid: 4518708557626213336
-        - rid: 4518708557626213337
-        - rid: 4518708557626213338
-        - rid: 4518708557626213339
-        - rid: 4518708557626213340
-        - rid: 4518708557626213341
-        - rid: 4518708557626213342
-        - rid: 4518708557626213343
+        - rid: 4518708561844110068
+        - rid: 4518708561844110069
+        - rid: 4518708561844110070
+        - rid: 4518708561844110071
+        - rid: 4518708561844110072
+        - rid: 4518708561844110073
+        - rid: 4518708561844110074
+        - rid: 4518708561844110075
+        - rid: 4518708561844110076
+        - rid: 4518708561844110077
+        - rid: 4518708561844110078
+        - rid: 4518708561844110079
         m_RegisteredObservers: []
         From:
           rid: 4518708552817442892
         To:
           rid: 4518708552817442893
-    - rid: 4518708557626213327
+    - rid: 4518708561844110063
       type: {class: HourModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17555,25 +17857,25 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         m_Children:
-        - rid: 4518708557626213344
-        - rid: 4518708557626213345
-        - rid: 4518708557626213346
-        - rid: 4518708557626213347
-        - rid: 4518708557626213348
-        - rid: 4518708557626213349
-        - rid: 4518708557626213350
-        - rid: 4518708557626213351
-        - rid: 4518708557626213352
-        - rid: 4518708557626213353
-        - rid: 4518708557626213354
+        - rid: 4518708561844110080
+        - rid: 4518708561844110081
+        - rid: 4518708561844110082
+        - rid: 4518708561844110083
+        - rid: 4518708561844110084
+        - rid: 4518708561844110085
+        - rid: 4518708561844110086
+        - rid: 4518708561844110087
+        - rid: 4518708561844110088
+        - rid: 4518708561844110089
+        - rid: 4518708561844110090
         m_RegisteredObservers: []
         From:
           rid: 4518708555880333596
         To:
           rid: 4518708555880333597
-    - rid: 4518708557626213328
+    - rid: 4518708561844110064
       type: {class: HourModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17582,25 +17884,25 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         m_Children:
-        - rid: 4518708557626213355
-        - rid: 4518708557626213356
-        - rid: 4518708557626213357
-        - rid: 4518708557626213358
-        - rid: 4518708557626213359
-        - rid: 4518708557626213360
-        - rid: 4518708557626213361
-        - rid: 4518708557626213362
-        - rid: 4518708557626213363
-        - rid: 4518708557626213364
-        - rid: 4518708557626213365
+        - rid: 4518708561844110091
+        - rid: 4518708561844110092
+        - rid: 4518708561844110093
+        - rid: 4518708561844110094
+        - rid: 4518708561844110095
+        - rid: 4518708561844110096
+        - rid: 4518708561844110097
+        - rid: 4518708561844110098
+        - rid: 4518708561844110099
+        - rid: 4518708561844110100
+        - rid: 4518708561844110101
         m_RegisteredObservers: []
         From:
           rid: 4518708555880333750
         To:
           rid: 4518708555880333751
-    - rid: 4518708557626213329
+    - rid: 4518708561844110065
       type: {class: HourModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17609,25 +17911,25 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         m_Children:
-        - rid: 4518708557626213366
-        - rid: 4518708557626213367
-        - rid: 4518708557626213368
-        - rid: 4518708557626213369
-        - rid: 4518708557626213370
-        - rid: 4518708557626213371
-        - rid: 4518708557626213372
-        - rid: 4518708557626213373
-        - rid: 4518708557626213374
-        - rid: 4518708557626213375
-        - rid: 4518708557767770112
+        - rid: 4518708561844110102
+        - rid: 4518708561844110103
+        - rid: 4518708561844110104
+        - rid: 4518708561844110105
+        - rid: 4518708561844110106
+        - rid: 4518708561844110107
+        - rid: 4518708561844110108
+        - rid: 4518708561844110109
+        - rid: 4518708561844110110
+        - rid: 4518708561844110111
+        - rid: 4518708561844110112
         m_RegisteredObservers: []
         From:
           rid: 4518708555880333885
         To:
           rid: 4518708555880333886
-    - rid: 4518708557626213330
+    - rid: 4518708561844110066
       type: {class: HourModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17636,25 +17938,25 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         m_Children:
-        - rid: 4518708557767770113
-        - rid: 4518708557767770114
-        - rid: 4518708557767770115
-        - rid: 4518708557767770116
-        - rid: 4518708557767770117
-        - rid: 4518708557767770118
-        - rid: 4518708557767770119
-        - rid: 4518708557767770120
-        - rid: 4518708557767770121
-        - rid: 4518708557767770122
-        - rid: 4518708557767770123
+        - rid: 4518708561844110113
+        - rid: 4518708561844110114
+        - rid: 4518708561844110115
+        - rid: 4518708561844110116
+        - rid: 4518708561844110117
+        - rid: 4518708561844110118
+        - rid: 4518708561844110119
+        - rid: 4518708561844110120
+        - rid: 4518708561844110121
+        - rid: 4518708561844110122
+        - rid: 4518708561844110123
         m_RegisteredObservers: []
         From:
           rid: 4518708555880334111
         To:
           rid: 4518708555880334112
-    - rid: 4518708557626213331
+    - rid: 4518708561844110067
       type: {class: RepeaterModifier, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
@@ -17663,11 +17965,11 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213323
+          rid: 4518708561844110060
         m_Child:
-          rid: 4518708557767770124
+          rid: 4518708561844110124
         m_AllowMultipleRepeatsPerTick: 0
-    - rid: 4518708557626213332
+    - rid: 4518708561844110068
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17676,13 +17978,12 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
-        m_Children:
-        - rid: 4518708557767770125
+          rid: 4518708561844110062
+        m_Children: []
         m_RegisteredObservers: []
         Role:
           rid: 4518708557626212747
-    - rid: 4518708557626213333
+    - rid: 4518708561844110069
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17691,13 +17992,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770126
+        - rid: 4518708561844110125
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442905
-    - rid: 4518708557626213334
+    - rid: 4518708561844110070
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17706,13 +18007,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770127
+        - rid: 4518708561844110126
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442907
-    - rid: 4518708557626213335
+    - rid: 4518708561844110071
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17721,13 +18022,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770128
+        - rid: 4518708561844110127
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442909
-    - rid: 4518708557626213336
+    - rid: 4518708561844110072
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17736,13 +18037,14 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770129
+        - rid: 4518708561844110128
+        - rid: 4518708561844110129
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442911
-    - rid: 4518708557626213337
+    - rid: 4518708561844110073
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17751,13 +18053,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770130
+        - rid: 4518708561844110130
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442913
-    - rid: 4518708557626213338
+    - rid: 4518708561844110074
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17766,13 +18068,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770131
+        - rid: 4518708561844110131
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442915
-    - rid: 4518708557626213339
+    - rid: 4518708561844110075
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17781,13 +18083,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770132
+        - rid: 4518708561844110132
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817442917
-    - rid: 4518708557626213340
+    - rid: 4518708561844110076
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17796,13 +18098,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770133
+        - rid: 4518708561844110133
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817443154
-    - rid: 4518708557626213341
+    - rid: 4518708561844110077
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17811,13 +18113,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770134
+        - rid: 4518708561844110134
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817443315
-    - rid: 4518708557626213342
+    - rid: 4518708561844110078
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17826,13 +18128,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770135
+        - rid: 4518708561844110135
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817443359
-    - rid: 4518708557626213343
+    - rid: 4518708561844110079
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17841,13 +18143,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213326
+          rid: 4518708561844110062
         m_Children:
-        - rid: 4518708557767770136
+        - rid: 4518708561844110136
         m_RegisteredObservers: []
         Role:
           rid: 4518708552817443405
-    - rid: 4518708557626213344
+    - rid: 4518708561844110080
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17856,13 +18158,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770137
+        - rid: 4518708561844110137
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333610
-    - rid: 4518708557626213345
+    - rid: 4518708561844110081
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17871,13 +18173,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770138
+        - rid: 4518708561844110138
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333611
-    - rid: 4518708557626213346
+    - rid: 4518708561844110082
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17886,13 +18188,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770139
+        - rid: 4518708561844110139
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333612
-    - rid: 4518708557626213347
+    - rid: 4518708561844110083
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17901,13 +18203,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770140
+        - rid: 4518708561844110140
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333613
-    - rid: 4518708557626213348
+    - rid: 4518708561844110084
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17916,13 +18218,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770141
+        - rid: 4518708561844110141
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333614
-    - rid: 4518708557626213349
+    - rid: 4518708561844110085
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17931,13 +18233,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770142
+        - rid: 4518708561844110142
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333615
-    - rid: 4518708557626213350
+    - rid: 4518708561844110086
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17946,13 +18248,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770143
+        - rid: 4518708561844110143
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333616
-    - rid: 4518708557626213351
+    - rid: 4518708561844110087
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17961,13 +18263,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770144
+        - rid: 4518708561844110144
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333617
-    - rid: 4518708557626213352
+    - rid: 4518708561844110088
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17976,13 +18278,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770145
+        - rid: 4518708561844110145
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333618
-    - rid: 4518708557626213353
+    - rid: 4518708561844110089
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -17991,13 +18293,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770146
+        - rid: 4518708561844110146
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333619
-    - rid: 4518708557626213354
+    - rid: 4518708561844110090
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18006,13 +18308,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213327
+          rid: 4518708561844110063
         m_Children:
-        - rid: 4518708557767770147
+        - rid: 4518708561844110147
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333620
-    - rid: 4518708557626213355
+    - rid: 4518708561844110091
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18021,13 +18323,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770148
+        - rid: 4518708561844110148
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333764
-    - rid: 4518708557626213356
+    - rid: 4518708561844110092
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18036,13 +18338,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770149
+        - rid: 4518708561844110149
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333765
-    - rid: 4518708557626213357
+    - rid: 4518708561844110093
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18051,13 +18353,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770150
+        - rid: 4518708561844110150
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333766
-    - rid: 4518708557626213358
+    - rid: 4518708561844110094
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18066,13 +18368,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770151
+        - rid: 4518708561844110151
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333767
-    - rid: 4518708557626213359
+    - rid: 4518708561844110095
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18081,13 +18383,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770152
+        - rid: 4518708561844110152
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333768
-    - rid: 4518708557626213360
+    - rid: 4518708561844110096
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18096,13 +18398,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770153
+        - rid: 4518708561844110153
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333769
-    - rid: 4518708557626213361
+    - rid: 4518708561844110097
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18111,13 +18413,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770154
+        - rid: 4518708561844110154
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333770
-    - rid: 4518708557626213362
+    - rid: 4518708561844110098
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18126,13 +18428,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770155
+        - rid: 4518708561844110155
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333771
-    - rid: 4518708557626213363
+    - rid: 4518708561844110099
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18141,13 +18443,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770156
+        - rid: 4518708561844110156
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333772
-    - rid: 4518708557626213364
+    - rid: 4518708561844110100
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18156,13 +18458,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770157
+        - rid: 4518708561844110157
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333773
-    - rid: 4518708557626213365
+    - rid: 4518708561844110101
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18171,13 +18473,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213328
+          rid: 4518708561844110064
         m_Children:
-        - rid: 4518708557767770158
+        - rid: 4518708561844110158
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333774
-    - rid: 4518708557626213366
+    - rid: 4518708561844110102
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18186,13 +18488,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770159
+        - rid: 4518708561844110159
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333899
-    - rid: 4518708557626213367
+    - rid: 4518708561844110103
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18201,13 +18503,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770160
+        - rid: 4518708561844110160
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333900
-    - rid: 4518708557626213368
+    - rid: 4518708561844110104
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18216,13 +18518,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770161
+        - rid: 4518708561844110161
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333901
-    - rid: 4518708557626213369
+    - rid: 4518708561844110105
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18231,13 +18533,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770162
+        - rid: 4518708561844110162
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333902
-    - rid: 4518708557626213370
+    - rid: 4518708561844110106
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18246,13 +18548,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770163
+        - rid: 4518708561844110163
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333903
-    - rid: 4518708557626213371
+    - rid: 4518708561844110107
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18261,13 +18563,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770164
+        - rid: 4518708561844110164
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333904
-    - rid: 4518708557626213372
+    - rid: 4518708561844110108
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18276,13 +18578,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770165
+        - rid: 4518708561844110165
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333905
-    - rid: 4518708557626213373
+    - rid: 4518708561844110109
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18291,13 +18593,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770166
+        - rid: 4518708561844110166
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333906
-    - rid: 4518708557626213374
+    - rid: 4518708561844110110
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18306,13 +18608,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770167
+        - rid: 4518708561844110167
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333907
-    - rid: 4518708557626213375
+    - rid: 4518708561844110111
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18321,13 +18623,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770168
+        - rid: 4518708561844110168
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333908
-    - rid: 4518708557767770112
+    - rid: 4518708561844110112
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18336,13 +18638,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213329
+          rid: 4518708561844110065
         m_Children:
-        - rid: 4518708557767770169
+        - rid: 4518708561844110169
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880333909
-    - rid: 4518708557767770113
+    - rid: 4518708561844110113
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18351,13 +18653,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770170
+        - rid: 4518708561844110170
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334125
-    - rid: 4518708557767770114
+    - rid: 4518708561844110114
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18366,13 +18668,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770171
+        - rid: 4518708561844110171
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334126
-    - rid: 4518708557767770115
+    - rid: 4518708561844110115
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18381,13 +18683,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770172
+        - rid: 4518708561844110172
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334127
-    - rid: 4518708557767770116
+    - rid: 4518708561844110116
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18396,13 +18698,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770173
+        - rid: 4518708561844110173
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334128
-    - rid: 4518708557767770117
+    - rid: 4518708561844110117
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18411,13 +18713,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770174
+        - rid: 4518708561844110174
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334129
-    - rid: 4518708557767770118
+    - rid: 4518708561844110118
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18426,13 +18728,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770175
+        - rid: 4518708561844110175
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334130
-    - rid: 4518708557767770119
+    - rid: 4518708561844110119
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18441,13 +18743,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770176
+        - rid: 4518708561844110176
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334131
-    - rid: 4518708557767770120
+    - rid: 4518708561844110120
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18456,13 +18758,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770177
+        - rid: 4518708561844110177
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334132
-    - rid: 4518708557767770121
+    - rid: 4518708561844110121
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18471,13 +18773,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770178
+        - rid: 4518708561844110178
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334133
-    - rid: 4518708557767770122
+    - rid: 4518708561844110122
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18486,13 +18788,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770179
+        - rid: 4518708561844110179
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334134
-    - rid: 4518708557767770123
+    - rid: 4518708561844110123
       type: {class: ForRoleModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18501,13 +18803,13 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213330
+          rid: 4518708561844110066
         m_Children:
-        - rid: 4518708557767770180
+        - rid: 4518708561844110180
         m_RegisteredObservers: []
         Role:
           rid: 4518708555880334135
-    - rid: 4518708557767770124
+    - rid: 4518708561844110124
       type: {class: ExecuteScheduleAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18516,36 +18818,16 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213331
+          rid: 4518708561844110067
         Bubble:
-          rid: 4518708557626213325
+          rid: 4518708561844110061
         UseNavmeshAgentRadiusToDetermineArrive:
           rid: 4518708552817442920
         SayLinesOnArrival:
           rid: 4518708552817442921
         TeleportToStartLocation:
           rid: 4518708552817442922
-    - rid: 4518708557767770125
-      type: {class: SayAction, ns: , asm: Assembly-CSharp}
-      data:
-        ID:
-          m_Value0: 2291333960229620578
-          m_Value1: 13763908215905497222
-        Graph:
-          rid: 8217073036174557566
-        m_Parent:
-          rid: 4518708557626213332
-        Line:
-          rid: 4518708557626213065
-        Type:
-          rid: 4518708557626213066
-        Song:
-          rid: 4518708557626213067
-        LengthSeconds:
-          rid: 4518708557626213068
-        BubblePerLine:
-          rid: 4518708557626213069
-    - rid: 4518708557767770126
+    - rid: 4518708561844110125
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18554,7 +18836,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213333
+          rid: 4518708561844110069
         m_Child:
           rid: -2
         Id:
@@ -18571,7 +18853,7 @@ MonoBehaviour:
           rid: 4518708555823972900
         TeleportToStart:
           rid: 4518708555823972901
-    - rid: 4518708557767770127
+    - rid: 4518708561844110126
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18580,7 +18862,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213334
+          rid: 4518708561844110070
         m_Child:
           rid: -2
         Id:
@@ -18597,7 +18879,7 @@ MonoBehaviour:
           rid: 4518708555823972971
         TeleportToStart:
           rid: 4518708555823972972
-    - rid: 4518708557767770128
+    - rid: 4518708561844110127
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18606,7 +18888,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213335
+          rid: 4518708561844110071
         m_Child:
           rid: -2
         Id:
@@ -18623,7 +18905,7 @@ MonoBehaviour:
           rid: 4518708555823973045
         TeleportToStart:
           rid: 4518708555823973046
-    - rid: 4518708557767770129
+    - rid: 4518708561844110128
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18632,9 +18914,9 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213336
+          rid: 4518708561844110072
         m_Child:
-          rid: -2
+          rid: 4518708561844110181
         Id:
           rid: 4518708555823973117
         RequiredStoryline:
@@ -18649,7 +18931,33 @@ MonoBehaviour:
           rid: 4518708555823973122
         TeleportToStart:
           rid: 4518708555823973123
-    - rid: 4518708557767770130
+    - rid: 4518708561844110129
+      type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 11939012448281708435
+          m_Value1: 820706865788987437
+        Graph:
+          rid: 8217073036174557566
+        m_Parent:
+          rid: 4518708561844110072
+        m_Child:
+          rid: -2
+        Id:
+          rid: 4518708561844109419
+        RequiredStoryline:
+          rid: 4518708561844109420
+        MinPhase:
+          rid: 4518708561844109549
+        StartLocation:
+          rid: 4518708561844109421
+        DestinationLocation:
+          rid: 4518708561844109422
+        ManualId:
+          rid: 4518708561844109550
+        TeleportToStart:
+          rid: 4518708561844109551
+    - rid: 4518708561844110130
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18658,7 +18966,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213337
+          rid: 4518708561844110073
         m_Child:
           rid: -2
         Id:
@@ -18675,7 +18983,7 @@ MonoBehaviour:
           rid: 4518708555823973202
         TeleportToStart:
           rid: 4518708555823973203
-    - rid: 4518708557767770131
+    - rid: 4518708561844110131
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18684,7 +18992,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213338
+          rid: 4518708561844110074
         m_Child:
           rid: -2
         Id:
@@ -18701,7 +19009,7 @@ MonoBehaviour:
           rid: 4518708555823973285
         TeleportToStart:
           rid: 4518708555823973286
-    - rid: 4518708557767770132
+    - rid: 4518708561844110132
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18710,7 +19018,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213339
+          rid: 4518708561844110075
         m_Child:
           rid: -2
         Id:
@@ -18727,7 +19035,7 @@ MonoBehaviour:
           rid: 4518708555823973371
         TeleportToStart:
           rid: 4518708555823973372
-    - rid: 4518708557767770133
+    - rid: 4518708561844110133
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18736,7 +19044,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213340
+          rid: 4518708561844110076
         m_Child:
           rid: -2
         Id:
@@ -18753,7 +19061,7 @@ MonoBehaviour:
           rid: 4518708555835506772
         TeleportToStart:
           rid: 4518708555835506773
-    - rid: 4518708557767770134
+    - rid: 4518708561844110134
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18762,7 +19070,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213341
+          rid: 4518708561844110077
         m_Child:
           rid: -2
         Id:
@@ -18779,7 +19087,7 @@ MonoBehaviour:
           rid: 4518708555835506864
         TeleportToStart:
           rid: 4518708555835506865
-    - rid: 4518708557767770135
+    - rid: 4518708561844110135
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18788,7 +19096,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213342
+          rid: 4518708561844110078
         m_Child:
           rid: -2
         Id:
@@ -18805,7 +19113,7 @@ MonoBehaviour:
           rid: 4518708555835506959
         TeleportToStart:
           rid: 4518708555835506960
-    - rid: 4518708557767770136
+    - rid: 4518708561844110136
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18814,7 +19122,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213343
+          rid: 4518708561844110079
         m_Child:
           rid: -2
         Id:
@@ -18831,7 +19139,7 @@ MonoBehaviour:
           rid: 4518708555835507057
         TeleportToStart:
           rid: 4518708555835507058
-    - rid: 4518708557767770137
+    - rid: 4518708561844110137
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18840,7 +19148,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213344
+          rid: 4518708561844110080
         m_Child:
           rid: -2
         Id:
@@ -18857,7 +19165,7 @@ MonoBehaviour:
           rid: 4518708557301940357
         TeleportToStart:
           rid: 4518708557301940358
-    - rid: 4518708557767770138
+    - rid: 4518708561844110138
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18866,7 +19174,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213345
+          rid: 4518708561844110081
         m_Child:
           rid: -2
         Id:
@@ -18883,7 +19191,7 @@ MonoBehaviour:
           rid: 4518708557301940608
         TeleportToStart:
           rid: 4518708557301940609
-    - rid: 4518708557767770139
+    - rid: 4518708561844110139
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18892,7 +19200,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213346
+          rid: 4518708561844110082
         m_Child:
           rid: -2
         Id:
@@ -18909,7 +19217,7 @@ MonoBehaviour:
           rid: 4518708557301940862
         TeleportToStart:
           rid: 4518708557301940863
-    - rid: 4518708557767770140
+    - rid: 4518708561844110140
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18918,7 +19226,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213347
+          rid: 4518708561844110083
         m_Child:
           rid: -2
         Id:
@@ -18935,7 +19243,7 @@ MonoBehaviour:
           rid: 4518708557301941119
         TeleportToStart:
           rid: 4518708557301941120
-    - rid: 4518708557767770141
+    - rid: 4518708561844110141
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18944,7 +19252,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213348
+          rid: 4518708561844110084
         m_Child:
           rid: -2
         Id:
@@ -18961,7 +19269,7 @@ MonoBehaviour:
           rid: 4518708557307183235
         TeleportToStart:
           rid: 4518708557307183236
-    - rid: 4518708557767770142
+    - rid: 4518708561844110142
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18970,7 +19278,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213349
+          rid: 4518708561844110085
         m_Child:
           rid: -2
         Id:
@@ -18987,7 +19295,7 @@ MonoBehaviour:
           rid: 4518708557307183498
         TeleportToStart:
           rid: 4518708557307183499
-    - rid: 4518708557767770143
+    - rid: 4518708561844110143
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -18996,7 +19304,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213350
+          rid: 4518708561844110086
         m_Child:
           rid: -2
         Id:
@@ -19013,7 +19321,7 @@ MonoBehaviour:
           rid: 4518708557307183764
         TeleportToStart:
           rid: 4518708557307183765
-    - rid: 4518708557767770144
+    - rid: 4518708561844110144
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19022,7 +19330,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213351
+          rid: 4518708561844110087
         m_Child:
           rid: -2
         Id:
@@ -19039,7 +19347,7 @@ MonoBehaviour:
           rid: 4518708557307184033
         TeleportToStart:
           rid: 4518708557307184034
-    - rid: 4518708557767770145
+    - rid: 4518708561844110145
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19048,7 +19356,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213352
+          rid: 4518708561844110088
         m_Child:
           rid: -2
         Id:
@@ -19065,7 +19373,7 @@ MonoBehaviour:
           rid: 4518708557309542577
         TeleportToStart:
           rid: 4518708557309542578
-    - rid: 4518708557767770146
+    - rid: 4518708561844110146
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19074,7 +19382,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213353
+          rid: 4518708561844110089
         m_Child:
           rid: -2
         Id:
@@ -19091,7 +19399,7 @@ MonoBehaviour:
           rid: 4518708557309542852
         TeleportToStart:
           rid: 4518708557309542853
-    - rid: 4518708557767770147
+    - rid: 4518708561844110147
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19100,7 +19408,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213354
+          rid: 4518708561844110090
         m_Child:
           rid: -2
         Id:
@@ -19117,7 +19425,7 @@ MonoBehaviour:
           rid: 4518708557309543130
         TeleportToStart:
           rid: 4518708557309543131
-    - rid: 4518708557767770148
+    - rid: 4518708561844110148
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19126,7 +19434,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213355
+          rid: 4518708561844110091
         m_Child:
           rid: -2
         Id:
@@ -19143,7 +19451,7 @@ MonoBehaviour:
           rid: 4518708555880334221
         TeleportToStart:
           rid: 4518708555880334222
-    - rid: 4518708557767770149
+    - rid: 4518708561844110149
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19152,7 +19460,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213356
+          rid: 4518708561844110092
         m_Child:
           rid: -2
         Id:
@@ -19169,7 +19477,7 @@ MonoBehaviour:
           rid: 4518708557309543411
         TeleportToStart:
           rid: 4518708557309543412
-    - rid: 4518708557767770150
+    - rid: 4518708561844110150
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19178,7 +19486,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213357
+          rid: 4518708561844110093
         m_Child:
           rid: -2
         Id:
@@ -19195,7 +19503,7 @@ MonoBehaviour:
           rid: 4518708557312688399
         TeleportToStart:
           rid: 4518708557312688400
-    - rid: 4518708557767770151
+    - rid: 4518708561844110151
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19204,7 +19512,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213358
+          rid: 4518708561844110094
         m_Child:
           rid: -2
         Id:
@@ -19221,7 +19529,7 @@ MonoBehaviour:
           rid: 4518708557312688686
         TeleportToStart:
           rid: 4518708557312688687
-    - rid: 4518708557767770152
+    - rid: 4518708561844110152
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19230,7 +19538,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213359
+          rid: 4518708561844110095
         m_Child:
           rid: -2
         Id:
@@ -19247,7 +19555,7 @@ MonoBehaviour:
           rid: 4518708557312688976
         TeleportToStart:
           rid: 4518708557312688977
-    - rid: 4518708557767770153
+    - rid: 4518708561844110153
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19256,7 +19564,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213360
+          rid: 4518708561844110096
         m_Child:
           rid: -2
         Id:
@@ -19273,7 +19581,7 @@ MonoBehaviour:
           rid: 4518708557315047541
         TeleportToStart:
           rid: 4518708557315047542
-    - rid: 4518708557767770154
+    - rid: 4518708561844110154
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19282,7 +19590,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213361
+          rid: 4518708561844110097
         m_Child:
           rid: -2
         Id:
@@ -19299,7 +19607,7 @@ MonoBehaviour:
           rid: 4518708557315047837
         TeleportToStart:
           rid: 4518708557315047838
-    - rid: 4518708557767770155
+    - rid: 4518708561844110155
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19308,7 +19616,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213362
+          rid: 4518708561844110098
         m_Child:
           rid: -2
         Id:
@@ -19325,7 +19633,7 @@ MonoBehaviour:
           rid: 4518708557315048136
         TeleportToStart:
           rid: 4518708557315048137
-    - rid: 4518708557767770156
+    - rid: 4518708561844110156
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19334,7 +19642,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213363
+          rid: 4518708561844110099
         m_Child:
           rid: -2
         Id:
@@ -19351,7 +19659,7 @@ MonoBehaviour:
           rid: 4518708557315048438
         TeleportToStart:
           rid: 4518708557315048439
-    - rid: 4518708557767770157
+    - rid: 4518708561844110157
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19360,7 +19668,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213364
+          rid: 4518708561844110100
         m_Child:
           rid: -2
         Id:
@@ -19377,7 +19685,7 @@ MonoBehaviour:
           rid: 4518708557318979879
         TeleportToStart:
           rid: 4518708557318979880
-    - rid: 4518708557767770158
+    - rid: 4518708561844110158
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19386,7 +19694,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213365
+          rid: 4518708561844110101
         m_Child:
           rid: -2
         Id:
@@ -19403,7 +19711,7 @@ MonoBehaviour:
           rid: 4518708557318980187
         TeleportToStart:
           rid: 4518708557318980188
-    - rid: 4518708557767770159
+    - rid: 4518708561844110159
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19412,7 +19720,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213366
+          rid: 4518708561844110102
         m_Child:
           rid: -2
         Id:
@@ -19429,7 +19737,7 @@ MonoBehaviour:
           rid: 4518708557318980498
         TeleportToStart:
           rid: 4518708557318980499
-    - rid: 4518708557767770160
+    - rid: 4518708561844110160
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19438,7 +19746,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213367
+          rid: 4518708561844110103
         m_Child:
           rid: -2
         Id:
@@ -19455,7 +19763,7 @@ MonoBehaviour:
           rid: 4518708557325271244
         TeleportToStart:
           rid: 4518708557325271245
-    - rid: 4518708557767770161
+    - rid: 4518708561844110161
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19464,7 +19772,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213368
+          rid: 4518708561844110104
         m_Child:
           rid: -2
         Id:
@@ -19481,7 +19789,7 @@ MonoBehaviour:
           rid: 4518708557325271561
         TeleportToStart:
           rid: 4518708557325271562
-    - rid: 4518708557767770162
+    - rid: 4518708561844110162
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19490,7 +19798,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213369
+          rid: 4518708561844110105
         m_Child:
           rid: -2
         Id:
@@ -19507,7 +19815,7 @@ MonoBehaviour:
           rid: 4518708557325271881
         TeleportToStart:
           rid: 4518708557325271882
-    - rid: 4518708557767770163
+    - rid: 4518708561844110163
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19516,7 +19824,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213370
+          rid: 4518708561844110106
         m_Child:
           rid: -2
         Id:
@@ -19533,7 +19841,7 @@ MonoBehaviour:
           rid: 4518708557327106188
         TeleportToStart:
           rid: 4518708557327106189
-    - rid: 4518708557767770164
+    - rid: 4518708561844110164
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19542,7 +19850,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213371
+          rid: 4518708561844110107
         m_Child:
           rid: -2
         Id:
@@ -19559,7 +19867,7 @@ MonoBehaviour:
           rid: 4518708557327106514
         TeleportToStart:
           rid: 4518708557327106515
-    - rid: 4518708557767770165
+    - rid: 4518708561844110165
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19568,7 +19876,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213372
+          rid: 4518708561844110108
         m_Child:
           rid: -2
         Id:
@@ -19585,7 +19893,7 @@ MonoBehaviour:
           rid: 4518708557327106843
         TeleportToStart:
           rid: 4518708557327106844
-    - rid: 4518708557767770166
+    - rid: 4518708561844110166
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19594,7 +19902,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213373
+          rid: 4518708561844110109
         m_Child:
           rid: -2
         Id:
@@ -19611,7 +19919,7 @@ MonoBehaviour:
           rid: 4518708557329989735
         TeleportToStart:
           rid: 4518708557329989736
-    - rid: 4518708557767770167
+    - rid: 4518708561844110167
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19620,7 +19928,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213374
+          rid: 4518708561844110110
         m_Child:
           rid: -2
         Id:
@@ -19637,7 +19945,7 @@ MonoBehaviour:
           rid: 4518708557329990070
         TeleportToStart:
           rid: 4518708557329990071
-    - rid: 4518708557767770168
+    - rid: 4518708561844110168
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19646,7 +19954,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557626213375
+          rid: 4518708561844110111
         m_Child:
           rid: -2
         Id:
@@ -19663,7 +19971,7 @@ MonoBehaviour:
           rid: 4518708557329990408
         TeleportToStart:
           rid: 4518708557329990409
-    - rid: 4518708557767770169
+    - rid: 4518708561844110169
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19672,7 +19980,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770112
+          rid: 4518708561844110112
         m_Child:
           rid: -2
         Id:
@@ -19689,7 +19997,7 @@ MonoBehaviour:
           rid: 4518708557332086877
         TeleportToStart:
           rid: 4518708557332086878
-    - rid: 4518708557767770170
+    - rid: 4518708561844110170
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19698,7 +20006,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770113
+          rid: 4518708561844110113
         m_Child:
           rid: -2
         Id:
@@ -19715,7 +20023,7 @@ MonoBehaviour:
           rid: 4518708557332087221
         TeleportToStart:
           rid: 4518708557332087222
-    - rid: 4518708557767770171
+    - rid: 4518708561844110171
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19724,7 +20032,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770114
+          rid: 4518708561844110114
         m_Child:
           rid: -2
         Id:
@@ -19741,7 +20049,7 @@ MonoBehaviour:
           rid: 4518708557332087568
         TeleportToStart:
           rid: 4518708557332087569
-    - rid: 4518708557767770172
+    - rid: 4518708561844110172
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19750,7 +20058,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770115
+          rid: 4518708561844110115
         m_Child:
           rid: -2
         Id:
@@ -19767,7 +20075,7 @@ MonoBehaviour:
           rid: 4518708557334708334
         TeleportToStart:
           rid: 4518708557334708335
-    - rid: 4518708557767770173
+    - rid: 4518708561844110173
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19776,7 +20084,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770116
+          rid: 4518708561844110116
         m_Child:
           rid: -2
         Id:
@@ -19793,7 +20101,7 @@ MonoBehaviour:
           rid: 4518708557334708687
         TeleportToStart:
           rid: 4518708557334708688
-    - rid: 4518708557767770174
+    - rid: 4518708561844110174
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19802,7 +20110,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770117
+          rid: 4518708561844110117
         m_Child:
           rid: -2
         Id:
@@ -19819,7 +20127,7 @@ MonoBehaviour:
           rid: 4518708557334709043
         TeleportToStart:
           rid: 4518708557334709044
-    - rid: 4518708557767770175
+    - rid: 4518708561844110175
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19828,7 +20136,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770118
+          rid: 4518708561844110118
         m_Child:
           rid: -2
         Id:
@@ -19845,7 +20153,7 @@ MonoBehaviour:
           rid: 4518708557336019098
         TeleportToStart:
           rid: 4518708557336019099
-    - rid: 4518708557767770176
+    - rid: 4518708561844110176
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19854,7 +20162,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770119
+          rid: 4518708561844110119
         m_Child:
           rid: -2
         Id:
@@ -19871,7 +20179,7 @@ MonoBehaviour:
           rid: 4518708557336019460
         TeleportToStart:
           rid: 4518708557336019461
-    - rid: 4518708557767770177
+    - rid: 4518708561844110177
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19880,7 +20188,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770120
+          rid: 4518708561844110120
         m_Child:
           rid: -2
         Id:
@@ -19897,7 +20205,7 @@ MonoBehaviour:
           rid: 4518708557336019825
         TeleportToStart:
           rid: 4518708557336019826
-    - rid: 4518708557767770178
+    - rid: 4518708561844110178
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19906,7 +20214,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770121
+          rid: 4518708561844110121
         m_Child:
           rid: -2
         Id:
@@ -19923,7 +20231,7 @@ MonoBehaviour:
           rid: 4518708557338378465
         TeleportToStart:
           rid: 4518708557338378466
-    - rid: 4518708557767770179
+    - rid: 4518708561844110179
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19932,7 +20240,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770122
+          rid: 4518708561844110122
         m_Child:
           rid: -2
         Id:
@@ -19949,7 +20257,7 @@ MonoBehaviour:
           rid: 4518708557338378836
         TeleportToStart:
           rid: 4518708557338378837
-    - rid: 4518708557767770180
+    - rid: 4518708561844110180
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
         ID:
@@ -19958,7 +20266,7 @@ MonoBehaviour:
         Graph:
           rid: 8217073036174557566
         m_Parent:
-          rid: 4518708557767770123
+          rid: 4518708561844110123
         m_Child:
           rid: -2
         Id:
@@ -19975,6 +20283,39 @@ MonoBehaviour:
           rid: 4518708557338379210
         TeleportToStart:
           rid: 4518708557338379211
+    - rid: 4518708561844110181
+      type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 15205691020983103222
+          m_Value1: 16725312655778306885
+        Graph:
+          rid: 8217073036174557566
+        m_Parent:
+          rid: 4518708561844110128
+        m_Children:
+        - rid: 4518708561844110182
+        m_RegisteredObservers: []
+        ConversationId:
+          rid: 4518708560231923944
+        ConversationObject:
+          rid: 4518708560231924065
+        StorylineIfMissed:
+          rid: 4518708560231924066
+    - rid: 4518708561844110182
+      type: {class: SetStorylineAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 9952199938952403346
+          m_Value1: 9085481992930118769
+        Graph:
+          rid: 8217073036174557566
+        m_Parent:
+          rid: 4518708561844110181
+        Who:
+          rid: 4518708560231924323
+        ToStoryline:
+          rid: 4518708560231924324
     - rid: 8217073036174557566
       type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -19985,10 +20326,10 @@ MonoBehaviour:
         BlackboardReference:
           rid: 8217073036174557567
         BlackboardGroupReferences:
-        - rid: 4518708557626213320
+        - rid: 4518708561844110057
         Root:
-          rid: 4518708557626213321
-        m_VersionTimestamp: 639310442093821669
+          rid: 4518708561844110058
+        m_VersionTimestamp: 639310605316701435
     - rid: 8217073036174557567
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -19999,4 +20340,5 @@ MonoBehaviour:
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 4518708557626213324
+        - rid: 4518708560231923943
+        - rid: 4518708560231923944
