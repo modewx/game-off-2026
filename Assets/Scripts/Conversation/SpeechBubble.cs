@@ -49,6 +49,13 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] float sparkleSize = 18f;
     [SerializeField] float bobHeight = 6f;
     [SerializeField] float pulse = 0.04f;
+    [Header("Timer")]
+    [Tooltip("Bar on top of the bubble that fills while the line lasts.")]
+    [SerializeField] float timerHeight = 6f;
+    [SerializeField] float timerGap = 4f;
+    [SerializeField] Color timerTrackColor = new(0f, 0f, 0f, 0.35f);
+    [SerializeField] Color timerColor = Color.white;
+    [SerializeField] Color shinyTimerColor = new(1f, 0.8f, 0.2f);
 
     private UnityEngine.Sprite baseSprite;
     private Vector3 baseScale;
@@ -57,28 +64,26 @@ public class SpeechBubble : MonoBehaviour
     private Image[] sparkles;
     private Vector2[] sparkleSpots;
     private bool shiny;
+    private Image timerTrack;
+    private Image timerFill;
     private Transform speaker;
     private Vector2 padding;
     private int id;
     private readonly Vector3[] corners = new Vector3[4];
 
-    public float WorldHeight
-    {
-        get
-        {
-            background.rectTransform.GetWorldCorners(corners);
-            return Vector3.Distance(corners[0], corners[1]);
-        }
-    }
+    // From the bottom of the bubble to the top of its timer bar when it shows one.
+    public float WorldHeight => Vector3.Distance(Bottom, Top);
 
     public Vector3 Top
     {
         get
         {
-            background.rectTransform.GetWorldCorners(corners);
+            (TimerShowing ? timerTrack.rectTransform : background.rectTransform).GetWorldCorners(corners);
             return (corners[1] + corners[2]) / 2f;
         }
     }
+
+    private bool TimerShowing => timerTrack != null && timerTrack.gameObject.activeSelf;
 
     public Vector3 Bottom
     {
@@ -159,15 +164,19 @@ public class SpeechBubble : MonoBehaviour
         }
     }
 
+    // The background and, when it shows, the timer bar above it.
     public Rect ScreenRect(Camera cam)
     {
-        background.rectTransform.GetWorldCorners(corners);
         Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
-        foreach (var corner in corners)
+        foreach (var part in TimerShowing ? new[] { background.rectTransform, timerTrack.rectTransform } : new[] { background.rectTransform })
         {
-            Vector2 point = cam.WorldToScreenPoint(corner);
-            min = Vector2.Min(min, point);
-            max = Vector2.Max(max, point);
+            part.GetWorldCorners(corners);
+            foreach (var corner in corners)
+            {
+                Vector2 point = cam.WorldToScreenPoint(corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
         }
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
@@ -198,6 +207,49 @@ public class SpeechBubble : MonoBehaviour
             _ => basicColor
         };
         SetShiny(line.type == BubbleType.CanReply);
+        SetTimer(-1f);
+    }
+
+    // 0 to 1 as the line's time runs out. Negative hides the bar, e.g. for a line that waits for the player.
+    public void SetTimer(float progress)
+    {
+        if (progress < 0f)
+        {
+            if (timerTrack != null) timerTrack.gameObject.SetActive(false);
+            return;
+        }
+        if (timerTrack == null) CreateTimer();
+        timerTrack.gameObject.SetActive(true);
+        timerFill.color = shiny ? shinyTimerColor : timerColor;
+        timerFill.rectTransform.localScale = new Vector3(Mathf.Clamp01(progress), 1f, 1f);
+    }
+
+    // A child of the background, so it follows its size and the shiny bob.
+    private void CreateTimer()
+    {
+        timerTrack = NewImage("Timer", background.transform, timerTrackColor);
+        var track = timerTrack.rectTransform;
+        track.anchorMin = Vector2.up;
+        track.anchorMax = Vector2.one;
+        track.pivot = new Vector2(0.5f, 0f);
+        track.anchoredPosition = new Vector2(0f, timerGap);
+        track.sizeDelta = new Vector2(0f, timerHeight);
+
+        timerFill = NewImage("Fill", track, timerColor);
+        var fill = timerFill.rectTransform;
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = Vector2.one;
+        fill.pivot = new Vector2(0f, 0.5f);
+        fill.sizeDelta = Vector2.zero;
+    }
+
+    private static Image NewImage(string name, Transform parent, Color color)
+    {
+        var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(parent, false);
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
     }
 
     void Update()
@@ -260,11 +312,8 @@ public class SpeechBubble : MonoBehaviour
         sparkleSpots = new Vector2[sparkleCount];
         for (int i = 0; i < sparkleCount; i++)
         {
-            var sparkle = new GameObject("Sparkle", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            sparkle.transform.SetParent(transform, false);
+            var sparkle = NewImage("Sparkle", transform, sparkleColor);
             sparkle.sprite = sparkleSprite;
-            sparkle.color = sparkleColor;
-            sparkle.raycastTarget = false;
             sparkle.rectTransform.sizeDelta = Vector2.one * sparkleSize;
             sparkles[i] = sparkle;
         }

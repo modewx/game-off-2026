@@ -9,6 +9,8 @@ public class ConversationRunner : MonoBehaviour
     [SerializeField] float listenRadius = 3f;
     [Tooltip("Conversation bubbles next to the prefab's size, which idle chatter keeps.")]
     [SerializeField] float dialogueScale = 1.5f;
+    [Tooltip("How long a shiny (CanReply) bubble waits for a song before the conversation goes on. The song menu stops it.")]
+    [SerializeField] float replySeconds = 8f;
     [Tooltip("Prefab with a KeyPrompt on its root. The root sits on top of the bubble or head, so build the icon above it. Empty: a plain Q in text.")]
     [SerializeField] KeyPrompt qPrompt;
     [Tooltip("Same as Q Prompt, for E. Empty: a plain E in text.")]
@@ -160,7 +162,7 @@ public class ConversationRunner : MonoBehaviour
                 turn.lines.Add(line);
             }
             bool devilSpeaks = group.Exists(line => line.type == BubbleType.Devil);
-            bool holds = devilSpeaks || group.Exists(line => line.type == BubbleType.CanReply);
+            bool holds = devilSpeaks; // a CanReply line waits Reply Seconds for the song, then the conversation goes on
             CharacterTime.SetState(devilSpeaks ? TimeState.Frozen : TimeState.Paused, devils.ToArray());
 
             float stepStart = Time.unscaledTime;
@@ -197,7 +199,12 @@ public class ConversationRunner : MonoBehaviour
                     HidePrompts();
                     var devilTurn = turns.Find(t => !t.Waiting && t.Current.type == BubbleType.Devil);
                     menu.Open(listener, devilTurn?.Current.text);
+                    float opened = Time.unscaledTime;
                     while (menu.IsOpen) yield return null;
+                    // The menu stops the clock on the step's lines, so a wrong song doesn't lose the reply to the timer.
+                    float away = Time.unscaledTime - opened;
+                    stepStart += away;
+                    turns.ForEach(t => t.shownAt += away);
                     if (menu.Sang) answered.Add((reply.speaker, reply.text));
                     absorbPressed = interactPressed = spacePressed = false;
                     if (menu.Sang && !Advance(turns, bubbles, shown)) break;
@@ -221,6 +228,7 @@ public class ConversationRunner : MonoBehaviour
                 }
                 absorbPressed = interactPressed = false;
                 ShowPrompts(turns, devilSpeaks, shown, bubbles);
+                ShowTimers(turns, bubbles, devilSpeaks, conversation);
                 yield return null;
             }
         }
@@ -269,8 +277,16 @@ public class ConversationRunner : MonoBehaviour
         turn.shownAt = Time.unscaledTime;
     }
 
-    private static float LineSeconds(ConversationLine line, Conversation conversation) =>
-        line.seconds > 0f ? line.seconds : conversation.secondsSpeaking;
+    private float LineSeconds(ConversationLine line, Conversation conversation) =>
+        line.type == BubbleType.CanReply ? replySeconds : line.seconds > 0f ? line.seconds : conversation.secondsSpeaking;
+
+    // Each speaker's bar fills over its showing line's seconds. A Devil step waits for the player, so it has none.
+    private void ShowTimers(List<Turn> turns, Dictionary<Transform, SpeechBubble> bubbles, bool devilSpeaks, Conversation conversation)
+    {
+        foreach (var turn in turns)
+            if (!turn.Waiting && bubbles.TryGetValue(turn.anchor, out var bubble))
+                bubble.SetTimer(devilSpeaks ? -1f : (Time.unscaledTime - turn.shownAt) / LineSeconds(turn.Current, conversation));
+    }
 
     private void ShowLine(ConversationLine line, Transform anchor, Dictionary<Transform, SpeechBubble> bubbles)
     {
