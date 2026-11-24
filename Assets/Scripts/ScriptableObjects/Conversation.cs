@@ -49,7 +49,8 @@ public class Conversation : ScriptableObject
     public Role speaker = Role.Default;
     public float secondsSpeaking = 2.5f;
     public List<ConversationLine> lines = new();
-    public string missedStoryline = "";  // set on every speaker if they don't all arrive before the entry's hours end; empty: "Missed_<id>"
+    // Set on every speaker if its NPC doesn't reach the entry's destination, or they don't all arrive, before the entry's hours end. Empty: nothing.
+    public StorylineAsset storylineIfMissed;
 
     [NonSerialized] private int m_LineCount = -1;
 

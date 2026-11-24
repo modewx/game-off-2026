@@ -90,6 +90,9 @@ public class Chatter
     public Role owner;
     public List<StateCondition> conditions;
     public AutomaticConversation phase;
+
+    // An empty Say Auto with Mode Replace: never said, it only makes an entry with no chatter cut the previous chatter.
+    public bool FlagOnly => phase.lines == null || phase.lines.Count == 0;
 }
 
 public class InvalidSong
@@ -107,13 +110,13 @@ public class SongEffect
     public StateEffect effect;
 }
 
-// How a Say Auto under On Song changes the NPC's chatter when it hears the song.
+// How a Say Auto joins what the NPC is saying: under On Song when it hears the song, anywhere else when its entry begins.
 [BlackboardEnum]
 public enum AutoSayMode
 {
-    Reply,       // said Loop Times times (once if -1), then the chatter before it carries on
-    Replace,     // said instead of the current chatter
-    InsertAfter, // added after the current chatter's lines, looping with this Say Auto's settings
+    Reply,       // said first, then the chatter before it carries on (under On Song: said Loop Times times, once if -1)
+    Replace,     // said instead of the current chatter, which stops
+    InsertAfter, // after the current chatter (under On Song: added after its lines, looping with this Say Auto's settings)
 }
 
 public class SongChatter
@@ -124,4 +127,41 @@ public class SongChatter
     public List<StateCondition> conditions;
     public AutomaticConversation phase;
     public AutoSayMode mode;
+}
+
+// A Set State or Set Storyline under a Conversation Interaction, applied when that interaction's wait ends.
+public class DelayedEffect
+{
+    public List<StateCondition> conditions;
+    public StateEffect effect;
+}
+
+// A Say Auto under a Conversation Interaction whose lines end (Loop Times above 0) and whose Wait Timeout isn't 0.
+public class ChatterWait
+{
+    public Chatter chatter;
+    public float timeout; // seconds it may hold the wait once only limited Say Autos are left; -1: until its last line
+    public bool started;
+    public bool finished;
+    public bool skipped;
+}
+
+// What the Set nodes under a Conversation Interaction wait for: the player hearing its conversation for the first time,
+// and its Say Autos that end. At the latest they apply when the entry's hours end, if the conversation was heard.
+public class InteractionWait
+{
+    public Role owner;
+    public string entryId;
+    public int startHour;
+    public int endHour;
+    public Conversation conversation; // null: only Say Autos
+    public readonly List<DelayedEffect> effects = new();
+    public readonly List<ChatterWait> chatter = new();
+    public bool active; // the NPC has followed the entry
+    public bool heard;
+    public bool done;
+    public float idleSeconds; // how long only Say Autos that haven't started have been left
+
+    public bool HoursEnded(int hour) => hour == AdvancingClock.DayOver || hour >= endHour;
+    public string Name => conversation != null ? conversation.name.Replace("(Clone)", "") : $"{entryId}'s Say Auto";
 }

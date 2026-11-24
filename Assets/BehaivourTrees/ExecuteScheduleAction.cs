@@ -56,12 +56,16 @@ public partial class ExecuteScheduleAction : StateAction
 
     protected override Status OnUpdate()
     {
-        if (m_Step != Step.WaitingForEntry && !IsStillCurrent())
+        // Only the entry's hours running out while it's still walking there, or waiting for the other speakers, is a missed
+        // conversation; a storyline change just replaces the entry. Checked before the next entry is picked, so the missed
+        // storyline picks it.
+        bool stillGoing = (m_Step == Step.Walking && m_Entry.target != null) || m_Step == Step.WaitingForSpeakers;
+        if (stillGoing && !m_Entry.Covers(m_Schedule.GetCurrentHour()))
         {
-            // Only the entry's hours running out is a missed meeting; a storyline change just replaces the entry.
-            if (m_Step == Step.WaitingForSpeakers && !m_Entry.Covers(m_Schedule.GetCurrentHour())) MissMeeting();
+            MissMeeting();
             return Status.Success;
         }
+        if (m_Step != Step.WaitingForEntry && !IsStillCurrent()) return Status.Success;
 
         switch (m_Step)
         {
@@ -175,20 +179,20 @@ public partial class ExecuteScheduleAction : StateAction
         NpcWorld.Instance.TryGetNpc(role, out InternalState npc)
         && Vector3.Distance(npc.transform.position, GameObject.transform.position) <= NpcWorld.MeetingRadius;
 
+    // Sets Storyline If Missed on this NPC and the conversation's other speakers, if it's set and nobody heard it after all.
     private void MissMeeting()
     {
         Conversation conversation = m_Entry.conversation;
-        string storyline = !string.IsNullOrWhiteSpace(conversation.missedStoryline) ? conversation.missedStoryline
-            : !string.IsNullOrWhiteSpace(conversation.id) ? $"Missed_{conversation.id}" : null;
-        if (storyline == null)
-        {
-            LogFailure("Speakers didn't arrive, but the conversation has no ConversationId or Storyline If Missed to set.");
-            return;
-        }
+        if (conversation == null || NpcWorld.Instance.HasHeard(conversation)) return;
+        string why = m_Step == Step.Walking ? $"didn't reach {m_Entry.target.name}" : "the other speakers didn't arrive";
+        StorylineAsset missed = conversation.storylineIfMissed;
+        NpcWorld.Trace($"{m_Schedule.role} missed \"{conversation.name.Replace("(Clone)", "")}\": {why}"
+                       + (missed != null ? $", so it's set to {missed.Id}" : "; it has no Storyline If Missed"));
+        if (missed == null) return;
 
-        var effect = new StateEffect { who = Role.Default, pattern = new StatePattern { storyline = storyline } };
+        var effect = new StateEffect { who = Role.Default, pattern = new StatePattern { storyline = missed.Id } };
         NpcWorld.Instance.Apply(m_Schedule.role, effect);
-        foreach (Role other in m_OtherSpeakers) NpcWorld.Instance.Apply(other, effect);
+        foreach (Role other in NpcWorld.OtherSpeakers(conversation, m_Schedule.role)) NpcWorld.Instance.Apply(other, effect);
     }
 
     private Status UpdateTalking()

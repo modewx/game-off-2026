@@ -12,6 +12,9 @@ public partial class SetStateAction : StateAction
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
+    // On: under a Conversation Interaction, applies once the player has heard it and its Say Autos have ended.
+    // Off: applies when the graph starts.
+    [SerializeReference] public BlackboardVariable<bool> WaitForInteraction = new(true);
 
     protected override Status OnStart()
     {
@@ -33,18 +36,21 @@ public partial class SetStateAction : StateAction
         };
         if (effect.pattern.Count == 0) LogFailure("Set State has no values set, so it changes nothing.");
 
-        Register(this, State.data.characterRole, effect);
+        Register(this, State.data.characterRole, effect, WaitForInteraction.ValueOrDefault(true));
         return Status.Success;
     }
 
-    // Under On Song it becomes a reaction to that song; anywhere else it sets the starting state now.
-    internal static void Register(Node node, Role owner, StateEffect effect)
+    // Under On Song it becomes a reaction to that song; under a Conversation Interaction it waits for that interaction
+    // (unless waitForInteraction is off); anywhere else it sets the starting state now.
+    internal static void Register(Node node, Role owner, StateEffect effect, bool waitForInteraction)
     {
         var conditions = NodeContext.AllAbove<WhenModifier>(node).ConvertAll(w => w.Condition);
         OnSongModifier onSong = NodeContext.FindAbove<OnSongModifier>(node);
         if (onSong == null)
         {
-            if (NpcWorld.Instance.Holds(owner, conditions)) NpcWorld.Instance.Apply(owner, effect);
+            ConversationInteractionModifier interaction = waitForInteraction ? NodeContext.FindAbove<ConversationInteractionModifier>(node) : null;
+            if (interaction != null) interaction.AddDelayedEffect(new DelayedEffect { conditions = conditions, effect = effect });
+            else if (NpcWorld.Instance.Holds(owner, conditions)) NpcWorld.Instance.Apply(owner, effect);
             return;
         }
 
