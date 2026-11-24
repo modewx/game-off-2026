@@ -28,6 +28,12 @@ public class FireEffectHandler : IEffectHandler
     public float runDurationMinSeconds = 0.4f;
     public float runDurationMaxSeconds = 1.2f;
 
+    public float moveSpeedMultiplyerMin = 1.35f;
+    public float moveSpeedMultiplyerMax = 1.65f;
+
+    public bool autoTriggerRunOnMaxEffect = false;
+    private float prevMoveSpeed;
+
     
     private bool exitedFire;
 
@@ -43,6 +49,10 @@ public class FireEffectHandler : IEffectHandler
 
     private List<int> fireIndices = new();
 
+    private int firesTurnedOn = 0;
+
+    private bool triggeredRun = false;
+
    
 
     public FireEffectHandler()
@@ -51,10 +61,14 @@ public class FireEffectHandler : IEffectHandler
 
     public void Start(EffectData effectData)
     {
+        prevMoveSpeed = characterMovement.moveSpeed;
         runDurationSeconds = UnityEngine.Random.Range(runDurationMinSeconds, runDurationMaxSeconds);
         totalEffectTimerSeconds = 0.0f;
+        firesTurnedOn = 0;
+        runTimerSeconds = 0.0f;
         runTimerSeconds = runDurationSeconds;
         this.effectData = effectData;
+        triggeredRun = false;
 
         exitedFire = false;
        
@@ -71,6 +85,7 @@ public class FireEffectHandler : IEffectHandler
             int randomIndex = UnityEngine.Random.Range(0, i + 1);
             (fireIndices[i], fireIndices[randomIndex]) = (fireIndices[randomIndex], fireIndices[i]);
         }
+        firesTurnedOn = 1;
         fires[fireIndices[0]].gameObject.SetActive(true);
 
         // Debug.Log($" ----- Turned on {fires[fireIndices[0]].gameObject.name}, len {fires.Count}");
@@ -81,6 +96,7 @@ public class FireEffectHandler : IEffectHandler
     public void End()
     {
         playerInput.EnableControls(true);
+        characterMovement.moveSpeed = prevMoveSpeed;
         characterMovement.ApplyMoveDirection(Vector2.zero);
 
         characterMovement.running = false;
@@ -93,6 +109,14 @@ public class FireEffectHandler : IEffectHandler
     public void Update(EffectTimer timer)
     {
         totalEffectTimerSeconds += Time.deltaTime;
+        if (autoTriggerRunOnMaxEffect && !triggeredRun && totalEffectTimerSeconds-Time.deltaTime > timer.duration)
+        {
+            ExitEffectArea();
+            
+            // var moveVec = new Vector2(UnityEngine.Random.Range(-1.0f, 1.0f), UnityEngine.Random.Range(-1.0f, 1.0f)).normalized;
+            // characterMovement.ApplyMoveDirection(moveVec);
+            // characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
+        } 
         if (exitedFire)
         {
 
@@ -105,9 +129,10 @@ public class FireEffectHandler : IEffectHandler
                 // Debug.Log($"------ Last Player Move {lastPlayerMove}");
                 var prob = UnityEngine.Random.value;
 
-                if (prob <= 0.1f)
+                if (prob <= 0.1f || ( autoTriggerRunOnMaxEffect && !triggeredRun))
                 {
                     moveVec = new Vector2(UnityEngine.Random.Range(-1.0f, 1.0f), UnityEngine.Random.Range(-1.0f, 1.0f)).normalized;
+                    triggeredRun = true;
                 }
                 else
                 {
@@ -121,39 +146,50 @@ public class FireEffectHandler : IEffectHandler
 
 
             var t = (timer.duration - timer.currentTimerSeconds) / effectData.maxDuration;
-            int fireToTurnOff = Mathf.FloorToInt(Mathf.Lerp(fires.Count / 1.0f, 0.0f, t));
+            int fireToTurnOff = Mathf.FloorToInt(Mathf.Lerp((firesTurnedOn) / 1.0f, 0.0f, t));
+
             // Debug.Log($"-------- firesToTurnOFF {fireToTurnOff} timer.duration {timer.duration} timer.currentTimerSeconds {timer.currentTimerSeconds} timer.duration - timer.currentTimerSeconds {timer.duration - timer.currentTimerSeconds} t {t}");
 
             if (fireToTurnOff > 0)
             {
-                fires[fireIndices[fireToTurnOff-1]].gameObject.SetActive(false);
+                fires[fireIndices[fireToTurnOff - 1]].gameObject.SetActive(false);
             }
             // for (var i = firesToTurnOff - 1; i > 0; i--)
-                // {
-                //     fires[fireIndices[i]].gameObject.SetActive(false);
+            // {
+            //     fires[fireIndices[i]].gameObject.SetActive(false);
 
-                // }
+            // }
 
 
 
-                // characterMovement.SetSpeed(characterMovement.moveSpeed * characterMovement.runMultiplyer);
-            }
-            else
-            {
+            // characterMovement.SetSpeed(characterMovement.moveSpeed * characterMovement.runMultiplyer);
+        }
+        else
+        {
 
-                int firesToTurn = Mathf.FloorToInt(Mathf.Lerp(1.0f, fires.Count / 1.0f, (totalEffectTimerSeconds) / timer.duration));
-                // Debug.Log($"-------- firesToTurn {firesToTurn} timer.currentTimerSeconds {totalEffectTimerSeconds} {timer.duration} {totalEffectTimerSeconds / timer.duration}");
+            int fireToTurn = Mathf.FloorToInt(Mathf.Lerp(0.0f, (fires.Count - 1.0f) / 1.0f, (totalEffectTimerSeconds) / timer.duration));
 
-                for (var i = 0; i < firesToTurn; i++)
-                {
-                    if (!fires[fireIndices[i]].activeSelf)
-                    {
-                        // Debug.Log($"-------- Activating fire {i}");
-                        fires[fireIndices[i]].gameObject.SetActive(true);
-                    }
-                }
+            firesTurnedOn = fireToTurn + 1;
 
-            }
+            fires[fireIndices[fireToTurn]].gameObject.SetActive(true);
+
+            float moveSpeedMultFactor = (moveSpeedMultiplyerMax - moveSpeedMultiplyerMin) / ((fires.Count - 1) / 1.0f);
+
+            float speedMult = moveSpeedMultiplyerMin + moveSpeedMultFactor * fireToTurn;
+            characterMovement.SetSpeed(prevMoveSpeed * speedMult);
+            // Debug.Log($"--------- Speed mult {speedMult}");
+            // Debug.Log($"-------- firesToTurn {firesToTurn} timer.currentTimerSeconds {totalEffectTimerSeconds} {timer.duration} {totalEffectTimerSeconds / timer.duration}");
+
+            // for (var i = 0; i < fireToTurn; i++)
+            // {
+            // if (!fires[fireIndices[fireToTurn]].activeSelf)
+            // {
+            // Debug.Log($"-------- Activating fire {i}");
+            // fires[fireIndices[fireToTurn]].gameObject.SetActive(true);
+            //     }
+            // }
+
+        }
 
     }
 
@@ -161,7 +197,8 @@ public class FireEffectHandler : IEffectHandler
     {
         exitedFire = true;
         playerInput.EnableControls(false);
-        characterMovement.running = true; 
+        characterMovement.running = true;
+        characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
         // characterObject.GetComponent<
     }
 }
