@@ -7,49 +7,46 @@ using UnityEngine.AI;
 using Action = Unity.Behavior.Action;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Execute Schedule", story: "Execute schedule speaking with [Bubble]", category: "Action", id: "cf13556a043e4f66b69ab7de0e8622c6")]
+[NodeDescription(name: "Execute Schedule", story: "Execute schedule", category: "Action", id: "cf13556a043e4f66b69ab7de0e8622c6")]
 public partial class ExecuteScheduleAction : StateAction
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Bubble;
     // On: arrived within the agent's radius of the target, even while repathing, so NPCs sent to the same spot don't push each other forever.
     [SerializeReference] public BlackboardVariable<bool> UseNavmeshAgentRadiusToDetermineArrive = new(true);
-    // On: the NPC says its conversation by itself on arrival. Off: it only plays when the player listens.
-    [SerializeReference] public BlackboardVariable<bool> SayLinesOnArrival = new(false);
-    // Master switch for teleporting. On: an entry with Teleport To Start on places the NPC at its Start Location.
-    // Off: no entry teleports, and the NPC sets off from wherever it is.
-    [SerializeReference] public BlackboardVariable<bool> TeleportToStartLocation = new(true);
+    // Which roles don't walk on the NavMesh but are placed exactly at their Start Location and Destination, e.g. the Devil.
+    // Empty: every NPC walks.
+    [SerializeReference] public BlackboardVariable<NpcNavMeshSettings> NavMeshSettings;
 
-    private const float k_DefaultLineSeconds = 2.5f;
     private const float k_ArriveTolerance = 0.1f;
     private const float k_ArriveRadiusEpsilon = 0.1f;
     private const float k_StoppedSpeed = 0.05f;
 
-    private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, Talking, Interacting }
+    private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, Interacting }
 
     private NpcSchedule m_Schedule;
     private NavMeshAgent m_Agent;
+    private bool m_UseNavMesh;
     private ScheduleEntry m_Entry;
     private Step m_Step;
-    private int m_NextLine;
-    private float m_LineTimeLeft;
-    private SpeechBubble m_Bubble;
     private List<Role> m_OtherSpeakers;
 
     protected override Status OnStart()
     {
         m_Step = Step.WaitingForEntry;
 
-        if (!GameObject.TryGetComponent(out m_Schedule) || !GameObject.TryGetComponent(out m_Agent))
+        if (!GameObject.TryGetComponent(out m_Schedule))
         {
-            LogFailure("Execute Schedule needs an NpcSchedule and a NavMeshAgent on the agent.", isError: true);
+            LogFailure("Execute Schedule needs an NpcSchedule on the agent.", isError: true);
             return Status.Failure;
         }
-        if (Bubble.ValueOrDefault() == null || !Bubble.ValueOrDefault().TryGetComponent<SpeechBubble>(out _))
+        NpcNavMeshSettings settings = NavMeshSettings.ValueOrDefault();
+        m_UseNavMesh = settings == null || settings.UsesNavMesh(m_Schedule.role);
+        bool hasAgent = GameObject.TryGetComponent(out m_Agent);
+        if (m_UseNavMesh && !hasAgent)
         {
-            LogFailure("Execute Schedule needs the SpeechBubble prefab in Bubble.", isError: true);
+            LogFailure($"Execute Schedule needs a NavMeshAgent on the agent, unless its NavMesh Settings list {m_Schedule.role}.", isError: true);
             return Status.Failure;
         }
-        m_Schedule.teleportsToStart = TeleportToStartLocation.ValueOrDefault(true); // the meeting check reads it
+        if (hasAgent) m_Agent.enabled = m_UseNavMesh;
 
         return OnUpdate();
     }
@@ -76,31 +73,38 @@ public partial class ExecuteScheduleAction : StateAction
                 return UpdateWalking();
             case Step.WaitingForSpeakers:
                 return UpdateWaitingForSpeakers();
-            case Step.Talking:
-                return UpdateTalking();
             default:
-                // Stays at the target, ready to interact, until the schedule entry ends.
+                // Stays at the target, ready to interact, until the schedule entry ends. After a switch to another rule with
+                // this same entry, which NpcWorld marks as not ready, it's ready and arrived again.
+                if (State != null) State.data.interactState = InteractState.ReadyToInteract;
+                MarkArrived();
                 return Status.Running;
         }
     }
 
     protected override void OnEnd()
     {
-        HideBubble();
-        SetChatterMuted(false);
         if (m_Step == Step.Walking && m_Agent != null && m_Agent.isOnNavMesh) m_Agent.ResetPath();
         SetModes(NavigationState.Idle, InteractState.NoInteract);
     }
 
     private bool StartWalking()
     {
+        if (!m_UseNavMesh)
+        {
+            if (m_Entry.start != null && m_Entry.teleportToStart) GameObject.transform.position = m_Entry.start.transform.position;
+            if (m_Entry.target != null) GameObject.transform.position = m_Entry.target.transform.position;
+            m_Step = Step.Walking;
+            SetModes(NavigationState.Idle, InteractState.NoInteract);
+            return true;
+        }
         if (!m_Agent.isActiveAndEnabled || !m_Agent.isOnNavMesh)
         {
             LogFailure("NavMeshAgent is not on a NavMesh.", isError: true);
             return false;
         }
 
-        if (m_Entry.start != null && m_Entry.teleportToStart && m_Schedule.teleportsToStart && !AtStart()
+        if (m_Entry.start != null && m_Entry.teleportToStart && !AtStart()
             && !m_Agent.Warp(m_Entry.start.transform.position))
             LogFailure($"Couldn't teleport to {m_Entry.start.name}: it isn't near the NavMesh.");
         m_Step = Step.Walking;
@@ -118,7 +122,7 @@ public partial class ExecuteScheduleAction : StateAction
 
     private Status UpdateWalking()
     {
-        if (m_Entry.target != null && !(ArriveWithinRadius && NearTarget()))
+        if (m_UseNavMesh && m_Entry.target != null && !(ArriveWithinRadius && NearTarget()))
         {
             if (m_Agent.pathPending) return Status.Running;
             if (m_Agent.pathStatus == NavMeshPathStatus.PathInvalid)
@@ -129,6 +133,7 @@ public partial class ExecuteScheduleAction : StateAction
             if (!PathFinished() && !NearTarget()) return Status.Running;
         }
 
+        MarkArrived();
         m_OtherSpeakers = NpcWorld.OtherSpeakers(m_Entry.conversation, m_Schedule.role);
         if (m_OtherSpeakers.Count > 0)
         {
@@ -136,15 +141,11 @@ public partial class ExecuteScheduleAction : StateAction
             SetModes(NavigationState.Idle, InteractState.NoInteract);
             return UpdateWaitingForSpeakers();
         }
-        if (!SayLinesOnArrival.ValueOrDefault()) return FinishTalking();
-
-        // Not interactable until the arrival lines are done, so songs answer a finished conversation.
-        m_Step = Step.Talking;
-        m_NextLine = 0;
-        SetModes(NavigationState.Idle, InteractState.NoInteract);
-        SetChatterMuted(true);
-        return ShowNextLine() ? Status.Running : FinishTalking();
+        return BecomeReady();
     }
+
+    // Say Autos set to start On Arrival start now (see AutomaticChatter).
+    private void MarkArrived() => m_Schedule.arrivedOn = State != null ? State.data.routine : null;
 
     // Also true at the end of a partial path, when the target itself can't be reached.
     private bool PathFinished() =>
@@ -170,10 +171,10 @@ public partial class ExecuteScheduleAction : StateAction
 
     private bool ArriveWithinRadius => UseNavmeshAgentRadiusToDetermineArrive.ValueOrDefault(true);
 
-    // A conversation with other speakers isn't played on arrival; it plays when the player listens, once everyone is here.
-    // If they aren't all here before the entry's hours end, the meeting is missed (see OnUpdate).
+    // A conversation with other speakers plays when the player listens, once everyone is here. If they aren't all here
+    // before the entry's hours end, the meeting is missed (see OnUpdate).
     private Status UpdateWaitingForSpeakers() =>
-        m_OtherSpeakers.TrueForAll(IsNearby) ? FinishTalking() : Status.Running;
+        m_OtherSpeakers.TrueForAll(IsNearby) ? BecomeReady() : Status.Running;
 
     private bool IsNearby(Role role) =>
         NpcWorld.Instance.TryGetNpc(role, out InternalState npc)
@@ -195,49 +196,11 @@ public partial class ExecuteScheduleAction : StateAction
         foreach (Role other in NpcWorld.OtherSpeakers(conversation, m_Schedule.role)) NpcWorld.Instance.Apply(other, effect);
     }
 
-    private Status UpdateTalking()
+    private Status BecomeReady()
     {
-        m_LineTimeLeft -= Time.deltaTime;
-        if (m_LineTimeLeft > 0f || ShowNextLine()) return Status.Running;
-        return FinishTalking();
-    }
-
-    private Status FinishTalking()
-    {
-        HideBubble();
-        SetChatterMuted(false);
         m_Step = Step.Interacting;
         SetModes(NavigationState.Idle, InteractState.ReadyToInteract);
         return Status.Running;
-    }
-
-    private bool ShowNextLine()
-    {
-        List<ConversationLine> lines = m_Entry.conversation != null ? m_Entry.conversation.lines : null;
-        if (lines == null) return false;
-        while (m_NextLine < lines.Count && !lines[m_NextLine].Applies) m_NextLine++;
-        if (m_NextLine >= lines.Count) return false;
-
-        ConversationLine line = lines[m_NextLine++];
-        if (m_Bubble == null) m_Bubble = UnityEngine.Object.Instantiate(Bubble.ValueOrDefault()).GetComponent<SpeechBubble>();
-        Transform speaker = NpcWorld.Instance.TryGetNpc(line.speaker, out InternalState npc) ? npc.transform : GameObject.transform;
-        m_Bubble.PlaceAbove(speaker);
-        m_Bubble.Show(line);
-        NpcWorld.Trace($"{m_Schedule.role} shows \"{line.text}\"");
-        m_LineTimeLeft = line.seconds > 0f ? line.seconds : k_DefaultLineSeconds;
-        return true;
-    }
-
-    // Auto Says chatter would overlap the conversation's own bubble.
-    private void SetChatterMuted(bool muted)
-    {
-        if (GameObject != null && GameObject.TryGetComponent(out AutomaticChatter chatter)) chatter.Muted = muted;
-    }
-
-    private void HideBubble()
-    {
-        if (m_Bubble != null) UnityEngine.Object.Destroy(m_Bubble.gameObject);
-        m_Bubble = null;
     }
 
     private bool TryGetCurrentEntry(out ScheduleEntry entry) =>

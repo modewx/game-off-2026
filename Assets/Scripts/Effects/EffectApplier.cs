@@ -28,13 +28,13 @@ public class FireEffectHandler : IEffectHandler
     public float runDurationMinSeconds = 0.4f;
     public float runDurationMaxSeconds = 1.2f;
 
-    public float moveSpeedMultiplyerMin = 1.35f;
-    public float moveSpeedMultiplyerMax = 1.65f;
+    public float moveSpeedMultiplyerMin = 1.05f;
+    public float moveSpeedMultiplyerMax = 1.35f;
 
     public bool autoTriggerRunOnMaxEffect = false;
     private float prevMoveSpeed;
 
-    
+
     private bool exitedFire;
 
     private float runTimerSeconds = 0.0f;
@@ -53,7 +53,7 @@ public class FireEffectHandler : IEffectHandler
 
     private bool triggeredRun = false;
 
-   
+
 
     public FireEffectHandler()
     {
@@ -71,9 +71,9 @@ public class FireEffectHandler : IEffectHandler
         triggeredRun = false;
 
         exitedFire = false;
-       
 
- 
+
+
         fires = fireGO.GetGameObjectsInImmediateChildren();
         //  Debug.Log($"----- Fire ON {fireGO.name}, fires count {fires.Count}");
         // var index = UnityEngine.Random.Range(0, fires.Length);
@@ -92,7 +92,7 @@ public class FireEffectHandler : IEffectHandler
         // Debug.Log("")
         // fires[index].gameObject.SetActive(true);
     }
-    
+
     public void End()
     {
         playerInput.EnableControls(true);
@@ -109,14 +109,14 @@ public class FireEffectHandler : IEffectHandler
     public void Update(EffectTimer timer)
     {
         totalEffectTimerSeconds += Time.deltaTime;
-        if (autoTriggerRunOnMaxEffect && !triggeredRun && totalEffectTimerSeconds-Time.deltaTime > timer.duration)
+        if (autoTriggerRunOnMaxEffect && !triggeredRun && totalEffectTimerSeconds - Time.deltaTime > timer.duration)
         {
             ExitEffectArea();
-            
+
             // var moveVec = new Vector2(UnityEngine.Random.Range(-1.0f, 1.0f), UnityEngine.Random.Range(-1.0f, 1.0f)).normalized;
             // characterMovement.ApplyMoveDirection(moveVec);
             // characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
-        } 
+        }
         if (exitedFire)
         {
 
@@ -129,7 +129,7 @@ public class FireEffectHandler : IEffectHandler
                 // Debug.Log($"------ Last Player Move {lastPlayerMove}");
                 var prob = UnityEngine.Random.value;
 
-                if (prob <= 0.1f || ( autoTriggerRunOnMaxEffect && !triggeredRun))
+                if (prob <= 0.1f || (autoTriggerRunOnMaxEffect && !triggeredRun))
                 {
                     moveVec = new Vector2(UnityEngine.Random.Range(-1.0f, 1.0f), UnityEngine.Random.Range(-1.0f, 1.0f)).normalized;
                     triggeredRun = true;
@@ -201,6 +201,8 @@ public class FireEffectHandler : IEffectHandler
         characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
         // characterObject.GetComponent<
     }
+    
+    // public float Rev() {}
 }
 
 public class EffectApplier : MonoBehaviour
@@ -214,7 +216,17 @@ public class EffectApplier : MonoBehaviour
     private Dictionary<EffectType, IEffectHandler> effectHandlers;
 
 
-    private FireEffectHandler fireEffect;
+    // How long the effect lasts now, in seconds grows when player is in
+    public float Strength(EffectType type) =>
+        timers.TryGetValue(type, out EffectTimer timer) && timer.currentTimerSeconds <= timer.duration ? timer.duration : 0f;
+
+    public float TimeRunning(EffectType type) =>
+        timers.TryGetValue(type, out EffectTimer timer) && timer.currentTimerSeconds <= Time.deltaTime ? 0f : timer.currentTimerSeconds;
+
+
+    // public float Strength(EffectType type) =>
+    //     timers.TryGetValue(type, out EffectTimer timer) && timer.currentTimerSeconds <= timer.duration ? timer.duration : 0f;
+
     void Awake()
     {
         fireParent = transform.Find("Fires")?.gameObject;

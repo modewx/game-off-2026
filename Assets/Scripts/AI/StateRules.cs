@@ -11,6 +11,24 @@ public enum OptionalBool
     True,
 }
 
+[BlackboardEnum]
+public enum NumberCompare
+{
+    Is,
+    AtLeast,
+    Below,
+}
+
+public static class NumberCompareExtensions
+{
+    public static bool Holds(this NumberCompare compare, float value, float to) => compare switch
+    {
+        NumberCompare.AtLeast => value >= to,
+        NumberCompare.Below => value < to,
+        _ => value == to,
+    };
+}
+
 // Only fields with a value are part of the pattern: NoValue and empty text are ignored.
 [Serializable]
 public struct StatePattern
@@ -21,15 +39,51 @@ public struct StatePattern
     public string cameFrom;
     public string storyline;
     public string previousStoryline;
+    public FactAsset fact;
+    public NumberCompare factCompare; // how a condition compares it; an effect just sets it
+    public float factValue;
 
     public bool HasStoryline => Has(storyline);
     public bool HasPreviousStoryline => Has(previousStoryline);
+    public bool HasFact => fact != null;
 
     public int Count =>
         (emotion != EmotionalState.NoValue ? 1 : 0) + (shifgrethorBroken != OptionalBool.NoValue ? 1 : 0)
-        + (Has(routine) ? 1 : 0) + (Has(cameFrom) ? 1 : 0) + (HasStoryline ? 1 : 0) + (HasPreviousStoryline ? 1 : 0);
+        + (Has(routine) ? 1 : 0) + (Has(cameFrom) ? 1 : 0) + (HasStoryline ? 1 : 0) + (HasPreviousStoryline ? 1 : 0)
+        + (HasFact ? 1 : 0);
 
     public InternalStateData ApplyTo(InternalStateData state)
+    {
+        state = ApplyValues(state);
+        if (HasFact)
+        {
+            // A new list: state copies share the old one.
+            var facts = state.facts != null ? new List<Fact>(state.facts) : new List<Fact>();
+            string key = fact.Id;
+            int at = facts.FindIndex(f => f.key == key);
+            if (at >= 0) facts[at] = new Fact { key = key, value = factValue };
+            else facts.Add(new Fact { key = key, value = factValue });
+            state.facts = facts;
+        }
+        return state;
+    }
+
+    // The copy differs only in fields with a value, so equal means every one of them matches.
+    public bool Matches(InternalStateData state) =>
+        ApplyValues(state).Equals(state) && (!HasFact || factCompare.Holds(FactOf(state, fact), factValue));
+
+    // Its Default until something sets it.
+    public static float FactOf(InternalStateData state, FactAsset fact)
+    {
+        if (state.facts != null)
+        {
+            foreach (Fact known in state.facts)
+                if (known.key == fact.Id) return known.value;
+        }
+        return fact.Default;
+    }
+
+    private InternalStateData ApplyValues(InternalStateData state)
     {
         if (emotion != EmotionalState.NoValue) state.variableDeFelicidad = emotion;
         if (shifgrethorBroken != OptionalBool.NoValue) state.shifgrethorBroken = shifgrethorBroken == OptionalBool.True;
@@ -44,9 +98,6 @@ public struct StatePattern
         return state;
     }
 
-    // The copy differs only in fields with a value, so equal means every one of them matches.
-    public bool Matches(InternalStateData state) => ApplyTo(state).Equals(state);
-
     public override string ToString()
     {
         var parts = new List<string>();
@@ -56,6 +107,7 @@ public struct StatePattern
         if (Has(cameFrom)) parts.Add($"CameFrom = {cameFrom}");
         if (HasStoryline) parts.Add($"Storyline = {storyline}");
         if (HasPreviousStoryline) parts.Add($"PreviousStoryline = {previousStoryline}");
+        if (HasFact) parts.Add($"Fact {fact.Id} {(factCompare == NumberCompare.Is ? "=" : factCompare.ToString())} {fact.Format(factValue)}");
         return string.Join(", ", parts);
     }
 
@@ -68,6 +120,10 @@ public struct StateCondition
     public Role who; // Default = the NPC that owns the rule
     public bool negate;
     public StatePattern pattern;
+    [NonSerialized] public PlayerCondition player; // from a When Player or On Player: checked instead of the pattern, from who
+
+    public int Count => pattern.Count + (player != null ? 1 : 0);
+    public override string ToString() => (negate ? "not " : "") + (player != null ? player.ToString() : pattern.ToString());
 }
 
 [Serializable]
@@ -91,7 +147,7 @@ public class Chatter
     public List<StateCondition> conditions;
     public AutomaticConversation phase;
 
-    // An empty Say Auto with Mode Replace: never said, it only makes an entry with no chatter cut the previous chatter.
+    // An empty Say Auto with Mode Replace: never said, it only drops the chatter before it in the chain.
     public bool FlagOnly => phase.lines == null || phase.lines.Count == 0;
 }
 
@@ -102,6 +158,15 @@ public class InvalidSong
     public List<StateCondition> conditions;
 }
 
+// A Set under On Player: applies each time all its conditions, the On Player's check last, start to hold.
+public class PlayerTrigger
+{
+    public Role owner;
+    public List<StateCondition> conditions;
+    public StateEffect effect;
+    public bool held;
+}
+
 public class SongEffect
 {
     public Role owner;
@@ -110,13 +175,22 @@ public class SongEffect
     public StateEffect effect;
 }
 
-// How a Say Auto joins what the NPC is saying: under On Song when it hears the song, anywhere else when its entry begins.
+// When a Say Auto's first line can be said. It only holds back the start: once started, it carries on as usual.
+[BlackboardEnum]
+public enum ChatterStart
+{
+    Whenever,
+    OnArrival, // once the NPC has reached its entry's destination (at once with none)
+}
+
+// How a Say Auto joins the NPC's other chatter. The numbers are what graphs saved, so they can't change.
 [BlackboardEnum]
 public enum AutoSayMode
 {
-    Reply,       // said first, then the chatter before it carries on (under On Song: said Loop Times times, once if -1)
-    Replace,     // said instead of the current chatter, which stops
-    InsertAfter, // after the current chatter (under On Song: added after its lines, looping with this Say Auto's settings)
+    Default = 0,     // competes with the other Default ones, the most specific Whens winning and cuts the previous entry's chatter
+    Replace = 1,     // the chatter before it stops
+    InsertAfter = 2, // said after the chatter before it
+    Reply = 3,       // said before the chatter before it, which then carries on
 }
 
 public class SongChatter

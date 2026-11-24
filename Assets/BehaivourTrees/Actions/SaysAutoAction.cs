@@ -7,10 +7,9 @@ using Action = Unity.Behavior.Action;
 
 // Chatter said by the NPC's AutomaticChatter outside conversations, e.g. while walking. Not added to any conversation.
 // Under a Schedule Entry it's only used while the NPC follows that entry; under When, while the conditions hold.
-// Under On Song it's said when the NPC hears the song. Mode says how it joins what the NPC is saying then: when it hears
-// the song, or anywhere else when its entry begins.
+// Under On Song it's said when the NPC hears the song.
 // Under a Conversation Interaction, the Set nodes there wait for it to end, as Wait Timeout says, unless it says its lines forever.
-// With no Lines and Mode Replace, it says nothing: it only makes its entry, when the entry has no chatter, cut the previous chatter.
+// With no Lines and Mode Replace, it says nothing: it only drops the chatter before it.
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Say Auto", story: "automatically says [Lines]", category: "Action", id: "3f9a62fafe0f4d1f9dba6041d5b1babb")]
 public partial class SaysAutoAction : Action, IUsesConversationInteraction
@@ -27,12 +26,18 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
     [SerializeReference] public BlackboardVariable<int> LoopTimes = new(1);
     // On: the first line waits until the NPC is in the camera's view.
     [SerializeReference] public BlackboardVariable<bool> PlayWhenFirstOnScreen = new(false);
-    // Reply: said first, then what the NPC was saying carries on (the previous entry's chatter only to the end of its pass).
-    // Replace: what the NPC was saying stops.
-    // Insert After: what the NPC was saying finishes first (the previous entry's chatter only its pass).
-    // Under On Song, Replace and Insert After last while the NPC follows the entry it's on once the song's effects apply.
-    // An entry with no chatter acts as Insert After.
-    [SerializeReference] public BlackboardVariable<AutoSayMode> Mode = new(AutoSayMode.Reply);
+    // On Arrival: the first line waits until the speaker reaches its entry's destination (at once with none); once started
+    // it carries on as usual, even if the NPC walks off. Whenever: e.g. chatter while walking there. Not used under On Song.
+    [SerializeReference] public BlackboardVariable<ChatterStart> Starts = new(ChatterStart.OnArrival);
+    // Default: competes with the entry's other Default Say Autos (the one with the most specific Whens is said) and cuts
+    // the previous entry's chatter. The others chain with the entry's Say Autos in graph order, a When deciding whether
+    // one is in: Reply is said before the ones to its left (after earlier Replies), then they carry on; Replace drops
+    // them; Insert After is said after them. Each is said to its last loop, then the next (one that loops forever blocks
+    // the rest). When the entry begins, the previous entry's chatter is the first one to the left, said to the end of its pass.
+    // Under On Song, when the song is heard: Default and Reply are said first (Loop Times, once if -1), then what was
+    // playing carries on; Replace is said instead of it; Insert After waits for the pass being said to end. Replace and
+    // Insert After last while the NPC follows the entry it's on once the song's effects apply.
+    [SerializeReference] public BlackboardVariable<AutoSayMode> Mode = new(AutoSayMode.Default);
     // Under a Conversation Interaction: how long the Set nodes there wait for it once the conversation is heard.
     // -1: until its last line. 0: they don't wait for it. Above 0: at most that many seconds.
     [SerializeReference] public BlackboardVariable<float> WaitTimeout = new(-1f);
@@ -66,7 +71,10 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
             return Status.Success;
         }
 
-        var conditions = NodeContext.AllAbove<WhenModifier>(this).ConvertAll(w => w.Condition);
+        // Under On Song it's said when the song is heard.
+        ChatterStart start = onSong != null ? ChatterStart.Whenever : Starts.ValueOrDefault(ChatterStart.OnArrival);
+
+        var conditions = NodeContext.ConditionsAbove(this);
         ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         if (entry != null) conditions.Add(entry.WhileFollowing);
 
@@ -77,7 +85,7 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
             loopTimes = LoopTimes.ValueOrDefault(-1),
             playWhenFirstOnScreen = PlayWhenFirstOnScreen.ValueOrDefault(),
             mode = mode,
-            interruptsPrevious = mode == AutoSayMode.Replace,
+            start = start,
         };
 
         global::Role speaker = Role.ValueOrDefault();

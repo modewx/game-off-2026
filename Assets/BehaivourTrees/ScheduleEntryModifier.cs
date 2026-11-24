@@ -24,7 +24,7 @@ public partial class ScheduleEntryModifier : Modifier
     // On: Id is typed by hand and the editor leaves it alone.
     [SerializeReference] public BlackboardVariable<bool> ManualId;
     // On: when this entry begins, the NPC is teleported to its Start Location (its own or the one above), unless it's
-    // already there. Also needs Execute Schedule's Teleport To Start Location on. Each entry decides for itself.
+    // already there. Each entry decides for itself.
     [SerializeReference] public BlackboardVariable<bool> TeleportToStart;
 
     private Role m_Owner;
@@ -108,7 +108,7 @@ public partial class ScheduleEntryModifier : Modifier
         entry.conversation = m_Conversation;
 
         string storyline = ResolveStoryline();
-        var conditions = NodeContext.AllAbove<WhenModifier>(this).ConvertAll(w => w.Condition);
+        var conditions = NodeContext.ConditionsAbove(this);
         if (storyline.Length > 0)
             conditions.Add(new StateCondition { who = Role.Default, pattern = new StatePattern { storyline = storyline } });
 

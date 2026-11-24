@@ -40,8 +40,8 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
     // Whens between a Say and its Conversation Interaction make its lines optional: they show only while the Whens hold.
     internal static List<StateCondition> LineConditions(Node say, ConversationInteractionModifier interaction, Role owner)
     {
-        List<WhenModifier> outer = NodeContext.AllAbove<WhenModifier>(interaction);
-        List<StateCondition> conditions = NodeContext.AllAbove<WhenModifier>(say).FindAll(w => !outer.Contains(w)).ConvertAll(w =>
+        List<ConditionModifier> outer = NodeContext.AllAbove<ConditionModifier>(interaction);
+        List<StateCondition> conditions = NodeContext.AllAbove<ConditionModifier>(say).FindAll(w => !outer.Contains(w)).ConvertAll(w =>
         {
             StateCondition c = w.Condition;
             if (c.who == Role.Default) c.who = owner; // checked later by the conversation, not by this NPC's graph

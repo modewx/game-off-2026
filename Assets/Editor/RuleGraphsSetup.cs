@@ -29,24 +29,16 @@ internal static class RuleGraphsSetup
 
     internal static void UseRuleBlackboard(BehaviorAuthoringGraph graph)
     {
-        BehaviorBlackboardAuthoringAsset blackboard = GetOrCreateBlackboard(out VariableModel bubble);
+        BehaviorBlackboardAuthoringAsset blackboard = GetOrCreateBlackboard(out _);
         if (blackboard == null) return;
 
         MoveToFolder(graph);
         if (!graph.m_Blackboards.Contains(blackboard)) graph.m_Blackboards.Add(blackboard);
 
-        int linked = 0;
-        foreach (BehaviorGraphNodeModel node in graph.Nodes.OfType<BehaviorGraphNodeModel>())
-        {
-            if (node.NodeType.Type != typeof(ExecuteScheduleAction)) continue;
-            node.SetField(nameof(ExecuteScheduleAction.Bubble), bubble, typeof(GameObject));
-            linked++;
-        }
-
         graph.SetAssetDirty();
         graph.BuildRuntimeGraph();
         AssetDatabase.SaveAssetIfDirty(graph);
-        Debug.Log($"{graph.name}: in {k_Folder}, uses {blackboard.name}, linked Bubble on {linked} Execute Schedule node(s).", graph);
+        Debug.Log($"{graph.name}: in {k_Folder}, uses {blackboard.name}.", graph);
     }
 
     private static BehaviorAuthoringGraph[] SelectedGraphs() =>

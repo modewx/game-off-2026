@@ -7,8 +7,8 @@ public class NpcSchedule : MonoBehaviour
     public Role role;
     public int phase;
     public List<AutomaticConversation> automaticPhases = new();
-    // Set by Execute Schedule's Teleport To Start Location.
-    [System.NonSerialized] public bool teleportsToStart = true;
+    // The rule id (routine) of the entry whose destination Execute Schedule last got this NPC to.
+    [System.NonSerialized] public string arrivedOn;
 
     public int CurrentScheduleIndex
     {
@@ -52,12 +52,13 @@ public class NpcSchedule : MonoBehaviour
     {
         return AdvancingClock.Instance.Hour;
     }
+    // Rule-driven NPCs, and NPCs another graph gives Auto Says lines to, don't use phases. A hard-coded NPC sharing its role
+    // with a rule-driven one keeps its phases.
+    public bool ChattersByRules => followsRules || (!NpcWorld.Instance.HasRules(role) && NpcWorld.Instance.HasChatter(role));
+
     public bool TryGetAutomaticPhase(out AutomaticConversation current)
     {
-        // Rule-driven NPCs, and NPCs another graph gives Auto Says lines to, don't use phases. A hard-coded NPC sharing its role
-        // with a rule-driven one keeps its phases.
-        if (followsRules || (!NpcWorld.Instance.HasRules(role) && NpcWorld.Instance.HasChatter(role)))
-            return NpcWorld.Instance.TryGetChatter(role, out current);
+        if (ChattersByRules) return NpcWorld.Instance.TryGetChatter(role, out current);
 
         current = default;
         bool found = false;

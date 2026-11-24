@@ -15,6 +15,11 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     // Set on this NPC and the conversation's other speakers when it doesn't reach its destination, or they don't all
     // arrive, before the Schedule Entry's hours end. Empty: nothing is set.
     [SerializeReference] public BlackboardVariable<StorylineAsset> StorylineIfMissed;
+    // One Shot: once the player has heard it to the end, the NPC no longer offers it (nor a copy with its Conversation Id).
+    [SerializeReference] public BlackboardVariable<ConversationRepeat> Repeat = new(ConversationRepeat.Looping);
+    // On: until it's heard, it starts by itself, as if the player had pressed Q, once the NPC is ready to interact and on
+    // screen and no other conversation is running. After that, Repeat decides if Q can play it again.
+    [SerializeReference] public BlackboardVariable<bool> AutoStarts = new(false);
 
     private ScheduleEntryModifier m_ScheduleEntry;
     private Conversation m_Conversation;
@@ -67,6 +72,9 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         if (!string.IsNullOrWhiteSpace(id)) m_Conversation.id = id.Trim();
         StorylineAsset missed = StorylineIfMissed.ValueOrDefault();
         if (missed != null) m_Conversation.storylineIfMissed = missed;
+        m_Conversation.oneShot = Repeat.ValueOrDefault() == ConversationRepeat.OneShot;
+        m_Conversation.autoStarts = AutoStarts.ValueOrDefault();
+        m_Conversation.requirements = NodeContext.RequirementsOf(this);
 
         ScheduleEntry hours = m_ScheduleEntry.Resolve();
         m_Wait = new InteractionWait

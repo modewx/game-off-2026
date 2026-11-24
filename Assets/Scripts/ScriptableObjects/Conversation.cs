@@ -13,6 +13,14 @@ public enum BubbleType
     CanReply
 }
 
+// Whether the player can listen to a Conversation Interaction again once heard.
+[BlackboardEnum]
+public enum ConversationRepeat
+{
+    Looping, // offered every time the NPC is ready
+    OneShot, // once heard to the end, it's no longer offered
+}
+
 // What skips a Devil line while it's showing. Anything but Default Skip replaces Space.
 [BlackboardEnum]
 public enum SkipAction
@@ -54,6 +62,10 @@ public class Conversation : ScriptableObject
     public List<ConversationLine> lines = new();
     // Set on every speaker if its NPC doesn't reach the entry's destination, or they don't all arrive, before the entry's hours end. Empty: nothing.
     public StorylineAsset storylineIfMissed;
+    [NonSerialized] public bool oneShot; // set by its Conversation Interaction
+    [NonSerialized] public bool autoStarts; // set by its Conversation Interaction
+    // The Whens between its Schedule Entry and Conversation Interaction: it's offered only while they hold.
+    [NonSerialized] public List<StateCondition> requirements;
 
     [NonSerialized] private int m_LineCount = -1;
 

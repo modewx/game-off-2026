@@ -22,10 +22,9 @@ public struct AutomaticConversation
     public int loopTimes;
     // Waits for the NPC to come into the camera's view before the first line.
     public bool playWhenFirstOnScreen;
-    // When this chatter starts, it cuts off song chatter the NPC is still saying (a Say Auto's Mode Replace).
-    public bool interruptsPrevious;
-    // A Say Auto's Mode: how it joins what the NPC is saying when its entry begins.
+    // A Say Auto's Mode: how it joins the NPC's other chatter.
     public AutoSayMode mode;
+    public ChatterStart start;
 }
 
 [RequireComponent(typeof(NpcSchedule))]
@@ -40,21 +39,22 @@ public class AutomaticChatter : MonoBehaviour
     {
         public AutomaticConversation phase;
         public AutoSayMode mode;
-        public string routine;   // a song's Replace or Insert After lasts while the NPC follows this
-        public Playback resumes; // what a Reply goes back to; null is the scheduled chatter
+        public string routine;   // a song's chatter: the entry the NPC was on when it heard the song
+        public Playback resumes; // what a Reply goes back to; null is the chain
         public int frame;        // when the song was heard
-        public List<AutomaticLine> baseline; // the rules' chatter when the song was heard
+        public Playback after;   // an Insert After waits for this to end the pass it's in
+        public int afterPass;
+        public bool finishing;   // left the chain, or the previous entry's: said to the end of its pass, then dropped
         public bool started;
         public bool speaking;
         public bool dirty;
         public int index;
         public int timesSaid;
         public float timeLeft;
-        public List<AutomaticLine> original; // an Insert After's copy of the chatter it went after, until it has said those lines
-        public int originalCount;
 
         public List<AutomaticLine> Lines => phase.lines;
         public bool Done => phase.loopTimes > 0 && timesSaid >= phase.loopTimes;
+        public bool MidPass => started && speaking && !Done && Lines != null && Lines.Count > 0;
 
         public void Reset(AutomaticConversation next)
         {
@@ -62,10 +62,13 @@ public class AutomaticChatter : MonoBehaviour
             started = speaking = false;
             index = timesSaid = 0;
             timeLeft = 0f;
-            original = null;
         }
 
-        public Playback Copy() => (Playback)MemberwiseClone();
+        public void FinishPass()
+        {
+            finishing = true;
+            phase.loopTimes = timesSaid + 1;
+        }
     }
 
     private NpcSchedule schedule;
@@ -73,12 +76,11 @@ public class AutomaticChatter : MonoBehaviour
     private InternalState state;
     private SpeechBubble bubble;
     public SpeechBubble Bubble => bubble;
-    private readonly Playback scheduled = new();
-    private Playback song; // from a Say Auto under On Song; said instead of the scheduled chatter
-    private Playback leaving; // the previous entry's chatter finishing its pass
-    private bool replyFirst;   // the new entry's chatter has Mode Reply: its first pass goes before what was playing
-    private bool emptyReplace; // the entry has no chatter, but an empty Say Auto with Mode Replace
-    private string scheduledRoutine;
+    private List<Playback> chain = new(); // the scheduled chatter: each said to its last loop, then the next
+    private readonly List<List<AutomaticLine>> chainLines = new(); // the Say Autos it was built from, in order
+    private string chainRoutine;
+    private string cutRoutine; // an entry whose chain cut what was said before it, song chatter included
+    private Playback song;     // from a Say Auto under On Song; said before the chain
     private Playback shown;
 
     void Awake()
@@ -97,18 +99,13 @@ public class AutomaticChatter : MonoBehaviour
     public void Play(AutomaticConversation phase, AutoSayMode mode)
     {
         if (phase.lines == null || phase.lines.Count == 0) return;
-        var next = new Playback
-        {
-            mode = mode,
-            routine = state != null ? state.data.routine : null,
-            frame = Time.frameCount,
-            baseline = schedule.TryGetAutomaticPhase(out var rules) ? rules.lines : null,
-        };
+        if (mode == AutoSayMode.Default) mode = AutoSayMode.Reply;
+        var next = new Playback { mode = mode, routine = Routine, frame = Time.frameCount };
+        next.Reset(phase);
         switch (mode)
         {
             case AutoSayMode.Reply:
-                phase.loopTimes = Mathf.Max(1, phase.loopTimes);
-                next.Reset(phase);
+                next.phase.loopTimes = Mathf.Max(1, next.phase.loopTimes);
                 // Replies to the same song come in graph order, so this one goes after those already added this frame.
                 Playback last = null;
                 for (Playback p = song; p != null && p.mode == AutoSayMode.Reply && p.frame == next.frame; p = p.resumes) last = p;
@@ -121,50 +118,23 @@ public class AutomaticChatter : MonoBehaviour
                 next.resumes = song;
                 break;
             case AutoSayMode.InsertAfter:
-                InsertAfter(Lasting(), phase, next);
+                next.after = Lasting();
+                if (next.after != null) next.afterPass = next.after.timesSaid;
                 break;
             default:
-                next.Reset(phase);
-                // Counts as the scheduled chatter ending, for Set nodes waiting on it.
-                NpcWorld.Instance.ChatterFinished(scheduled.Lines);
+                // Counts as the chain ending, for Set nodes waiting on it.
+                foreach (Playback p in chain) NpcWorld.Instance.ChatterFinished(p.Lines);
                 break;
         }
         song = next;
     }
 
-    // The current lines come first; one being said carries on from where it is.
-    private void InsertAfter(Playback current, AutomaticConversation phase, Playback next)
-    {
-        if (current.Lines == null || current.Lines.Count == 0)
-        {
-            next.Reset(phase);
-            return;
-        }
-        var lines = new List<AutomaticLine>(current.Lines);
-        lines.AddRange(phase.lines);
-        int inserted = current.Lines.Count;
-        phase.lines = lines;
-        next.Reset(phase);
-        next.started = true;
-        next.original = current.Lines;
-        next.originalCount = inserted;
-        if (!current.speaking)
-        {
-            SayFrom(next, inserted);
-            return;
-        }
-        next.speaking = true;
-        next.index = current.index;
-        next.timeLeft = current.timeLeft;
-        if (shown == current) shown = next;
-    }
-
-    // The chatter under any Replies.
+    // What's said under any Replies: a song's Replace or Insert After, else the chain.
     private Playback Lasting()
     {
         Playback p = song;
         while (p != null && p.mode == AutoSayMode.Reply) p = p.resumes;
-        return p ?? scheduled;
+        return p ?? ChainCurrent();
     }
 
     void LateUpdate()
@@ -177,7 +147,7 @@ public class AutomaticChatter : MonoBehaviour
         if (IsRunning()) Tick();
 
         Playback current = Current();
-        if (!current.speaking || current.Lines == null || current.Lines.Count == 0)
+        if (current == null || !current.speaking || current.Lines == null || current.Lines.Count == 0)
         {
             Hide();
             return;
@@ -209,79 +179,134 @@ public class AutomaticChatter : MonoBehaviour
 
     private void Tick()
     {
-        UpdateScheduled();
+        UpdateChain();
         while (song != null && Ended(song))
         {
             NpcWorld.Trace($"{name} {song.mode} chatter {(song.Done ? "ended" : "interrupted")} \"{song.Lines[0].text}\"");
             song = song.resumes;
         }
-        if (leaving != null && leaving.Done) leaving = null;
-        Advance(Current());
-        if (replyFirst && (scheduled.Lines == null || scheduled.timesSaid > 0)) replyFirst = false;
+        Playback current = Current();
+        if (current != null) Advance(current);
+        chain.RemoveAll(p => p.finishing && p.Done);
     }
 
-    // A new entry's Reply chatter says its first pass before what was playing carries on; one waiting to be on screen doesn't.
-    private Playback Current() =>
-        replyFirst && (scheduled.started || !scheduled.phase.playWhenFirstOnScreen) ? scheduled : song ?? leaving ?? scheduled;
-
-    // Also cut off when the rules give the NPC new chatter with Mode Replace, e.g. as its next schedule entry starts.
-    private bool Ended(Playback p) =>
-        (p.mode == AutoSayMode.Reply ? p.Done : state != null && state.data.routine != p.routine)
-        || ((scheduled.Lines != null ? scheduled.phase.interruptsPrevious : emptyReplace) && scheduled.Lines != p.baseline);
-
-    // Paused while a song's chatter is said, so a Reply goes back to it where it was.
-    private void UpdateScheduled()
+    // Song chatter goes first; an Insert After waits for what it went after to end the pass it was in.
+    private Playback Current()
     {
-        if (!schedule.TryGetAutomaticPhase(out var current) || current.lines == null || current.lines.Count == 0)
-            current = default;
-        string routine = state != null ? state.data.routine : null;
-        bool newEntry = routine != scheduledRoutine;
-        scheduledRoutine = routine;
-        AutoSayMode mode = newEntry ? JoinMode(current) : AutoSayMode.InsertAfter;
-        if (newEntry) emptyReplace = current.lines == null && mode == AutoSayMode.Replace;
-        if (current.lines == scheduled.Lines)
+        if (song == null) return ChainCurrent();
+        if (song.after != null)
         {
-            scheduled.phase = current;
-            return;
+            if (song.after.MidPass && song.after.timesSaid == song.afterPass) return song.after;
+            if (chain.Contains(song.after)) NpcWorld.Instance.ChatterFinished(song.after.Lines);
+            song.after = null;
         }
-        if (newEntry)
+        return song;
+    }
+
+    private Playback ChainCurrent() => chain.Find(p => !p.Done && p.Lines != null && p.Lines.Count > 0);
+
+    // A Reply ends after its loops, a Replace or Insert After when the NPC moves to another entry; and song chatter from
+    // before an entry whose chain cut what was said before it.
+    private bool Ended(Playback p)
+    {
+        string routine = Routine;
+        return (p.mode == AutoSayMode.Reply ? p.Done : routine != p.routine)
+               || (cutRoutine != null && cutRoutine == routine && p.routine != routine);
+    }
+
+    // Rebuilt when the NPC's chatter changes. Chatter still in it carries on where it was. When the entry changes, the
+    // chatter being said takes the place NpcWorld gives what came before, finishing its pass. Otherwise one whose When
+    // stopped holding finishes its pass if it's being said, unless it's a Default one or a Replace just joined.
+    private void UpdateChain()
+    {
+        string routine = Routine;
+        bool newEntry = routine != chainRoutine;
+        chainRoutine = routine;
+
+        int beforeIndex = -1;
+        List<AutomaticConversation> next;
+        if (schedule.ChattersByRules)
+            next = NpcWorld.Instance.ChatterChain(schedule.role, newEntry, out beforeIndex).ConvertAll(c => c.phase);
+        else
         {
-            if (mode == AutoSayMode.Replace) leaving = null;
-            else if (leaving == null && Lasting() == scheduled && MidPass(scheduled)) HandOver(mode);
-            replyFirst = mode == AutoSayMode.Reply && current.lines != null;
+            next = new List<AutomaticConversation>();
+            if (schedule.TryGetAutomaticPhase(out var phase) && phase.lines != null && phase.lines.Count > 0) next.Add(phase);
         }
-        scheduled.Reset(current);
+        if (newEntry) cutRoutine = beforeIndex < 0 ? routine : null;
+        if (!newEntry && SameLines(next)) return;
+
+        Playback current = ChainCurrent();
+        bool replaceJoined = next.Exists(p => p.mode == AutoSayMode.Replace && !chainLines.Contains(p.lines));
+        var built = new List<Playback>();
+        foreach (AutomaticConversation phase in next)
+        {
+            Playback kept = chain.Find(p => !p.finishing && p.Lines == phase.lines);
+            if (kept == null)
+            {
+                kept = new Playback();
+                kept.Reset(phase);
+            }
+            built.Add(kept);
+        }
+
+        for (int i = 0; i < chain.Count; i++)
+        {
+            Playback old = chain[i];
+            if (built.Contains(old)) continue;
+            bool stays = newEntry
+                ? old == current && old.MidPass && beforeIndex >= 0
+                : !replaceJoined && ((old.finishing && !old.Done) || (old.MidPass && old.phase.mode != AutoSayMode.Default));
+            if (!stays)
+            {
+                if (old.started && !old.Done) NpcWorld.Instance.ChatterFinished(old.Lines);
+                continue;
+            }
+            if (!old.finishing) old.FinishPass();
+            int at = newEntry ? Mathf.Min(beforeIndex, built.Count) : PlaceAmong(built, i);
+            built.Insert(at, old);
+            if (newEntry)
+                NpcWorld.Trace(at == 0
+                    ? $"{name} finishes \"{old.Lines[0].text}\" before its new entry's chatter"
+                    : $"{name} says its new entry's chatter first, then finishes \"{old.Lines[0].text}\"");
+        }
+
+        chain = built;
+        chainLines.Clear();
+        chainLines.AddRange(next.ConvertAll(p => p.lines));
     }
 
-    // The new entry's chatter decides; with none, an empty Say Auto there does, else it acts as Insert After.
-    private AutoSayMode JoinMode(AutomaticConversation next)
+    // Before the first chatter that came after it in the old chain and is still in, so the order holds.
+    private int PlaceAmong(List<Playback> built, int oldIndex)
     {
-        if (next.lines != null) return next.mode;
-        NpcWorld.Instance.TryGetEmptyChatterMode(schedule.role, out AutoSayMode mode);
-        return mode;
+        for (int j = oldIndex + 1; j < chain.Count; j++)
+        {
+            int at = built.IndexOf(chain[j]);
+            if (at >= 0) return at;
+        }
+        return built.Count;
     }
 
-    private static bool MidPass(Playback p) => p.started && p.speaking && !p.Done && p.Lines != null && p.Lines.Count > 0;
-
-    // The previous entry's chatter is said once more to the end of the pass it's in, even if it loops forever.
-    private void HandOver(AutoSayMode mode)
+    private bool SameLines(List<AutomaticConversation> next)
     {
-        leaving = scheduled.Copy();
-        leaving.phase.loopTimes = leaving.timesSaid + 1;
-        if (shown == scheduled) shown = leaving;
-        NpcWorld.Trace(mode == AutoSayMode.Reply
-            ? $"{name} says its new entry's chatter first, then finishes \"{leaving.Lines[0].text}\""
-            : $"{name} finishes \"{leaving.Lines[0].text}\" before its new entry's chatter");
+        if (next.Count != chainLines.Count) return false;
+        for (int i = 0; i < next.Count; i++)
+        {
+            if (next[i].lines != chainLines[i]) return false;
+        }
+        return true;
     }
+
+    private string Routine => state != null ? state.data.routine : null;
 
     private void Advance(Playback p)
     {
         if (p.Lines == null || p.Lines.Count == 0) return;
         if (!p.started)
         {
-            if (p.phase.playWhenFirstOnScreen && !OnScreen()) return;
+            if (p.phase.playWhenFirstOnScreen && !OnScreen(transform.position)) return;
+            if (p.phase.start == ChatterStart.OnArrival && !Arrived()) return;
             p.started = true;
-            if (p == scheduled) NpcWorld.Instance.ChatterStarted(p.Lines);
+            if (chain.Contains(p)) NpcWorld.Instance.ChatterStarted(p.Lines);
             SayFrom(p, 0);
             return;
         }
@@ -298,7 +323,7 @@ public class AutomaticChatter : MonoBehaviour
             if (p.Done)
             {
                 p.speaking = false;
-                if (p == scheduled) NpcWorld.Instance.ChatterFinished(p.Lines);
+                if (chain.Contains(p)) NpcWorld.Instance.ChatterFinished(p.Lines);
             }
             else if (p.phase.interval > 0f)
             {
@@ -309,21 +334,19 @@ public class AutomaticChatter : MonoBehaviour
         }
     }
 
-    private bool OnScreen()
+    // At the destination of the entry it follows now. An NPC without rules has no entries to walk to.
+    private bool Arrived() => !schedule.followsRules || (state != null && schedule.arrivedOn == state.data.routine);
+
+    public static bool OnScreen(Vector3 position)
     {
         Camera camera = Camera.main;
         if (camera == null) return true;
-        Vector3 view = camera.WorldToViewportPoint(transform.position);
+        Vector3 view = camera.WorldToViewportPoint(position);
         return view.z > 0f && view.x >= 0f && view.x <= 1f && view.y >= 0f && view.y <= 1f;
     }
 
     private void SayFrom(Playback p, int line)
     {
-        if (p.original != null && line >= p.originalCount)
-        {
-            NpcWorld.Instance.ChatterFinished(p.original);
-            p.original = null;
-        }
         p.index = line;
         p.speaking = true;
         p.dirty = true;

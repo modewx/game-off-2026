@@ -18,6 +18,7 @@ public class SongMenu : MonoBehaviour
 
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
+    public int Coherence => coherence;
 
     void Start()
     {

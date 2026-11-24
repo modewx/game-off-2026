@@ -8,6 +8,8 @@ public class NpcWorld : MonoBehaviour
 {
     // When set, every NPC under Dynamic Npcs Parent runs this graph instead of its own; the rest (e.g. hard-coded NPCs) keep theirs.
     [SerializeField] public BehaviorGraph GlobalRuleGraph;
+    [Tooltip("On: the Devil keeps its own graph, even under Dynamic Npcs Parent.")]
+    [SerializeField] public bool ExceptDevil = true;
     [SerializeField] public GameObject DynamicNpcsParent;
     private static NpcWorld s_Instance;
     // The one placed in the scene, or a new one when there's none.
@@ -22,6 +24,7 @@ public class NpcWorld : MonoBehaviour
     private readonly List<SongChatter> m_SongChatter = new();
     private readonly Dictionary<Role, Rule> m_Followed = new(); // only for Trace
     private readonly List<InteractionWait> m_Waits = new();
+    private readonly List<PlayerTrigger> m_PlayerTriggers = new();
     private readonly HashSet<Conversation> m_Heard = new();
     private readonly HashSet<string> m_HeardIds = new();
 
@@ -30,7 +33,7 @@ public class NpcWorld : MonoBehaviour
 
     private static string Describe(Rule rule)
     {
-        string conditions = string.Join(" & ", rule.conditions.Select(c => (c.who == Role.Default ? "" : $"{c.who} ") + (c.negate ? "not " : "") + c.pattern));
+        string conditions = string.Join(" & ", rule.conditions.Select(c => (c.who == Role.Default ? "" : $"{c.who} ") + c));
         string firstLine = rule.entry.conversation != null && rule.entry.conversation.lines.Count > 0 ? rule.entry.conversation.lines[0].text : "(no lines)";
         return $"'{rule.id}' [{(conditions.Length > 0 ? conditions : "no conditions")}] \"{firstLine}\"";
     }
@@ -39,7 +42,8 @@ public class NpcWorld : MonoBehaviour
     {
         s_Instance = this;
         UseGlobalRuleGraph();
-        foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Include)) Register(npc);
+        // Deactivated NPCs are left out; one with a graph registers when its Schedule Entries start.
+        foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Exclude)) Register(npc);
     }
 
     // Runs before any graph starts (Awake comes before Start), so the agents start on the global graph.
@@ -52,17 +56,33 @@ public class NpcWorld : MonoBehaviour
             return;
         }
         foreach (BehaviorGraphAgent agent in DynamicNpcsParent.GetComponentsInChildren<BehaviorGraphAgent>(true))
+        {
+            if (ExceptDevil && agent.TryGetComponent(out NpcSchedule schedule) && schedule.role == Role.Devil) continue;
             if (agent.Graph != GlobalRuleGraph) agent.Graph = GlobalRuleGraph;
+        }
     }
 
-    // Also re-keys an NPC whose role changed since it was registered.
+    // Also re-keys an NPC whose role changed since it was registered. When two share a role, one whose own graph gives it
+    // Schedule Entries takes it from one that doesn't (e.g. a leftover hard-coded NPC), and an active one from one that
+    // was deactivated or destroyed; otherwise the first keeps it.
     public void Register(InternalState npc)
     {
         npc.data.EnsureInitialized();
+        // Its InternalState says Default until its first Schedule Entry sets the role, but its NpcSchedule already has it.
+        if (npc.data.characterRole == Role.Default && npc.TryGetComponent(out NpcSchedule schedule)) npc.data.characterRole = schedule.role;
         foreach (Role old in m_Npcs.Where(pair => pair.Value == npc).Select(pair => pair.Key).ToList()) m_Npcs.Remove(old);
-        if (!m_Npcs.TryAdd(npc.data.characterRole, npc))
-            Debug.LogWarning($"{npc.name} and {m_Npcs[npc.data.characterRole].name} share the role {npc.data.characterRole}.", npc);
+        Role role = npc.data.characterRole;
+        if (m_Npcs.TryAdd(role, npc)) return;
+
+        InternalState current = m_Npcs[role];
+        bool takes = current == null || (!current.gameObject.activeInHierarchy && npc.gameObject.activeInHierarchy)
+                     || (FollowsRules(npc) && !FollowsRules(current));
+        if (takes) m_Npcs[role] = npc;
+        if (current != null)
+            Debug.LogWarning($"{npc.name} and {current.name} share the role {role}; {(takes ? npc.name : current.name)} keeps it.", takes ? npc : current);
     }
+
+    private static bool FollowsRules(InternalState npc) => npc.TryGetComponent(out NpcSchedule schedule) && schedule.followsRules;
 
     public bool Has(Role role) => m_Npcs.ContainsKey(role);
 
@@ -79,6 +99,8 @@ public class NpcWorld : MonoBehaviour
 
     public void AddSongEffect(SongEffect effect) => m_SongEffects.Add(effect);
 
+    public void AddPlayerTrigger(PlayerTrigger trigger) => m_PlayerTriggers.Add(trigger);
+
     public void AddInvalidSong(InvalidSong invalid) => m_InvalidSongs.Add(invalid);
 
     public void AddChatter(Chatter chatter) => m_Chatter.Add(chatter);
@@ -87,32 +109,80 @@ public class NpcWorld : MonoBehaviour
 
     public void AddSongChatter(SongChatter chatter) => m_SongChatter.Add(chatter);
 
-    // The best matching Auto Says lines, ranked like schedule entries.
+    // The first chatter of the NPC's chain.
     public bool TryGetChatter(Role role, out AutomaticConversation phase)
     {
-        Chatter best = BestChatter(role, flagOnly: false);
-        phase = best != null ? best.phase : default;
-        return best != null;
+        List<Chatter> chain = ChatterChain(role, withBefore: false, out _);
+        phase = chain.Count > 0 ? chain[0].phase : default;
+        return chain.Count > 0;
     }
 
-    // For an entry with no chatter: the Mode of an empty Say Auto there, if any.
-    public bool TryGetEmptyChatterMode(Role role, out AutoSayMode mode)
+    // What the NPC says, in order, from its Say Autos whose Whens hold, in graph order. The best matching Default ones
+    // (most specific Whens) share one place, the leftmost's. Reply goes before the ones to its left (after earlier
+    // Replies), Replace drops them, Insert After goes after them. withBefore: what the NPC was saying starts the chain,
+    // and beforeIndex is where it ended up; -1 when a Replace or a Default dropped it.
+    public List<Chatter> ChatterChain(Role role, bool withBefore, out int beforeIndex)
     {
-        Chatter best = BestChatter(role, flagOnly: true);
-        mode = best != null ? best.phase.mode : AutoSayMode.InsertAfter;
-        return best != null;
+        Chatter best = BestDefaultChatter(role);
+        var chain = new List<Chatter>();
+        if (withBefore) chain.Add(s_Before);
+        int replies = 0;
+        bool placedDefault = false;
+        foreach (Chatter chatter in m_Chatter)
+        {
+            if (chatter.owner != role || !Holds(role, chatter.conditions)) continue;
+            switch (chatter.phase.mode)
+            {
+                case AutoSayMode.Default:
+                    if (placedDefault) break;
+                    placedDefault = true;
+                    chain.Remove(s_Before);
+                    chain.Add(best);
+                    break;
+                case AutoSayMode.Replace:
+                    chain.Clear();
+                    replies = 0;
+                    chain.Add(chatter);
+                    break;
+                case AutoSayMode.Reply:
+                    chain.Insert(Math.Min(replies++, chain.Count), chatter);
+                    break;
+                default:
+                    chain.Add(chatter);
+                    break;
+            }
+        }
+        chain.RemoveAll(c => c != s_Before && c.FlagOnly);
+        beforeIndex = chain.IndexOf(s_Before);
+        chain.Remove(s_Before);
+        WarnForever(chain);
+        return chain;
     }
 
-    private Chatter BestChatter(Role role, bool flagOnly)
+    private static readonly Chatter s_Before = new(); // stands for what the NPC was saying before the chain
+    private readonly HashSet<Chatter> m_WarnedForever = new();
+
+    private Chatter BestDefaultChatter(Role role)
     {
         Chatter best = null;
         foreach (Chatter chatter in m_Chatter)
         {
-            if (chatter.owner != role || chatter.FlagOnly != flagOnly || !Holds(role, chatter.conditions)) continue;
+            if (chatter.owner != role || chatter.phase.mode != AutoSayMode.Default || chatter.FlagOnly || !Holds(role, chatter.conditions)) continue;
             if (best == null || Outranks(chatter.conditions, best.conditions)) best = chatter;
         }
         return best;
     }
+
+    private void WarnForever(List<Chatter> chain)
+    {
+        for (int i = 0; i < chain.Count - 1; i++)
+        {
+            if (chain[i].phase.loopTimes > 0 || !m_WarnedForever.Add(chain[i])) continue;
+            Debug.LogWarning($"{chain[i].owner}'s Say Auto \"{chain[i].phase.lines[0].text}\" says its lines forever, so the chatter after it in its chain never plays.");
+        }
+    }
+
+    private bool InChain(Chatter chatter) => ChatterChain(chatter.owner, withBefore: false, out _).Contains(chatter);
 
     public void AddWait(InteractionWait wait) => m_Waits.Add(wait);
 
@@ -176,9 +246,25 @@ public class NpcWorld : MonoBehaviour
             End(wait, $"{wait.owner}'s wait for '{wait.Name}' ended, so the Set nodes after it apply", apply: true);
         }
         m_Waits.RemoveAll(wait => wait.done);
+        if (running) CheckPlayerTriggers();
     }
 
-    // Once the conversation is heard. A Say Auto counts if it started, or if it hasn't but is what its NPC would say now;
+    // In graph order, so a Set can change what a later one checks. Not while time is paused, e.g. in a conversation.
+    private void CheckPlayerTriggers()
+    {
+        foreach (PlayerTrigger trigger in m_PlayerTriggers)
+        {
+            bool holds = Holds(trigger.owner, trigger.conditions);
+            if (holds && !trigger.held)
+            {
+                Trace($"{trigger.owner}'s On Player {trigger.conditions[trigger.conditions.Count - 1]} now holds, so its Set applies");
+                Apply(trigger.owner, trigger.effect);
+            }
+            trigger.held = holds;
+        }
+    }
+
+    // Once the conversation is heard. A Say Auto counts if it started, or if it hasn't but is in its NPC's chain now;
     // another NPC's that waits to be on screen and hasn't started doesn't. One with no Wait Timeout is waited for to its
     // last line; the others for at most their seconds, counted once only they are left.
     private bool ChatterDone(InteractionWait wait, bool running)
@@ -187,7 +273,7 @@ public class NpcWorld : MonoBehaviour
         foreach (ChatterWait c in wait.chatter)
         {
             if (c.finished || c.skipped) continue;
-            if (!c.started && BestChatter(c.chatter.owner, flagOnly: false) != c.chatter) continue;
+            if (!c.started && !InChain(c.chatter)) continue;
             if (!c.started && c.chatter.owner != wait.owner && c.chatter.phase.playWhenFirstOnScreen)
             {
                 StopWaiting(wait, c, $"{c.chatter.owner} hasn't come on screen to start it");
@@ -275,6 +361,8 @@ public class NpcWorld : MonoBehaviour
             CancelWaits(role, wait => wait.entryId == left, $"{role} moved to '{best.id}'");
             npc.data.cameFrom = left;
             npc.data.routine = best.id;
+            // Not ready for the new entry's conversation until Execute Schedule gets it there.
+            npc.data.interactState = InteractState.NoInteract;
         }
         foreach (InteractionWait wait in m_Waits)
         {
@@ -337,7 +425,7 @@ public class NpcWorld : MonoBehaviour
     // else where it stands now, since it won't move.
     private bool TryPlannedSpot(Role role, ScheduleEntry entry, out Vector3 spot)
     {
-        GameObject place = entry.target != null ? entry.target : entry.teleportToStart && Teleports(role) ? entry.start : null;
+        GameObject place = entry.target != null ? entry.target : entry.teleportToStart ? entry.start : null;
         if (place != null)
         {
             spot = place.transform.position;
@@ -347,9 +435,6 @@ public class NpcWorld : MonoBehaviour
         spot = found ? npc.transform.position : default;
         return found;
     }
-
-    private bool Teleports(Role role) =>
-        !m_Npcs.TryGetValue(role, out InternalState npc) || !npc.TryGetComponent(out NpcSchedule schedule) || schedule.teleportsToStart;
 
     public static List<Role> OtherSpeakers(Conversation conversation, Role host)
     {
@@ -410,7 +495,9 @@ public class NpcWorld : MonoBehaviour
     public bool Holds(Role owner, StateCondition c, string candidate = null)
     {
         Role who = c.who == Role.Default ? owner : c.who;
-        if (!m_Npcs.TryGetValue(who, out InternalState npc)) return false;
+        bool found = m_Npcs.TryGetValue(who, out InternalState npc);
+        if (c.player != null) return c.player.Holds(found ? npc.transform : null) != c.negate;
+        if (!found) return false;
 
         InternalStateData view = npc.data;
         // Switching to another rule means coming from the current one.
@@ -424,5 +511,5 @@ public class NpcWorld : MonoBehaviour
     private static int StoryWeight(List<StateCondition> conditions) =>
         conditions.Sum(c => (c.pattern.HasStoryline ? 1 : 0) + (c.pattern.HasPreviousStoryline ? 1 : 0));
 
-    private static int Specificity(List<StateCondition> conditions) => conditions.Sum(c => c.pattern.Count);
+    private static int Specificity(List<StateCondition> conditions) => conditions.Sum(c => c.Count);
 }

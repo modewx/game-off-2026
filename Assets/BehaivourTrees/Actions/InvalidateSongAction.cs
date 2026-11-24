@@ -28,7 +28,7 @@ public partial class InvalidateSongAction : Action
             LogFailure("Invalidate Song ignores On Song: it's active whenever the Whens above it match.");
         }
 
-        var conditions = NodeContext.AllAbove<WhenModifier>(this).ConvertAll(w => w.Condition);
+        var conditions = NodeContext.ConditionsAbove(this);
         ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         if (entry != null) conditions.Add(entry.WhileFollowing);
         NpcWorld.Instance.AddInvalidSong(new InvalidSong { owner = schedule.role, song = Song.ValueOrDefault(), conditions = conditions });

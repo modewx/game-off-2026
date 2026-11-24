@@ -36,6 +36,32 @@ public static class NodeContext
         return found;
     }
 
+    // The conditions of the When nodes above a node, except those between a Schedule Entry and its Conversation
+    // Interaction: they're the interaction's requirement, checked when the player is offered it.
+    public static List<StateCondition> ConditionsAbove(Node node)
+    {
+        var found = new List<StateCondition>();
+        bool requirement = false;
+        for (Node current = ParentOf(node); current != null; current = ParentOf(current))
+        {
+            if (current is ConversationInteractionModifier) requirement = true;
+            else if (current is ScheduleEntryModifier) requirement = false;
+            else if (current is ConditionModifier condition && !requirement) found.Add(condition.Condition);
+        }
+        return found;
+    }
+
+    // The When nodes between a Conversation Interaction and its Schedule Entry.
+    public static List<StateCondition> RequirementsOf(ConversationInteractionModifier interaction)
+    {
+        var found = new List<StateCondition>();
+        for (Node current = ParentOf(interaction); current != null && current is not ScheduleEntryModifier; current = ParentOf(current))
+        {
+            if (current is ConditionModifier condition) found.Add(condition.Condition);
+        }
+        return found;
+    }
+
     // Calls give on every T below `from`. Stops at nested nodes of from's own type: they hand down their own.
     public static void HandDown<T>(Node from, Action<T> give) where T : class
     {

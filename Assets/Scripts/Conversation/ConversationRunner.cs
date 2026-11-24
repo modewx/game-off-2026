@@ -43,7 +43,8 @@ public class ConversationRunner : MonoBehaviour
     // ponytail: scans every NPC each frame, fine for a few dozen
     void LateUpdate()
     {
-        var closest = !listening && CharacterTime.World == TimeState.Running ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
+        bool free = !listening && CharacterTime.World == TimeState.Running;
+        var closest = free && !TryAutoStart() ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
         if (closest == null)
         {
             listenPrompt.Hide();
@@ -56,6 +57,7 @@ public class ConversationRunner : MonoBehaviour
     }
 
     public bool Listening => listening;
+    public float ListenRadius => listenRadius;
 
     public void OnListenAbsorb(InputValue value)
     {
@@ -91,27 +93,60 @@ public class ConversationRunner : MonoBehaviour
     private void TryStartListening()
     {
         var closest = Nearby().Find(npc => ConversationOf(npc) != null);
-        if (closest == null) return;
+        if (closest != null) StartConversation(ConversationOf(closest), closest);
+    }
 
-        var conversation = ConversationOf(closest);
+    // As if the player had pressed Q on host: time pauses, the conversation's speakers join, and once it ends it counts as
+    // heard (One Shot, Set nodes waiting on it). False if a conversation is already running or time isn't running.
+    public bool StartConversation(Conversation conversation, NpcSchedule host)
+    {
+        if (conversation == null || host == null || listening || CharacterTime.World != TimeState.Running) return false;
+        StartCoroutine(Listen(conversation, SpeakersOf(conversation, host)));
+        return true;
+    }
+
+    // Until it's heard, a conversation set to Auto Starts starts by itself once its NPC is ready to interact and on screen,
+    // or anywhere when all its lines show over the player.
+    private bool TryAutoStart()
+    {
+        foreach (var npc in FindObjectsByType<NpcSchedule>(FindObjectsInactive.Exclude))
+        {
+            var conversation = ConversationOf(npc);
+            if (conversation == null || !conversation.autoStarts || NpcWorld.Instance.HasHeard(conversation)) continue;
+            if (!OverPlayer(conversation) && !AutomaticChatter.OnScreen(npc.transform.position)) continue;
+            NpcWorld.Trace($"{npc.role} starts \"{conversation.name.Replace("(Clone)", "")}\" by itself");
+            return StartConversation(conversation, npc);
+        }
+        return false;
+    }
+
+    // Devil lines with no Above show over the player (see AnchorOf), wherever their NPC is.
+    private static bool OverPlayer(Conversation conversation) =>
+        conversation.lines.Count > 0 && conversation.lines.TrueForAll(line => line.speaker == Role.Devil && line.above == Role.Default);
+
+    private List<NpcSchedule> SpeakersOf(Conversation conversation, NpcSchedule host)
+    {
         var speakers = new List<NpcSchedule>();
-        foreach (var npc in FindObjectsByType<NpcSchedule>(FindObjectsSortMode.None))
+        foreach (var npc in FindObjectsByType<NpcSchedule>(FindObjectsInactive.Exclude))
         {
             // Say Multi lines name their speaker's role, so those NPCs join even with a different conversation of their own.
             bool speaks = ConversationOf(npc) == conversation
                 || conversation.lines.Exists(line => line.speaker == npc.role || (line.above != Role.Default && line.above == npc.role));
             if (!speaks) continue;
             // The Devil follows the player, not the conversation, so it joins from anywhere.
-            if (npc.role == Role.Devil || Vector3.Distance(npc.transform.position, closest.transform.position) <= listenRadius) speakers.Add(npc);
+            if (npc.role == Role.Devil || Vector3.Distance(npc.transform.position, host.transform.position) <= listenRadius) speakers.Add(npc);
         }
-
-        StartCoroutine(Listen(conversation, speakers));
+        return speakers;
     }
 
     private static Conversation ConversationOf(NpcSchedule npc)
     {
+        // The entry first: picking it can move the NPC to another entry, which it isn't ready for yet.
+        if (!npc.TryGetEntry(npc.GetCurrentHour(), out var entry) || entry.conversation == null) return null;
         if (npc.TryGetComponent<InternalState>(out var state) && state.data.interactState != InteractState.ReadyToInteract) return null;
-        return npc.TryGetEntry(npc.GetCurrentHour(), out var entry) ? entry.conversation : null;
+        Conversation conversation = entry.conversation;
+        if (conversation.oneShot && NpcWorld.Instance.HasHeard(conversation)) return null;
+        return conversation.requirements == null || NpcWorld.Instance.Holds(npc.role, conversation.requirements) ? conversation : null;
     }
 
     private IEnumerator Listen(Conversation conversation, List<NpcSchedule> speakers)

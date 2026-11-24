@@ -1,0 +1,35 @@
+using UnityEngine;
+
+// Something about the player as a number, for When Player and On Player: a distance, how much fire, coherence.
+// Yes/no checks give 1 or 0. Make one by subclassing this, then create its asset.
+public abstract class PlayerCheck : ScriptableObject
+{
+    // target: the NPC or place the node measures from (its Who or At); null when there's none.
+    public abstract float Measure(Transform target);
+}
+
+// The player, found through its ConversationRunner on Main Character.
+public static class Player
+{
+    private static ConversationRunner s_Runner;
+    private static EffectApplier s_Effects;
+    private static SongMenu s_Songs;
+
+    public static ConversationRunner Runner => s_Runner != null ? s_Runner : s_Runner = Object.FindAnyObjectByType<ConversationRunner>();
+    public static Transform Transform => Runner != null ? Runner.transform : null;
+    public static EffectApplier Effects => s_Effects != null ? s_Effects : s_Effects = Runner != null ? Runner.GetComponent<EffectApplier>() : null;
+    public static SongMenu Songs => s_Songs != null ? s_Songs : s_Songs = Runner != null ? Runner.GetComponent<SongMenu>() : null;
+}
+
+// A When Player or On Player: its check's measure, from Who or At, compared to a value.
+public class PlayerCondition
+{
+    public PlayerCheck check;
+    public NumberCompare compare;
+    public float value;
+    public GameObject at; // measured from here instead of Who
+
+    public bool Holds(Transform who) => check != null && compare.Holds(check.Measure(at != null ? at.transform : who), value);
+
+    public override string ToString() => $"player {(check != null ? check.name : "(no check)")} {compare} {value}" + (at != null ? $" at {at.name}" : "");
+}

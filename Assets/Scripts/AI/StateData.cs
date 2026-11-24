@@ -60,8 +60,8 @@ public enum InteractState
 [Serializable]
 public struct Fact
 {
-    public string key;
-    public int value;
+    public string key;  // its FactAsset's name
+    public float value; // a Bool is 1 or 0
 }
 
 // [BlackboardEnum]

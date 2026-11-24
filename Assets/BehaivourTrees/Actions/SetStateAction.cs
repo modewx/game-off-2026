@@ -12,6 +12,9 @@ public partial class SetStateAction : StateAction
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
+    // Sets Who's value of this Fact to Fact Value (a Bool: 1 true, 0 false). Empty: no Fact is set.
+    [SerializeReference] public BlackboardVariable<FactAsset> Fact;
+    [SerializeReference] public BlackboardVariable<float> FactValue = new(1f);
     // On: under a Conversation Interaction, applies once the player has heard it and its Say Autos have ended.
     // Off: applies when the graph starts.
     [SerializeReference] public BlackboardVariable<bool> WaitForInteraction = new(true);
@@ -32,21 +35,27 @@ public partial class SetStateAction : StateAction
                 emotion = Emotion.ValueOrDefault(),
                 shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
                 storyline = ToStoryline.StorylineId(),
+                fact = Fact.ValueOrDefault(),
+                factValue = FactValue.ValueOrDefault(),
             },
         };
         if (effect.pattern.Count == 0) LogFailure("Set State has no values set, so it changes nothing.");
+        FactAsset fact = effect.pattern.fact;
+        if (fact != null && !fact.Fits(effect.pattern.factValue))
+            LogFailure($"Set State: Fact {fact.Id} is a {fact.Type}, but Fact Value is {effect.pattern.factValue}.");
 
         Register(this, State.data.characterRole, effect, WaitForInteraction.ValueOrDefault(true));
         return Status.Success;
     }
 
-    // Under On Song it becomes a reaction to that song; under a Conversation Interaction it waits for that interaction
-    // (unless waitForInteraction is off); anywhere else it sets the starting state now.
+    // Under On Song it becomes a reaction to that song, under On Player to the player; under a Conversation Interaction it
+    // waits for that interaction (unless waitForInteraction is off); anywhere else it sets the starting state now.
     internal static void Register(Node node, Role owner, StateEffect effect, bool waitForInteraction)
     {
-        var conditions = NodeContext.AllAbove<WhenModifier>(node).ConvertAll(w => w.Condition);
+        var conditions = NodeContext.ConditionsAbove(node);
         OnSongModifier onSong = NodeContext.FindAbove<OnSongModifier>(node);
-        if (onSong == null)
+        OnPlayerModifier onPlayer = onSong == null ? NodeContext.FindAbove<OnPlayerModifier>(node) : null;
+        if (onSong == null && onPlayer == null)
         {
             ConversationInteractionModifier interaction = waitForInteraction ? NodeContext.FindAbove<ConversationInteractionModifier>(node) : null;
             if (interaction != null) interaction.AddDelayedEffect(new DelayedEffect { conditions = conditions, effect = effect });
@@ -54,9 +63,15 @@ public partial class SetStateAction : StateAction
             return;
         }
 
-        // On Song inside a conversation (or entry) only reacts while the NPC follows that entry.
-        ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(onSong);
+        // On Song or On Player inside a conversation (or entry) only reacts while the NPC follows that entry.
+        ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(onSong != null ? (Node)onSong : onPlayer);
         if (entry != null) conditions.Add(entry.WhileFollowing);
+        if (onPlayer != null)
+        {
+            conditions.Add(onPlayer.Condition);
+            NpcWorld.Instance.AddPlayerTrigger(new PlayerTrigger { owner = owner, conditions = conditions, effect = effect });
+            return;
+        }
         NpcWorld.Instance.AddSongEffect(new SongEffect { owner = owner, song = onSong.Song.ValueOrDefault(), conditions = conditions, effect = effect });
     }
 }

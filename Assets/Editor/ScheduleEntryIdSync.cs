@@ -98,7 +98,7 @@ internal static class ScheduleEntryIdSync
                 start = Value<int>(model, "From");
                 end = Value<int>(model, "To");
             }
-            else if (type == typeof(ScheduleEntryModifier))
+            else if (type != null && typeof(ScheduleEntryModifier).IsAssignableFrom(type))
             {
                 StorylineAsset own = Value<StorylineAsset>(model, "RequiredStoryline");
                 if (own != null) storyline = own.Id;
