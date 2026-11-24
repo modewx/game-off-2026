@@ -91,7 +91,7 @@ public class Chatter
     public List<StateCondition> conditions;
     public AutomaticConversation phase;
 
-    // An empty Say Auto: never said, it only gives an entry with no chatter its Interrupts Previous Chatter.
+    // An empty Say Auto with Mode Replace: never said, it only makes an entry with no chatter cut the previous chatter.
     public bool FlagOnly => phase.lines == null || phase.lines.Count == 0;
 }
 
@@ -110,13 +110,13 @@ public class SongEffect
     public StateEffect effect;
 }
 
-// How a Say Auto under On Song changes the NPC's chatter when it hears the song.
+// How a Say Auto joins what the NPC is saying: under On Song when it hears the song, anywhere else when its entry begins.
 [BlackboardEnum]
 public enum AutoSayMode
 {
-    Reply,       // said Loop Times times (once if -1), then the chatter before it carries on
-    Replace,     // said instead of the current chatter
-    InsertAfter, // added after the current chatter's lines, looping with this Say Auto's settings
+    Reply,       // said first, then the chatter before it carries on (under On Song: said Loop Times times, once if -1)
+    Replace,     // said instead of the current chatter, which stops
+    InsertAfter, // after the current chatter (under On Song: added after its lines, looping with this Say Auto's settings)
 }
 
 public class SongChatter
@@ -136,11 +136,11 @@ public class DelayedEffect
     public StateEffect effect;
 }
 
-// A Say Auto under a Conversation Interaction whose lines end (Loop Times above 0).
+// A Say Auto under a Conversation Interaction whose lines end (Loop Times above 0) and whose Wait Timeout isn't 0.
 public class ChatterWait
 {
     public Chatter chatter;
-    public float timeout; // seconds it may hold the wait before it starts, once nothing else is left; -1: no limit
+    public float timeout; // seconds it may hold the wait once only limited Say Autos are left; -1: until its last line
     public bool started;
     public bool finished;
     public bool skipped;

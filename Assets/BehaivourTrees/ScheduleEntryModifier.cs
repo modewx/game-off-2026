@@ -33,7 +33,7 @@ public partial class ScheduleEntryModifier : Modifier
     private GameObject m_Start;          // the scene objects the locations point at
     private GameObject m_Destination;
     private Conversation m_Conversation;  // set by a Conversation Interaction below this node
-    private ConversationInteractionModifier m_Interaction; // the entry holds one conversation, so one interaction
+    [NonSerialized] private ConversationInteractionModifier m_Interaction; // the entry holds one conversation, so one interaction; refers back to it
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
 
     // This entry's own copy of the NPC's state; a nested Schedule Entry starts from a copy of it.

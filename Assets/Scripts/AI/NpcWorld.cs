@@ -95,11 +95,11 @@ public class NpcWorld : MonoBehaviour
         return best != null;
     }
 
-    // For an entry with no chatter: the Interrupts Previous Chatter of an empty Say Auto there, if any.
-    public bool TryGetChatterFlag(Role role, out bool interrupts)
+    // For an entry with no chatter: the Mode of an empty Say Auto there, if any.
+    public bool TryGetEmptyChatterMode(Role role, out AutoSayMode mode)
     {
         Chatter best = BestChatter(role, flagOnly: true);
-        interrupts = best != null && best.phase.interruptsPrevious;
+        mode = best != null ? best.phase.mode : AutoSayMode.InsertAfter;
         return best != null;
     }
 
@@ -178,29 +178,38 @@ public class NpcWorld : MonoBehaviour
         m_Waits.RemoveAll(wait => wait.done);
     }
 
-    // A Say Auto that started is waited for to its last line. One that hasn't only counts while it's what its NPC would
-    // say, and once nothing else is left it holds the wait for its timeout; another NPC's that waits to be on screen doesn't.
+    // Once the conversation is heard. A Say Auto counts if it started, or if it hasn't but is what its NPC would say now;
+    // another NPC's that waits to be on screen and hasn't started doesn't. One with no Wait Timeout is waited for to its
+    // last line; the others for at most their seconds, counted once only they are left.
     private bool ChatterDone(InteractionWait wait, bool running)
     {
-        var unstarted = new List<ChatterWait>();
+        var limited = new List<ChatterWait>();
         foreach (ChatterWait c in wait.chatter)
         {
             if (c.finished || c.skipped) continue;
-            if (c.started) return false;
-            if (BestChatter(c.chatter.owner, flagOnly: false) == c.chatter) unstarted.Add(c);
+            if (!c.started && BestChatter(c.chatter.owner, flagOnly: false) != c.chatter) continue;
+            if (!c.started && c.chatter.owner != wait.owner && c.chatter.phase.playWhenFirstOnScreen)
+            {
+                StopWaiting(wait, c, $"{c.chatter.owner} hasn't come on screen to start it");
+                continue;
+            }
+            if (c.timeout < 0f) return false;
+            limited.Add(c);
         }
-        if (unstarted.Count == 0) return true;
+        if (limited.Count == 0) return true;
 
         if (running) wait.idleSeconds += Time.deltaTime;
-        foreach (ChatterWait c in unstarted)
+        foreach (ChatterWait c in limited)
         {
-            bool offScreen = c.chatter.owner != wait.owner && c.chatter.phase.playWhenFirstOnScreen;
-            if (!offScreen && (c.timeout < 0f || wait.idleSeconds < c.timeout)) continue;
-            c.skipped = true;
-            Trace($"{wait.owner}'s wait for '{wait.Name}' skips Say Auto \"{c.chatter.phase.lines[0].text}\": "
-                  + (offScreen ? $"{c.chatter.owner} hasn't come on screen to start it" : "it didn't start in time"));
+            if (wait.idleSeconds >= c.timeout) StopWaiting(wait, c, $"its Wait Timeout of {c.timeout}s ran out");
         }
-        return unstarted.TrueForAll(c => c.skipped);
+        return limited.TrueForAll(c => c.skipped);
+    }
+
+    private static void StopWaiting(InteractionWait wait, ChatterWait c, string why)
+    {
+        c.skipped = true;
+        Trace($"The Set nodes after {wait.owner}'s '{wait.Name}' stop waiting for Say Auto \"{c.chatter.phase.lines[0].text}\": {why}");
     }
 
     // When its entry's hours end, a wait whose conversation was heard applies its Set nodes without waiting for its
