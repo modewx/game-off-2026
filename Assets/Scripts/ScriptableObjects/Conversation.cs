@@ -66,6 +66,8 @@ public class Conversation : ScriptableObject
     [NonSerialized] public bool autoStarts; // set by its Conversation Interaction
     // The Whens between its Schedule Entry and Conversation Interaction: it's offered only while they hold.
     [NonSerialized] public List<StateCondition> requirements;
+    // Under On Player: played when it fires, not offered by its NPC; its Devil lines show every time it plays.
+    [NonSerialized] public bool triggered;
 
     [NonSerialized] private int m_LineCount = -1;
 

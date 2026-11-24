@@ -25,6 +25,7 @@ public class NpcWorld : MonoBehaviour
     private readonly Dictionary<Role, Rule> m_Followed = new(); // only for Trace
     private readonly List<InteractionWait> m_Waits = new();
     private readonly List<PlayerTrigger> m_PlayerTriggers = new();
+    private readonly List<TriggeredConversation> m_Triggered = new();
     private readonly HashSet<Conversation> m_Heard = new();
     private readonly HashSet<string> m_HeardIds = new();
 
@@ -100,6 +101,11 @@ public class NpcWorld : MonoBehaviour
     public void AddSongEffect(SongEffect effect) => m_SongEffects.Add(effect);
 
     public void AddPlayerTrigger(PlayerTrigger trigger) => m_PlayerTriggers.Add(trigger);
+
+    public void AddTriggeredConversation(TriggeredConversation triggered) => m_Triggered.Add(triggered);
+
+    // In graph order; the runner plays the queued ones once the player is free.
+    public IReadOnlyList<TriggeredConversation> Triggered => m_Triggered;
 
     public void AddInvalidSong(InvalidSong invalid) => m_InvalidSongs.Add(invalid);
 
@@ -254,7 +260,7 @@ public class NpcWorld : MonoBehaviour
     {
         foreach (PlayerTrigger trigger in m_PlayerTriggers)
         {
-            bool holds = Holds(trigger.owner, trigger.conditions);
+            bool holds = InHours(trigger.startHour, trigger.endHour) && Holds(trigger.owner, trigger.conditions);
             if (holds && !trigger.held)
             {
                 Trace($"{trigger.owner}'s On Player {trigger.conditions[trigger.conditions.Count - 1]} now holds, so its Set applies");
@@ -262,6 +268,30 @@ public class NpcWorld : MonoBehaviour
             }
             trigger.held = holds;
         }
+        foreach (TriggeredConversation triggered in m_Triggered)
+        {
+            bool holds = InHours(triggered.startHour, triggered.endHour) && Holds(triggered.owner, triggered.conditions);
+            Conversation conversation = triggered.conversation;
+            if (holds && !triggered.held && !triggered.queued && !(conversation.oneShot && HasHeard(conversation)))
+            {
+                triggered.queued = true;
+                Trace($"{triggered.owner}'s On Player {triggered.conditions[triggered.conditions.Count - 1]} now holds, so '{Label(conversation)}' is queued");
+            }
+            triggered.held = holds;
+        }
+    }
+
+    private static bool InHours(int startHour, int endHour)
+    {
+        int hour = AdvancingClock.Instance.Hour;
+        return hour != AdvancingClock.DayOver && hour >= startHour && hour < endHour;
+    }
+
+    // Its name, else its Conversation Id: one made from a Conversation Interaction with no Conversation Object has no name.
+    internal static string Label(Conversation conversation)
+    {
+        string name = conversation.name.Replace("(Clone)", "");
+        return name.Length > 0 ? name : !string.IsNullOrWhiteSpace(conversation.id) ? conversation.id : "(no name or id)";
     }
 
     // Once the conversation is heard. A Say Auto counts if it started, or if it hasn't but is in its NPC's chain now;

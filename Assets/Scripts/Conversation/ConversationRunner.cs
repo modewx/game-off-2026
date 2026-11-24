@@ -44,7 +44,7 @@ public class ConversationRunner : MonoBehaviour
     void LateUpdate()
     {
         bool free = !listening && CharacterTime.World == TimeState.Running;
-        var closest = free && !TryAutoStart() ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
+        var closest = free && !TryStartTriggered() && !TryAutoStart() ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
         if (closest == null)
         {
             listenPrompt.Hide();
@@ -114,8 +114,29 @@ public class ConversationRunner : MonoBehaviour
             var conversation = ConversationOf(npc);
             if (conversation == null || !conversation.autoStarts || NpcWorld.Instance.HasHeard(conversation)) continue;
             if (!OverPlayer(conversation) && !AutomaticChatter.OnScreen(npc.transform.position)) continue;
-            NpcWorld.Trace($"{npc.role} starts \"{conversation.name.Replace("(Clone)", "")}\" by itself");
+            NpcWorld.Trace($"{npc.role} starts \"{NpcWorld.Label(conversation)}\" by itself");
             return StartConversation(conversation, npc);
+        }
+        return false;
+    }
+
+    // A conversation under On Player whose trigger fired, in graph order. One whose NPC must be on screen and isn't waits.
+    private bool TryStartTriggered()
+    {
+        foreach (TriggeredConversation triggered in NpcWorld.Instance.Triggered)
+        {
+            if (!triggered.queued) continue;
+            Conversation conversation = triggered.conversation;
+            if (conversation.oneShot && NpcWorld.Instance.HasHeard(conversation))
+            {
+                triggered.queued = false;
+                continue;
+            }
+            if (!NpcWorld.Instance.TryGetNpc(triggered.owner, out InternalState npc) || !npc.TryGetComponent(out NpcSchedule host)) continue;
+            if (!OverPlayer(conversation) && !AutomaticChatter.OnScreen(host.transform.position)) continue;
+            triggered.queued = false;
+            NpcWorld.Trace($"{triggered.owner} starts \"{NpcWorld.Label(conversation)}\": its On Player fired");
+            return StartConversation(conversation, host);
         }
         return false;
     }
@@ -167,7 +188,7 @@ public class ConversationRunner : MonoBehaviour
         var lines = new List<ConversationLine>();
         foreach (var line in conversation.lines)
         {
-            if (!firstTime && line.type == BubbleType.Devil) continue;
+            if (!firstTime && !conversation.triggered && line.type == BubbleType.Devil) continue;
             if (line.type != BubbleType.Devil && line.skippableWithAction != SkipAction.DefaultSkip)
                 Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
             if (line.Applies) lines.Add(TurnOffIfAnswered(line));

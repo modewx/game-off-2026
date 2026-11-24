@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using Unity.Behavior;
 using UnityEngine;
 using Unity.Properties;
 using Object = UnityEngine.Object;
 
-// Runs its children in order like a Sequence, then hands the finished conversation to the Schedule Entry above.
+// Runs its children in order like a Sequence, then hands the finished conversation to the Schedule Entry above. Under an
+// On Player (nearer than any Schedule Entry) it's played when that fires instead (see On Player); Auto Starts and
+// Storyline If Missed don't apply then.
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "New Conversation Interaction", story: "ConversationId[ConversationId] or [ConversationObject]", category: "Flow", id: "24279c22a077ea02a4a616f28ee440ec")]
 public partial class ConversationInteractionModifier : InOrderComposite, IUsesScheduleEntry
@@ -22,6 +25,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     [SerializeReference] public BlackboardVariable<bool> AutoStarts = new(false);
 
     private ScheduleEntryModifier m_ScheduleEntry;
+    [NonSerialized] private OnPlayerModifier m_OnPlayer; // set when it's played by an On Player
     private Conversation m_Conversation;
     private InteractionWait m_Wait; // what the Set nodes below wait for
 
@@ -56,13 +60,13 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
 
     protected override Status OnStart()
     {
-        if (m_ScheduleEntry == null)
+        m_OnPlayer = NodeContext.AllAbove<Node>(this).Find(node => node is OnPlayerModifier || node is ScheduleEntryModifier) as OnPlayerModifier;
+        if (m_ScheduleEntry == null && m_OnPlayer == null)
         {
-            LogFailure("Conversation Interaction must be under a Schedule Entry.", isError: true);
+            LogFailure("Conversation Interaction must be under a Schedule Entry or an On Player.", isError: true);
             return Status.Failure;
         }
-
-        if (!m_ScheduleEntry.ClaimInteraction(this))
+        if (m_OnPlayer == null && !m_ScheduleEntry.ClaimInteraction(this))
             LogFailure("A Schedule Entry holds one conversation, so only the last Conversation Interaction under it is used.", isError: true);
 
         m_LastLineCanReply = false;
@@ -73,17 +77,30 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         StorylineAsset missed = StorylineIfMissed.ValueOrDefault();
         if (missed != null) m_Conversation.storylineIfMissed = missed;
         m_Conversation.oneShot = Repeat.ValueOrDefault() == ConversationRepeat.OneShot;
-        m_Conversation.autoStarts = AutoStarts.ValueOrDefault();
-        m_Conversation.requirements = NodeContext.RequirementsOf(this);
-
-        ScheduleEntry hours = m_ScheduleEntry.Resolve();
-        m_Wait = new InteractionWait
+        m_Conversation.triggered = m_OnPlayer != null;
+        if (m_OnPlayer != null)
         {
-            owner = m_ScheduleEntry.Owner,
-            entryId = m_ScheduleEntry.RuleId,
-            startHour = hours.startHour,
-            endHour = hours.endHour,
-        };
+            // Not tied to an entry: the Set nodes below wait only for the player to hear it, until the day ends.
+            m_Wait = new InteractionWait
+            {
+                owner = GameObject.TryGetComponent(out NpcSchedule schedule) ? schedule.role : Role.Default,
+                endHour = int.MaxValue,
+                active = true,
+            };
+        }
+        else
+        {
+            m_Conversation.autoStarts = AutoStarts.ValueOrDefault();
+            m_Conversation.requirements = NodeContext.RequirementsOf(this);
+            ScheduleEntry hours = m_ScheduleEntry.Resolve();
+            m_Wait = new InteractionWait
+            {
+                owner = m_ScheduleEntry.Owner,
+                entryId = m_ScheduleEntry.RuleId,
+                startHour = hours.startHour,
+                endHour = hours.endHour,
+            };
+        }
 
         NodeContext.HandDown<IUsesConversationInteraction>(this, user => user.SetConversationInteraction(this));
         return RunChildren();
@@ -103,7 +120,15 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
             Object.Destroy(m_Conversation);
             m_Conversation = null;
         }
-        m_ScheduleEntry.SetConversation(m_Conversation);
+        if (m_OnPlayer == null) m_ScheduleEntry.SetConversation(m_Conversation);
+        else if (m_Conversation != null)
+        {
+            List<StateCondition> conditions = m_OnPlayer.TriggerConditions(this, out int startHour, out int endHour);
+            NpcWorld.Instance.AddTriggeredConversation(new TriggeredConversation
+            {
+                owner = m_Wait.owner, conditions = conditions, startHour = startHour, endHour = endHour, conversation = m_Conversation,
+            });
+        }
         StartWait();
         return result;
     }

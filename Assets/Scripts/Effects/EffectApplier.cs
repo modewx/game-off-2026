@@ -220,8 +220,9 @@ public class EffectApplier : MonoBehaviour
     public float Strength(EffectType type) =>
         timers.TryGetValue(type, out EffectTimer timer) && timer.currentTimerSeconds <= timer.duration ? timer.duration : 0f;
 
+    // 0 while the player stands in it (and before it ever started); after they leave, the seconds since.
     public float TimeRunning(EffectType type) =>
-        timers.TryGetValue(type, out EffectTimer timer) && timer.currentTimerSeconds <= Time.deltaTime ? 0f : timer.currentTimerSeconds;
+        timers.TryGetValue(type, out EffectTimer timer) && timer.currentTimerSeconds > Time.deltaTime ? timer.currentTimerSeconds : 0f;
 
 
     // public float Strength(EffectType type) =>

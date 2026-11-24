@@ -158,13 +158,28 @@ public class InvalidSong
     public List<StateCondition> conditions;
 }
 
-// A Set under On Player: applies each time all its conditions, the On Player's check last, start to hold.
+// A Set under On Player: applies each time all its conditions, the On Player's check last, start to hold within its hours.
 public class PlayerTrigger
 {
     public Role owner;
     public List<StateCondition> conditions;
+    public int startHour;
+    public int endHour = int.MaxValue;
     public StateEffect effect;
     public bool held;
+}
+
+// A Conversation Interaction under On Player: queued each time all its conditions, the On Player's check last, start to
+// hold within its hours, and played once the player is free, whatever entry or storyline its NPC is on.
+public class TriggeredConversation
+{
+    public Role owner;
+    public List<StateCondition> conditions;
+    public int startHour;
+    public int endHour = int.MaxValue;
+    public Conversation conversation;
+    public bool held;
+    public bool queued;
 }
 
 public class SongEffect
@@ -237,5 +252,5 @@ public class InteractionWait
     public float idleSeconds; // how long only Say Autos that haven't started have been left
 
     public bool HoursEnded(int hour) => hour == AdvancingClock.DayOver || hour >= endHour;
-    public string Name => conversation != null ? conversation.name.Replace("(Clone)", "") : $"{entryId}'s Say Auto";
+    public string Name => conversation != null ? NpcWorld.Label(conversation) : $"{entryId}'s Say Auto";
 }

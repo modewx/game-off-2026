@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
@@ -49,29 +50,34 @@ public partial class SetStateAction : StateAction
     }
 
     // Under On Song it becomes a reaction to that song, under On Player to the player; under a Conversation Interaction it
-    // waits for that interaction (unless waitForInteraction is off); anywhere else it sets the starting state now.
+    // waits for that interaction (unless waitForInteraction is off), also one an On Player plays; anywhere else it sets the
+    // starting state now.
     internal static void Register(Node node, Role owner, StateEffect effect, bool waitForInteraction)
     {
         var conditions = NodeContext.ConditionsAbove(node);
         OnSongModifier onSong = NodeContext.FindAbove<OnSongModifier>(node);
         OnPlayerModifier onPlayer = onSong == null ? NodeContext.FindAbove<OnPlayerModifier>(node) : null;
+        ConversationInteractionModifier interaction = waitForInteraction ? NodeContext.FindAbove<ConversationInteractionModifier>(node) : null;
+        if (onPlayer != null && interaction != null && NodeContext.AllAbove<Node>(interaction).Contains(onPlayer)) onPlayer = null;
         if (onSong == null && onPlayer == null)
         {
-            ConversationInteractionModifier interaction = waitForInteraction ? NodeContext.FindAbove<ConversationInteractionModifier>(node) : null;
             if (interaction != null) interaction.AddDelayedEffect(new DelayedEffect { conditions = conditions, effect = effect });
             else if (NpcWorld.Instance.Holds(owner, conditions)) NpcWorld.Instance.Apply(owner, effect);
             return;
         }
-
-        // On Song or On Player inside a conversation (or entry) only reacts while the NPC follows that entry.
-        ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(onSong != null ? (Node)onSong : onPlayer);
-        if (entry != null) conditions.Add(entry.WhileFollowing);
         if (onPlayer != null)
         {
-            conditions.Add(onPlayer.Condition);
-            NpcWorld.Instance.AddPlayerTrigger(new PlayerTrigger { owner = owner, conditions = conditions, effect = effect });
+            List<StateCondition> triggerConditions = onPlayer.TriggerConditions(node, out int startHour, out int endHour);
+            NpcWorld.Instance.AddPlayerTrigger(new PlayerTrigger
+            {
+                owner = owner, conditions = triggerConditions, startHour = startHour, endHour = endHour, effect = effect,
+            });
             return;
         }
+
+        // On Song inside a conversation (or entry) only reacts while the NPC follows that entry.
+        ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(onSong);
+        if (entry != null) conditions.Add(entry.WhileFollowing);
         NpcWorld.Instance.AddSongEffect(new SongEffect { owner = owner, song = onSong.Song.ValueOrDefault(), conditions = conditions, effect = effect });
     }
 }
