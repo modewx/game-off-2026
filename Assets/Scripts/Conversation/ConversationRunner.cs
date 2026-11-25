@@ -25,7 +25,7 @@ public class ConversationRunner : MonoBehaviour
     public List<string> journal = new();
     public List<Song> songs = new();
 
-    private readonly HashSet<Conversation> heard = new();
+    private readonly HashSet<object> heard = new(); // Conversation.HeardKey: every NPC's copy of a conversation counts
     private readonly HashSet<(Role, string)> answered = new();
     private bool listening;
     private bool absorbPressed;
@@ -186,7 +186,7 @@ public class ConversationRunner : MonoBehaviour
     public IEnumerator Play(Conversation conversation, List<NpcSchedule> speakers)
     {
         listening = true;
-        bool firstTime = heard.Add(conversation);
+        bool firstTime = heard.Add(conversation.HeardKey);
         var lines = new List<ConversationLine>();
         foreach (var line in conversation.lines)
         {
@@ -312,8 +312,18 @@ public class ConversationRunner : MonoBehaviour
         public ConversationLine Current => lines[index];
     }
 
-    private static bool DevilAsksAction(List<Turn> turns) =>
-        turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction != SkipAction.DefaultSkip);
+    // Open Inventory and On Select Song only hold the step while it has a CanReply bubble to sing to: once it was answered,
+    // a replay shows it as a plain line, and Space has to skip them.
+    private static bool DevilAsksAction(List<Turn> turns)
+    {
+        bool canReply = ReplyTurn(turns) != null;
+        return turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction switch
+        {
+            SkipAction.DefaultSkip => false,
+            SkipAction.OpenInventory or SkipAction.OnSelectSong => canReply,
+            _ => true,
+        });
+    }
 
     private static bool DevilAllows(List<Turn> turns, SkipAction action) =>
         turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction == action);

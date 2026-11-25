@@ -26,8 +26,7 @@ public class NpcWorld : MonoBehaviour
     private readonly List<InteractionWait> m_Waits = new();
     private readonly List<PlayerTrigger> m_PlayerTriggers = new();
     private readonly List<TriggeredConversation> m_Triggered = new();
-    private readonly HashSet<Conversation> m_Heard = new();
-    private readonly HashSet<string> m_HeardIds = new();
+    private readonly HashSet<object> m_Heard = new(); // Conversation.HeardKey
 
     // Debug print
     internal static void Trace(string message) => Debug.Log($"[Rules] {message}");
@@ -203,25 +202,23 @@ public class NpcWorld : MonoBehaviour
         }
     }
 
-    // The player heard it to the end. Counts for the waits on this conversation, and on others with its Conversation Id
-    // whose NPC is following that entry now.
+    // The player heard it to the end. Counts for the waits on this conversation, and on the copies that share its Conversation
+    // Id or Conversation Object (see HeardKey) whose NPC is following that entry now.
     public void ConversationFinished(Conversation conversation)
     {
         if (conversation == null) return;
-        m_Heard.Add(conversation);
-        bool hasId = !string.IsNullOrWhiteSpace(conversation.id);
-        if (hasId) m_HeardIds.Add(conversation.id);
+        object key = conversation.HeardKey;
+        m_Heard.Add(key);
         foreach (InteractionWait wait in m_Waits)
         {
             if (wait.done || wait.heard || wait.conversation == null) continue;
-            if (wait.conversation != conversation && !(hasId && wait.conversation.id == conversation.id && Follows(wait))) continue;
+            if (wait.conversation != conversation && !(Equals(wait.conversation.HeardKey, key) && Follows(wait))) continue;
             wait.heard = true;
             Trace($"{wait.owner} heard '{wait.Name}'");
         }
     }
 
-    public bool HasHeard(Conversation conversation) =>
-        conversation != null && (m_Heard.Contains(conversation) || (!string.IsNullOrWhiteSpace(conversation.id) && m_HeardIds.Contains(conversation.id)));
+    public bool HasHeard(Conversation conversation) => conversation != null && m_Heard.Contains(conversation.HeardKey);
 
     public void ChatterStarted(List<AutomaticLine> lines) => UpdateChatterWaits(lines, finished: false);
 

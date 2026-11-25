@@ -68,6 +68,12 @@ public class Conversation : ScriptableObject
     [NonSerialized] public List<StateCondition> requirements;
     // Under On Player: played when it fires, not offered by its NPC; its Devil lines show every time it plays.
     [NonSerialized] public bool triggered;
+    // The Conversation Object its Conversation Interaction copied it from, if any.
+    [NonSerialized] public Conversation source;
+
+    // What being heard is remembered by: its Conversation Id, else the Conversation Object it was copied from, so every
+    // NPC's copy of one conversation counts as heard together.
+    public object HeardKey => !string.IsNullOrWhiteSpace(id) ? id.Trim() : source != null ? source : this;
 
     [NonSerialized] private int m_LineCount = -1;
 

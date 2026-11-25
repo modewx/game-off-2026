@@ -72,6 +72,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         m_LastLineCanReply = false;
         Conversation start = ConversationObject.ValueOrDefault();
         m_Conversation = start != null ? Object.Instantiate(start) : ScriptableObject.CreateInstance<Conversation>();
+        m_Conversation.source = start;
         string id = ConversationId.ValueOrDefault();
         if (!string.IsNullOrWhiteSpace(id)) m_Conversation.id = id.Trim();
         StorylineAsset missed = StorylineIfMissed.ValueOrDefault();
