@@ -101,6 +101,7 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
                 conditions = conditions,
                 phase = phase,
                 mode = mode,
+                everyoneHears = onSong.EveryoneHears,
             });
             return Status.Success;
         }

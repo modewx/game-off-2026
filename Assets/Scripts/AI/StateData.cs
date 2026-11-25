@@ -70,11 +70,12 @@ public struct Fact
 //     Throne,
 // }
 
+// A song that worked on the NPC (see When Heard), once per routine it worked in.
 [Serializable]
 public struct ListenRegister
 {
-    public string songId;
-    public bool listened;
+    public string songId;  // Song.Id
+    public string routine; // the rule it was following; empty without rules
 }
 
 
@@ -99,7 +100,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public bool possessed;
     public bool shifgrethorBroken;
 
-    public List<ListenRegister> songsListened;
+    public List<ListenRegister> songsListened; // in the order they worked
 
     public List<string> conversationsSeen;
 
@@ -135,6 +136,48 @@ public struct InternalStateData : IEquatable<InternalStateData>
         copy.songsListened = Copy(songsListened);
         copy.conversationsSeen = Copy(conversationsSeen);
         copy.facts = Copy(facts);
+        return copy;
+    }
+
+    // How many routines the song worked in.
+    public int TimesHeard(Song song)
+    {
+        int times = 0;
+        if (songsListened == null) return times;
+        foreach (ListenRegister heard in songsListened)
+            if (heard.songId == song.Id) times++;
+        return times;
+    }
+
+    // How many different songs worked.
+    public int SongsHeard
+    {
+        get
+        {
+            var songs = new HashSet<string>();
+            if (songsListened != null)
+                foreach (ListenRegister heard in songsListened) songs.Add(heard.songId);
+            return songs.Count;
+        }
+    }
+
+    public bool HeardIn(Song song, string inRoutine)
+    {
+        if (songsListened == null) return false;
+        foreach (ListenRegister heard in songsListened)
+            if (heard.songId == song.Id && heard.routine == (inRoutine ?? string.Empty)) return true;
+        return false;
+    }
+
+    // A new list: state copies share the old one.
+    public InternalStateData Heard(Song song)
+    {
+        string at = routine ?? string.Empty;
+        if (HeardIn(song, at)) return this;
+        var heard = songsListened != null ? new List<ListenRegister>(songsListened) : new List<ListenRegister>();
+        heard.Add(new ListenRegister { songId = song.Id, routine = at });
+        InternalStateData copy = this;
+        copy.songsListened = heard;
         return copy;
     }
 

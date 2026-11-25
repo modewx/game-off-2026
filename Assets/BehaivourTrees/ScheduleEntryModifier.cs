@@ -15,6 +15,9 @@ public partial class ScheduleEntryModifier : Modifier
     // above, or any storyline at the top level (a fallback routine).
     [SerializeReference] public BlackboardVariable<StorylineAsset> RequiredStoryline;
     [SerializeReference] public BlackboardVariable<int> MinPhase;
+    // Wins over every entry with a lower Priority that also applies, whatever storylines they check: e.g. 1 for an
+    // override, -1 for a fallback any other entry beats. 0: the Priority of the Schedule Entry above, if any.
+    [SerializeReference] public BlackboardVariable<int> Priority;
     // Where the NPC is teleported when this entry begins, if Teleport To Start is on, e.g. to place it when the game
     // starts in a later chapter. Empty: the start location of the Schedule Entry above, if any.
     [SerializeReference] public BlackboardVariable<NavigationTargetAsset> StartLocation;
@@ -116,6 +119,7 @@ public partial class ScheduleEntryModifier : Modifier
         {
             id = RuleId,
             owner = m_Owner,
+            priority = ResolvePriority(),
             conditions = conditions,
             entry = entry,
         });
@@ -137,6 +141,14 @@ public partial class ScheduleEntryModifier : Modifier
     // Song reactions under this entry only apply while the NPC follows it.
     internal StateCondition WhileFollowing =>
         new() { who = Role.Default, pattern = new StatePattern { routine = RuleId } };
+
+    internal int ResolvePriority()
+    {
+        int own = Priority.ValueOrDefault();
+        if (own != 0) return own;
+        ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
+        return outer != null ? outer.ResolvePriority() : 0;
+    }
 
     internal string ResolveStoryline()
     {

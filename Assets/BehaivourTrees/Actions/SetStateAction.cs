@@ -78,6 +78,9 @@ public partial class SetStateAction : StateAction
         // On Song inside a conversation (or entry) only reacts while the NPC follows that entry.
         ScheduleEntryModifier entry = NodeContext.FindAbove<ScheduleEntryModifier>(onSong);
         if (entry != null) conditions.Add(entry.WhileFollowing);
-        NpcWorld.Instance.AddSongEffect(new SongEffect { owner = owner, song = onSong.Song.ValueOrDefault(), conditions = conditions, effect = effect });
+        NpcWorld.Instance.AddSongEffect(new SongEffect
+        {
+            owner = owner, song = onSong.Song.ValueOrDefault(), conditions = conditions, effect = effect, everyoneHears = onSong.EveryoneHears,
+        });
     }
 }

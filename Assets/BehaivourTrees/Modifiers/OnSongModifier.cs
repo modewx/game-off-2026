@@ -11,6 +11,11 @@ public partial class OnSongModifier : InOrderComposite
     [SerializeReference] public BlackboardVariable<Song> Song;
     // On: the last line of the Conversation Interaction above becomes a CanReply line, so E opens the song menu on it.
     [SerializeReference] public BlackboardVariable<bool> MakeLastLineCanReply = new(true);
+    // On: when it reacts to a song sung to the whole conversation (the runner's Joint Listening), everyone in the
+    // conversation counts the song as heard for When Heard. Off: only this NPC does.
+    [SerializeReference] public BlackboardVariable<bool> AllListenersHear = new(true);
+
+    internal bool EveryoneHears => AllListenersHear.ValueOrDefault(true);
 
     protected override Status OnStart()
     {

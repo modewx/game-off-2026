@@ -11,10 +11,10 @@ public class SongMenu : MonoBehaviour
     [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
 
     private ConversationRunner runner;
-    private NpcSchedule target;
+    private readonly List<NpcSchedule> listeners = new();
     private bool lost;
     private bool paused;
-    private readonly HashSet<(Role, Song)> sung = new();
+    private readonly HashSet<(Role, Song)> sung = new(); // only for NPCs without an InternalState
 
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
@@ -39,15 +39,18 @@ public class SongMenu : MonoBehaviour
         {
             paused = true;
             CharacterTime.SetState(TimeState.Paused);
-            Open(null);
+            Open((NpcSchedule)null);
         }
     }
 
-    // A null npc shows the menu to look at only: songs can't be picked. The Devil's line, if any, shows at the top,
-    // since the menu covers its bubble.
-    public void Open(NpcSchedule npc, string devilLine = null)
+    public void Open(NpcSchedule npc, string devilLine = null) => Open(npc != null ? new[] { npc } : null, devilLine);
+
+    // The song is sung to every listener at once and works if any of them reacts to it. No listeners shows the menu to
+    // look at only: songs can't be picked. The Devil's line, if any, shows at the top, since the menu covers its bubble.
+    public void Open(IReadOnlyList<NpcSchedule> to, string devilLine = null)
     {
-        target = npc;
+        listeners.Clear();
+        if (to != null) listeners.AddRange(to);
         Sang = false;
         IsOpen = true;
 
@@ -73,10 +76,11 @@ public class SongMenu : MonoBehaviour
         var right = Column("Songs");
         foreach (var song in runner.songs)
         {
-            bool invalid = target != null && IsInvalid(song);
-            bool done = target != null && AlreadySung(song);
+            bool canSing = listeners.Count > 0;
+            bool invalid = canSing && IsInvalid(song);
+            bool done = canSing && AlreadySung(song);
             var button = new Button(() => Choose(song)) { text = invalid ? $"{song.name} (invalidated)" : done ? $"{song.name} (already sung)" : song.name };
-            button.SetEnabled(target != null && !invalid && !done);
+            button.SetEnabled(canSing && !invalid && !done);
             button.style.fontSize = 18;
             button.style.whiteSpace = WhiteSpace.Normal;
             button.style.marginBottom = 8;
@@ -87,16 +91,20 @@ public class SongMenu : MonoBehaviour
         columns.Add(right);
     }
 
-    private bool IsInvalid(Song song) => NpcWorld.Instance.IsSongInvalid(song, target.role);
+    // Invalidated by any listener, e.g. sung in front of the one who banned it.
+    private bool IsInvalid(Song song) => listeners.Exists(npc => NpcWorld.Instance.IsSongInvalid(song, npc.role));
 
-    private bool AlreadySung(Song song) => sung.Contains((target.role, song));
+    private bool AlreadySung(Song song) => listeners.Exists(npc => AlreadySung(npc, song));
+
+    // A song that worked can be sung to that NPC again once it follows another entry.
+    private bool AlreadySung(NpcSchedule npc, Song song) =>
+        npc.TryGetComponent(out InternalState state) ? state.data.HeardIn(song, state.data.routine) : sung.Contains((npc.role, song));
 
     private void Choose(Song song)
     {
-        if (target == null || IsInvalid(song) || AlreadySung(song)) return;
+        if (listeners.Count == 0 || IsInvalid(song) || AlreadySung(song)) return;
         if (Advances(song))
         {
-            sung.Add((target.role, song));
             Sang = true;
             Close();
             return;
@@ -107,12 +115,25 @@ public class SongMenu : MonoBehaviour
         ShowMessage(lost ? "You got caught." : $"Bad idea. Coherence: {coherence}");
     }
 
+    private void Remember(NpcSchedule npc, Song song)
+    {
+        if (npc.TryGetComponent(out InternalState state)) state.data = state.data.Heard(song);
+        else sung.Add((npc.role, song));
+    }
+
+    // NpcWorld.PlaySong remembers the song on the NPCs with rules that reacted; the others are remembered here.
     private bool Advances(Song song)
     {
-        if (target.followsRules) return NpcWorld.Instance.PlaySong(song, target.role) > 0;
-        if (!target.TryGetEntry(target.GetCurrentHour(), out var entry) || song != entry.advanceSong) return false;
-        target.phase = Mathf.Max(target.phase, entry.minPhase + 1);
-        return true;
+        List<Role> withRules = listeners.FindAll(npc => npc.followsRules).ConvertAll(npc => npc.role);
+        bool advanced = withRules.Count > 0 && NpcWorld.Instance.PlaySong(song, withRules) > 0;
+        foreach (NpcSchedule npc in listeners)
+        {
+            if (npc.followsRules || !npc.TryGetEntry(npc.GetCurrentHour(), out var entry) || song != entry.advanceSong) continue;
+            npc.phase = Mathf.Max(npc.phase, entry.minPhase + 1);
+            Remember(npc, song);
+            advanced = true;
+        }
+        return advanced;
     }
 
     private void ShowMessage(string message)

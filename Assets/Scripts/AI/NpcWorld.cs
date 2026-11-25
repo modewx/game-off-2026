@@ -36,7 +36,8 @@ public class NpcWorld : MonoBehaviour
     {
         string conditions = string.Join(" & ", rule.conditions.Select(c => (c.who == Role.Default ? "" : $"{c.who} ") + c));
         string firstLine = rule.entry.conversation != null && rule.entry.conversation.lines.Count > 0 ? rule.entry.conversation.lines[0].text : "(no lines)";
-        return $"'{rule.id}' [{(conditions.Length > 0 ? conditions : "no conditions")}] \"{firstLine}\"";
+        string priority = rule.priority != 0 ? $" priority {rule.priority}" : "";
+        return $"'{rule.id}'{priority} [{(conditions.Length > 0 ? conditions : "no conditions")}] \"{firstLine}\"";
     }
 
     void Awake()
@@ -402,7 +403,7 @@ public class NpcWorld : MonoBehaviour
         return true;
     }
 
-    // Storyline checks rank first, then the number of other values checked; a tie goes to the rule added first.
+    // Priority ranks first, then storyline checks, then the number of values checked; a tie goes to the rule added first.
     private Rule Best(Role role, int hour, bool checkMeetings)
     {
         Rule best = null;
@@ -410,7 +411,7 @@ public class NpcWorld : MonoBehaviour
         {
             if (rule.owner != role || !rule.entry.Covers(hour) || !Holds(role, rule.conditions, rule.id)) continue;
             if (checkMeetings && !OthersPlanToBeThere(rule, hour)) continue;
-            if (best == null || Outranks(rule.conditions, best.conditions)) best = rule;
+            if (best == null || Outranks(rule, best)) best = rule;
         }
         return best;
     }
@@ -478,17 +479,29 @@ public class NpcWorld : MonoBehaviour
         return others;
     }
 
-    // Checks every effect before applying any, so one effect can't decide whether another applies.
-    public int PlaySong(Song song, Role listener)
+    public int PlaySong(Song song, Role listener) => PlaySong(song, new[] { listener });
+
+    // Sung to all the listeners at once: each one's On Songs react. Checks every effect before applying any, so one effect
+    // can't decide whether another applies.
+    public int PlaySong(Song song, IReadOnlyCollection<Role> listeners)
     {
-        List<SongEffect> matching = m_SongEffects.FindAll(e => e.song == song && e.owner == listener && Holds(e.owner, e.conditions));
-        List<SongChatter> replies = m_SongChatter.FindAll(c => c.song == song && c.owner == listener && Holds(c.owner, c.conditions));
+        List<SongEffect> matching = m_SongEffects.FindAll(e => e.song == song && listeners.Contains(e.owner) && Holds(e.owner, e.conditions));
+        List<SongChatter> replies = m_SongChatter.FindAll(c => c.song == song && listeners.Contains(c.owner) && Holds(c.owner, c.conditions));
         int hour = AdvancingClock.Instance != null ? AdvancingClock.Instance.Hour : -1;
-        string routine = m_Npcs.TryGetValue(listener, out InternalState heard) ? heard.data.routine : "?";
-        Trace($"{song.name} sung to {listener} at hour {hour}, routine '{routine}': {matching.Count + replies.Count} reaction(s)");
-        // Its own reactions changing it take priority over the Set nodes still waiting on its conversation.
-        if (matching.Exists(e => (e.effect.who == Role.Default ? e.owner : e.effect.who) == listener))
-            CancelWaits(listener, wait => true, $"{song.name} changed {listener}'s state");
+        // An On Song with All Listeners Hear that reacted makes it heard by everyone it was sung to.
+        bool everyoneHears = matching.Exists(e => e.everyoneHears) || replies.Exists(c => c.everyoneHears);
+        foreach (Role listener in listeners.Distinct())
+        {
+            int reactions = matching.Count(e => e.owner == listener) + replies.Count(c => c.owner == listener);
+            string routine = m_Npcs.TryGetValue(listener, out InternalState heard) ? heard.data.routine : "?";
+            bool hears = reactions > 0 || everyoneHears;
+            Trace($"{song.name} sung to {listener} at hour {hour}, routine '{routine}': {reactions} reaction(s){(hears && reactions == 0 ? ", heard with the others" : "")}");
+            // After its On Songs were matched, so they see it not heard yet; before their effects, so the entry it moves to does.
+            if (hears && heard != null) heard.data = heard.data.Heard(song);
+            // Its own reactions changing it take priority over the Set nodes still waiting on its conversation.
+            if (matching.Exists(e => e.owner == listener && (e.effect.who == Role.Default ? e.owner : e.effect.who) == listener))
+                CancelWaits(listener, wait => true, $"{song.name} changed {listener}'s state");
+        }
         foreach (SongEffect e in matching) Apply(e.owner, e.effect);
         foreach (SongChatter c in replies) Say(c, hour);
         return matching.Count + replies.Count;
@@ -528,6 +541,7 @@ public class NpcWorld : MonoBehaviour
         bool found = m_Npcs.TryGetValue(who, out InternalState npc);
         if (c.player != null) return c.player.Holds(found ? npc.transform : null) != c.negate;
         if (!found) return false;
+        if (c.heard != null) return c.heard.Holds(npc.data) != c.negate;
 
         InternalStateData view = npc.data;
         // Switching to another rule means coming from the current one.
@@ -535,11 +549,15 @@ public class NpcWorld : MonoBehaviour
         return c.pattern.Matches(view) != c.negate;
     }
 
+    private static bool Outranks(Rule a, Rule b) =>
+        a.priority != b.priority ? a.priority > b.priority : Outranks(a.conditions, b.conditions);
+
     private static bool Outranks(List<StateCondition> a, List<StateCondition> b) =>
         StoryWeight(a) != StoryWeight(b) ? StoryWeight(a) > StoryWeight(b) : Specificity(a) > Specificity(b);
 
+    // A negated storyline ("not in X") only counts as one more value checked.
     private static int StoryWeight(List<StateCondition> conditions) =>
-        conditions.Sum(c => (c.pattern.HasStoryline ? 1 : 0) + (c.pattern.HasPreviousStoryline ? 1 : 0));
+        conditions.Sum(c => c.negate ? 0 : (c.pattern.HasStoryline ? 1 : 0) + (c.pattern.HasPreviousStoryline ? 1 : 0));
 
     private static int Specificity(List<StateCondition> conditions) => conditions.Sum(c => c.Count);
 }

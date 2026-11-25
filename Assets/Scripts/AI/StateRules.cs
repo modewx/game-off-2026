@@ -121,9 +121,23 @@ public struct StateCondition
     public bool negate;
     public StatePattern pattern;
     [NonSerialized] public PlayerCondition player; // from a When Player or On Player: checked instead of the pattern, from who
+    [NonSerialized] public HeardCondition heard;   // from a When Heard: checked instead of the pattern
 
-    public int Count => pattern.Count + (player != null ? 1 : 0);
-    public override string ToString() => (negate ? "not " : "") + (player != null ? player.ToString() : pattern.ToString());
+    public int Count => pattern.Count + (player != null ? 1 : 0) + (heard != null ? 1 : 0);
+
+    public override string ToString() =>
+        (negate ? "not " : "") + (player != null ? player.ToString() : heard != null ? heard.ToString() : pattern.ToString());
+}
+
+// How many routines a song worked in, or with no song how many different songs worked.
+public class HeardCondition
+{
+    public Song song;
+    public NumberCompare compare;
+    public int times;
+
+    public bool Holds(InternalStateData state) => compare.Holds(song != null ? state.TimesHeard(song) : state.SongsHeard, times);
+    public override string ToString() => $"{(song != null ? $"heard {song.name}" : "songs heard")} {compare} {times}";
 }
 
 [Serializable]
@@ -137,6 +151,7 @@ public class Rule
 {
     public string id;
     public Role owner;
+    public int priority; // its Schedule Entry's: ranks before everything else
     public List<StateCondition> conditions;
     public ScheduleEntry entry;
 }
@@ -188,6 +203,7 @@ public class SongEffect
     public Song song;
     public List<StateCondition> conditions;
     public StateEffect effect;
+    public bool everyoneHears; // its On Song's All Listeners Hear
 }
 
 // When a Say Auto's first line can be said. It only holds back the start: once started, it carries on as usual.
@@ -216,6 +232,7 @@ public class SongChatter
     public List<StateCondition> conditions;
     public AutomaticConversation phase;
     public AutoSayMode mode;
+    public bool everyoneHears; // its On Song's All Listeners Hear
 }
 
 // A Set State or Set Storyline under a Conversation Interaction, applied when that interaction's wait ends.

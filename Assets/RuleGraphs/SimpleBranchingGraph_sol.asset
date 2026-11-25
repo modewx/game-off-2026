@@ -123,7 +123,7 @@ MonoBehaviour:
   - rid: 8217073131193369040
   - rid: 8217073131193369041
   - rid: 8217073131193369042
-  m_VersionTimestamp: 639310889085752180
+  m_VersionTimestamp: 639311508626081660
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -8351717336535341105}
   m_RuntimeGraph: {fileID: 4202920088370437001}
@@ -398,7 +398,7 @@ MonoBehaviour:
       Tooltip: 
     - Name: Fact
       Type:
-        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: FactAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: FactCompare
       Type:
@@ -406,7 +406,7 @@ MonoBehaviour:
       Tooltip: 
     - Name: FactValue
       Type:
-        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -793,7 +793,7 @@ MonoBehaviour:
     - rid: 4518708495971516759
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 8383.583, y: 1156.0786}
+        Position: {x: 8316.602, y: 1163.808}
         ID:
           m_Value0: 10106513338546240362
           m_Value1: 14400422346895082688
@@ -7178,7 +7178,7 @@ MonoBehaviour:
     - rid: 8217073090592506306
       type: {class: MultilineActionNodeModel, ns: , asm: Assembly-CSharp-Editor}
       data:
-        Position: {x: 4262.164, y: 1065.6992}
+        Position: {x: 4171.785, y: 1137.4707}
         ID:
           m_Value0: 7184679497752406602
           m_Value1: 8259651999716422103
@@ -13037,7 +13037,7 @@ MonoBehaviour:
         - rid: 8217073155794534474
         Root:
           rid: 8217073155794534475
-        m_VersionTimestamp: 639310889085752180
+        m_VersionTimestamp: 639311508626081660
     - rid: 8217073036174557567
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

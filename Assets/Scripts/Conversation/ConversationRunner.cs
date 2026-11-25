@@ -11,6 +11,8 @@ public class ConversationRunner : MonoBehaviour
     [SerializeField] float dialogueScale = 1.5f;
     [Tooltip("How long a shiny (CanReply) bubble waits for a song before the conversation goes on. The song menu stops it.")]
     [SerializeField] float replySeconds = 8f;
+    [Tooltip("On: a song sung on a CanReply bubble is sung to everyone in the conversation, and works if any of them reacts to it with an On Song. Off: only to the NPC whose bubble it is.")]
+    [SerializeField] bool jointListening = true;
     [Tooltip("Prefab with a KeyPrompt on its root. The root sits on top of the bubble or head, so build the icon above it. Empty: a plain Q in text.")]
     [SerializeField] KeyPrompt qPrompt;
     [Tooltip("Same as Q Prompt, for E. Empty: a plain E in text.")]
@@ -254,7 +256,7 @@ public class ConversationRunner : MonoBehaviour
                     if (DevilAllows(turns, SkipAction.OpenInventory)) Advance(turns, bubbles, shown);
                     HidePrompts();
                     var devilTurn = turns.Find(t => !t.Waiting && t.Current.type == BubbleType.Devil);
-                    menu.Open(listener, devilTurn?.Current.text);
+                    menu.Open(ListenersOf(listener, speakers), devilTurn?.Current.text);
                     float opened = Time.unscaledTime;
                     while (menu.IsOpen) yield return null;
                     // The menu stops the clock on the step's lines, so a wrong song doesn't lose the reply to the timer.
@@ -361,6 +363,14 @@ public class ConversationRunner : MonoBehaviour
     {
         foreach (var npc in npcs)
             if (npc.TryGetComponent<AutomaticChatter>(out var chatter)) chatter.Muted = muted;
+    }
+
+    // The one whose CanReply bubble it is, then with Joint Listening everyone else in the conversation.
+    private List<NpcSchedule> ListenersOf(NpcSchedule replying, List<NpcSchedule> speakers)
+    {
+        var listeners = new List<NpcSchedule> { replying };
+        if (jointListening) listeners.AddRange(speakers.FindAll(npc => npc != replying));
+        return listeners;
     }
 
     private static Turn ReplyTurn(List<Turn> turns) =>

@@ -159,7 +159,7 @@ MonoBehaviour:
   - rid: 8217073154388394000
   - rid: 8217073154497970664
   - rid: 8217073154707423773
-  m_VersionTimestamp: 639310716312030450
+  m_VersionTimestamp: 639311568437660470
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -8351717336535341105}
   m_RuntimeGraph: {fileID: 4202920088370437001}
@@ -199,27 +199,19 @@ MonoBehaviour:
     NamedChildren: []
     IsPlaceholder: 0
   - Name: Execute Schedule
-    Story: 'Execute schedule speaking with [Bubble]'
+    Story: Execute schedule
     RuntimeTypeString: ExecuteScheduleAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 7372179303713543119
       m_Value1: 14277121167142132406
     Variables:
-    - Name: Bubble
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
     - Name: UseNavmeshAgentRadiusToDetermineArrive
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
-    - Name: SayLinesOnArrival
+    - Name: NavMeshSettings
       Type:
-        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: TeleportToStartLocation
-      Type:
-        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_SerializableType: NpcNavMeshSettings, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -272,6 +264,10 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
+    - Name: Priority
+      Type:
+        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
     - Name: StartLocation
       Type:
         m_SerializableType: NavigationTargetAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
@@ -308,6 +304,14 @@ MonoBehaviour:
     - Name: StorylineIfMissed
       Type:
         m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: Repeat
+      Type:
+        m_SerializableType: ConversationRepeat, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: AutoStarts
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -363,13 +367,13 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
+    - Name: Starts
+      Type:
+        m_SerializableType: ChatterStart, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
     - Name: Mode
       Type:
         m_SerializableType: AutoSayMode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
-    - Name: InterruptsPreviousChatter
-      Type:
-        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     - Name: WaitTimeout
       Type:
@@ -389,7 +393,9 @@ MonoBehaviour:
   m_EnumDependencyCache:
     Entries:
     - EnumTypeId: AutoSayMode, Assembly-CSharp
-      SignatureHash: 4edc1877ba32d9effe788309ecb711e7
+      SignatureHash: c6d1951cc26475f04cfdfbcf3a3ed36b
+    - EnumTypeId: ChatterStart, Assembly-CSharp
+      SignatureHash: 9ef47048e3f8fca35902acd34bcbf945
     - EnumTypeId: Role, Assembly-CSharp
       SignatureHash: b9ae81e841bba46d4ecd82be5b2ff4cb
   references:
@@ -13825,10 +13831,8 @@ MonoBehaviour:
           m_Value0: 7372179303713543119
           m_Value1: 14277121167142132406
         m_FieldValues:
-        - rid: 8217073036981698773
         - rid: 8217073077644690218
-        - rid: 8217073077644690219
-        - rid: 8217073095759888715
+        - rid: 8217073160776843852
     - rid: 8217073036981698580
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -13893,34 +13897,6 @@ MonoBehaviour:
         m_NodeModel:
           rid: 8217073036981698579
         m_Connections: []
-    - rid: 8217073036981698773
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Bubble
-        Type:
-          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-        LocalValue:
-          rid: 8217073036981698881
-        LinkedVariable:
-          rid: 8217073036981698882
-    - rid: 8217073036981698881
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 8217073036981698882
-      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        ID:
-          m_Value0: 15225354563322583318
-          m_Value1: 16012536859225397656
-        Name: SpeechBubble
-        IsExposed: 1
-        m_IsShared: 0
-        m_Value: {fileID: 2895975980873292526, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
     - rid: 8217073077644690218
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -13931,43 +13907,7 @@ MonoBehaviour:
           rid: 8217073077644690220
         LinkedVariable:
           rid: -2
-    - rid: 8217073077644690219
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: SayLinesOnArrival
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073077644690221
-        LinkedVariable:
-          rid: -2
     - rid: 8217073077644690220
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
-    - rid: 8217073077644690221
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073095759888715
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: TeleportToStartLocation
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073095759888728
-        LinkedVariable:
-          rid: -2
-    - rid: 8217073095759888728
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -14016,8 +13956,8 @@ MonoBehaviour:
         - rid: 8217073154388394006
         - rid: 8217073154388394007
         - rid: 8217073154388394008
+        - rid: 8217073160776843853
         - rid: 8217073154388394009
-        - rid: 8217073154388394010
         - rid: 8217073154388394011
     - rid: 8217073154388394001
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
@@ -14108,16 +14048,6 @@ MonoBehaviour:
           rid: 8217073154388394018
         LinkedVariable:
           rid: -2
-    - rid: 8217073154388394010
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: InterruptsPreviousChatter
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073154388394019
-        LinkedVariable:
-          rid: -2
     - rid: 8217073154388394011
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -14194,14 +14124,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 8217073154388394019
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
     - rid: 8217073154388394020
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -14233,8 +14155,8 @@ MonoBehaviour:
         - rid: 8217073154497970670
         - rid: 8217073154497970671
         - rid: 8217073154497970672
+        - rid: 8217073160776843854
         - rid: 8217073154497970673
-        - rid: 8217073154497970674
         - rid: 8217073154497970675
     - rid: 8217073154497970665
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
@@ -14325,16 +14247,6 @@ MonoBehaviour:
           rid: 8217073154497970682
         LinkedVariable:
           rid: -2
-    - rid: 8217073154497970674
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: InterruptsPreviousChatter
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073154497970683
-        LinkedVariable:
-          rid: -2
     - rid: 8217073154497970675
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -14401,14 +14313,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 1
-    - rid: 8217073154497970683
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
     - rid: 8217073154497970684
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -14440,8 +14344,8 @@ MonoBehaviour:
         - rid: 8217073154707423779
         - rid: 8217073154707423780
         - rid: 8217073154707423781
+        - rid: 8217073160776843855
         - rid: 8217073154707423782
-        - rid: 8217073154707423783
         - rid: 8217073154707423784
     - rid: 8217073154707423774
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
@@ -14532,16 +14436,6 @@ MonoBehaviour:
           rid: 8217073154707423791
         LinkedVariable:
           rid: -2
-    - rid: 8217073154707423783
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: InterruptsPreviousChatter
-        Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 8217073154707423792
-        LinkedVariable:
-          rid: -2
     - rid: 8217073154707423784
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -14614,14 +14508,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 8217073154707423792
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
     - rid: 8217073154707423793
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -14630,6 +14516,78 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
+    - rid: 8217073160776843852
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: NavMeshSettings
+        Type:
+          m_SerializableType: NpcNavMeshSettings, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217073160776843856
+        LinkedVariable:
+          rid: -2
+    - rid: 8217073160776843853
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Starts
+        Type:
+          m_SerializableType: ChatterStart, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217073160776843857
+        LinkedVariable:
+          rid: -2
+    - rid: 8217073160776843854
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Starts
+        Type:
+          m_SerializableType: ChatterStart, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217073160776843858
+        LinkedVariable:
+          rid: -2
+    - rid: 8217073160776843855
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Starts
+        Type:
+          m_SerializableType: ChatterStart, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8217073160776843859
+        LinkedVariable:
+          rid: -2
+    - rid: 8217073160776843856
+      type: {class: 'BlackboardVariable`1[[NpcNavMeshSettings, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8217073160776843857
+      type: {class: 'BlackboardVariable`1[[ChatterStart, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 8217073160776843858
+      type: {class: 'BlackboardVariable`1[[ChatterStart, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 8217073160776843859
+      type: {class: 'BlackboardVariable`1[[ChatterStart, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
 --- !u!114 &447541610769410408
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14765,7 +14723,7 @@ MonoBehaviour:
         - rid: 8217073154707424050
         Root:
           rid: 8217073154707424051
-        m_VersionTimestamp: 639310716312030450
+        m_VersionTimestamp: 639311568437660470
     - rid: 8217073036174557567
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -15307,22 +15265,6 @@ MonoBehaviour:
         Name: 
         m_Value: 11
     - rid: 8217073154087453173
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
-    - rid: 8217073154087453174
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 8217073154087453175
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -18580,14 +18522,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 8217073154497970255
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
     - rid: 8217073154497970256
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -18646,14 +18580,6 @@ MonoBehaviour:
         m_Value: 0
     - rid: 8217073154497970819
       type: {class: 'BlackboardVariable`1[[AutoSayMode, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
-    - rid: 8217073154497970820
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
@@ -19718,14 +19644,10 @@ MonoBehaviour:
           rid: 8217073036174557566
         m_Parent:
           rid: 8217073154707424060
-        Bubble:
-          rid: 8217073154707424054
         UseNavmeshAgentRadiusToDetermineArrive:
           rid: 8217073154087453173
-        SayLinesOnArrival:
-          rid: 8217073154087453174
-        TeleportToStartLocation:
-          rid: 8217073154087453175
+        NavMeshSettings:
+          rid: -2
     - rid: 8217073154707424118
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -19744,6 +19666,8 @@ MonoBehaviour:
           rid: 8217073154087453177
         MinPhase:
           rid: 8217073154087453178
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453179
         DestinationLocation:
@@ -19770,6 +19694,8 @@ MonoBehaviour:
           rid: 8217073154087453184
         MinPhase:
           rid: 8217073154087453185
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453186
         DestinationLocation:
@@ -19796,6 +19722,8 @@ MonoBehaviour:
           rid: 8217073154087453191
         MinPhase:
           rid: 8217073154087453192
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453193
         DestinationLocation:
@@ -19822,6 +19750,8 @@ MonoBehaviour:
           rid: 8217073154087453199
         MinPhase:
           rid: 8217073154087453200
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453201
         DestinationLocation:
@@ -19848,6 +19778,8 @@ MonoBehaviour:
           rid: 8217073154087453206
         MinPhase:
           rid: 8217073154087453207
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453208
         DestinationLocation:
@@ -19874,6 +19806,8 @@ MonoBehaviour:
           rid: 8217073154087453213
         MinPhase:
           rid: 8217073154087453214
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453215
         DestinationLocation:
@@ -19900,6 +19834,8 @@ MonoBehaviour:
           rid: 8217073154087453220
         MinPhase:
           rid: 8217073154087453221
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453222
         DestinationLocation:
@@ -19926,6 +19862,8 @@ MonoBehaviour:
           rid: 8217073154087453227
         MinPhase:
           rid: 8217073154087453228
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453229
         DestinationLocation:
@@ -19952,6 +19890,8 @@ MonoBehaviour:
           rid: 8217073154087453234
         MinPhase:
           rid: 8217073154087453235
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453236
         DestinationLocation:
@@ -19978,6 +19918,8 @@ MonoBehaviour:
           rid: 8217073154087453241
         MinPhase:
           rid: 8217073154087453242
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453243
         DestinationLocation:
@@ -20004,6 +19946,8 @@ MonoBehaviour:
           rid: 8217073154087453248
         MinPhase:
           rid: 8217073154087453249
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453250
         DestinationLocation:
@@ -20030,6 +19974,8 @@ MonoBehaviour:
           rid: 8217073154087453255
         MinPhase:
           rid: 8217073154087453256
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453257
         DestinationLocation:
@@ -20056,6 +20002,8 @@ MonoBehaviour:
           rid: 8217073154087453262
         MinPhase:
           rid: 8217073154087453263
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453264
         DestinationLocation:
@@ -20082,6 +20030,8 @@ MonoBehaviour:
           rid: 8217073154087453269
         MinPhase:
           rid: 8217073154087453270
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453271
         DestinationLocation:
@@ -20108,6 +20058,8 @@ MonoBehaviour:
           rid: 8217073154087453276
         MinPhase:
           rid: 8217073154087453277
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453278
         DestinationLocation:
@@ -20134,6 +20086,8 @@ MonoBehaviour:
           rid: 8217073154087453283
         MinPhase:
           rid: 8217073154087453284
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453285
         DestinationLocation:
@@ -20160,6 +20114,8 @@ MonoBehaviour:
           rid: 8217073154087453290
         MinPhase:
           rid: 8217073154087453291
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453292
         DestinationLocation:
@@ -20186,6 +20142,8 @@ MonoBehaviour:
           rid: 8217073154087453297
         MinPhase:
           rid: 8217073154087453298
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453299
         DestinationLocation:
@@ -20212,6 +20170,8 @@ MonoBehaviour:
           rid: 8217073154087453304
         MinPhase:
           rid: 8217073154087453305
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453306
         DestinationLocation:
@@ -20238,6 +20198,8 @@ MonoBehaviour:
           rid: 8217073154087453311
         MinPhase:
           rid: 8217073154087453312
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453313
         DestinationLocation:
@@ -20264,6 +20226,8 @@ MonoBehaviour:
           rid: 8217073154087453318
         MinPhase:
           rid: 8217073154087453319
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453320
         DestinationLocation:
@@ -20290,6 +20254,8 @@ MonoBehaviour:
           rid: 8217073154087453325
         MinPhase:
           rid: 8217073154087453326
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453327
         DestinationLocation:
@@ -20316,6 +20282,8 @@ MonoBehaviour:
           rid: 8217073154087453332
         MinPhase:
           rid: 8217073154087453333
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453334
         DestinationLocation:
@@ -20342,6 +20310,8 @@ MonoBehaviour:
           rid: 8217073154087453339
         MinPhase:
           rid: 8217073154087453340
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453341
         DestinationLocation:
@@ -20368,6 +20338,8 @@ MonoBehaviour:
           rid: 8217073154087453346
         MinPhase:
           rid: 8217073154087453347
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453348
         DestinationLocation:
@@ -20394,6 +20366,8 @@ MonoBehaviour:
           rid: 8217073154087453353
         MinPhase:
           rid: 8217073154087453354
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453355
         DestinationLocation:
@@ -20420,6 +20394,8 @@ MonoBehaviour:
           rid: 8217073154087453360
         MinPhase:
           rid: 8217073154087453361
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453362
         DestinationLocation:
@@ -20446,6 +20422,8 @@ MonoBehaviour:
           rid: 8217073154087453367
         MinPhase:
           rid: 8217073154087453368
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453369
         DestinationLocation:
@@ -20472,6 +20450,8 @@ MonoBehaviour:
           rid: 8217073154087453374
         MinPhase:
           rid: 8217073154087453375
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453376
         DestinationLocation:
@@ -20498,6 +20478,8 @@ MonoBehaviour:
           rid: 8217073154087453381
         MinPhase:
           rid: 8217073154087453382
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453383
         DestinationLocation:
@@ -20524,6 +20506,8 @@ MonoBehaviour:
           rid: 8217073154087453388
         MinPhase:
           rid: 8217073154087453389
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453390
         DestinationLocation:
@@ -20550,6 +20534,8 @@ MonoBehaviour:
           rid: 8217073154087453395
         MinPhase:
           rid: 8217073154087453396
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453397
         DestinationLocation:
@@ -20576,6 +20562,8 @@ MonoBehaviour:
           rid: 8217073154087453402
         MinPhase:
           rid: 8217073154087453403
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453404
         DestinationLocation:
@@ -20602,6 +20590,8 @@ MonoBehaviour:
           rid: 8217073154087453409
         MinPhase:
           rid: 8217073154087453410
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453411
         DestinationLocation:
@@ -20628,6 +20618,8 @@ MonoBehaviour:
           rid: 8217073154087453416
         MinPhase:
           rid: 8217073154087453417
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453418
         DestinationLocation:
@@ -20654,6 +20646,8 @@ MonoBehaviour:
           rid: 8217073154087453423
         MinPhase:
           rid: 8217073154087453424
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453425
         DestinationLocation:
@@ -20680,6 +20674,8 @@ MonoBehaviour:
           rid: 8217073154087453430
         MinPhase:
           rid: 8217073154087453431
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453432
         DestinationLocation:
@@ -20706,6 +20702,8 @@ MonoBehaviour:
           rid: 8217073154087453437
         MinPhase:
           rid: 8217073154087453438
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453439
         DestinationLocation:
@@ -20732,6 +20730,8 @@ MonoBehaviour:
           rid: 8217073154087453444
         MinPhase:
           rid: 8217073154087453445
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453446
         DestinationLocation:
@@ -20758,6 +20758,8 @@ MonoBehaviour:
           rid: 8217073154087453451
         MinPhase:
           rid: 8217073154087453452
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453453
         DestinationLocation:
@@ -20784,6 +20786,8 @@ MonoBehaviour:
           rid: 8217073154087453458
         MinPhase:
           rid: 8217073154087453459
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453460
         DestinationLocation:
@@ -20810,6 +20814,8 @@ MonoBehaviour:
           rid: 8217073154087453465
         MinPhase:
           rid: 8217073154087453466
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453467
         DestinationLocation:
@@ -20836,6 +20842,8 @@ MonoBehaviour:
           rid: 8217073154087453472
         MinPhase:
           rid: 8217073154087453473
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453474
         DestinationLocation:
@@ -20862,6 +20870,8 @@ MonoBehaviour:
           rid: 8217073154087453479
         MinPhase:
           rid: 8217073154087453480
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453481
         DestinationLocation:
@@ -20888,6 +20898,8 @@ MonoBehaviour:
           rid: 8217073154087453486
         MinPhase:
           rid: 8217073154087453487
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453488
         DestinationLocation:
@@ -20914,6 +20926,8 @@ MonoBehaviour:
           rid: 8217073154087453493
         MinPhase:
           rid: 8217073154087453494
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453495
         DestinationLocation:
@@ -20940,6 +20954,8 @@ MonoBehaviour:
           rid: 8217073154087453500
         MinPhase:
           rid: 8217073154087453501
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453502
         DestinationLocation:
@@ -20966,6 +20982,8 @@ MonoBehaviour:
           rid: 8217073154087453507
         MinPhase:
           rid: 8217073154087453508
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453509
         DestinationLocation:
@@ -20992,6 +21010,8 @@ MonoBehaviour:
           rid: 8217073154087453514
         MinPhase:
           rid: 8217073154087453515
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453516
         DestinationLocation:
@@ -21018,6 +21038,8 @@ MonoBehaviour:
           rid: 8217073154087453521
         MinPhase:
           rid: 8217073154087453522
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453523
         DestinationLocation:
@@ -21044,6 +21066,8 @@ MonoBehaviour:
           rid: 8217073154087453528
         MinPhase:
           rid: 8217073154087453529
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453530
         DestinationLocation:
@@ -21070,6 +21094,8 @@ MonoBehaviour:
           rid: 8217073154087453535
         MinPhase:
           rid: 8217073154087453536
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453537
         DestinationLocation:
@@ -21096,6 +21122,8 @@ MonoBehaviour:
           rid: 8217073154087453542
         MinPhase:
           rid: 8217073154087453543
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453544
         DestinationLocation:
@@ -21122,6 +21150,8 @@ MonoBehaviour:
           rid: 8217073154087453549
         MinPhase:
           rid: 8217073154087453550
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453551
         DestinationLocation:
@@ -21148,6 +21178,8 @@ MonoBehaviour:
           rid: 8217073154087453556
         MinPhase:
           rid: 8217073154087453557
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453558
         DestinationLocation:
@@ -21174,6 +21206,8 @@ MonoBehaviour:
           rid: 8217073154087453563
         MinPhase:
           rid: 8217073154087453564
+        Priority:
+          rid: -2
         StartLocation:
           rid: 8217073154087453565
         DestinationLocation:
@@ -21203,6 +21237,10 @@ MonoBehaviour:
           rid: 8217073154087453572
         StorylineIfMissed:
           rid: 8217073154087453573
+        Repeat:
+          rid: 8217073160776843565
+        AutoStarts:
+          rid: 8217073160776843566
     - rid: 8217073154707424175
       type: {class: SaysAutoAction, ns: , asm: Assembly-CSharp}
       data:
@@ -21225,10 +21263,10 @@ MonoBehaviour:
           rid: 8217073154497970817
         PlayWhenFirstOnScreen:
           rid: 8217073154497970818
+        Starts:
+          rid: 8217073160776843567
         Mode:
           rid: 8217073154497970819
-        InterruptsPreviousChatter:
-          rid: 8217073154497970820
         WaitTimeout:
           rid: 8217073154497970821
     - rid: 8217073154707424176
@@ -21269,10 +21307,10 @@ MonoBehaviour:
           rid: 8217073154497970252
         PlayWhenFirstOnScreen:
           rid: 8217073154497970253
+        Starts:
+          rid: 8217073160776843568
         Mode:
           rid: 8217073154497970254
-        InterruptsPreviousChatter:
-          rid: 8217073154497970255
         WaitTimeout:
           rid: 8217073154497970256
     - rid: 8217073154707424178
@@ -21297,10 +21335,10 @@ MonoBehaviour:
           rid: 8217073154707424183
         PlayWhenFirstOnScreen:
           rid: 8217073154707424184
+        Starts:
+          rid: 8217073160776843569
         Mode:
           rid: 8217073154707424185
-        InterruptsPreviousChatter:
-          rid: 8217073154707424186
         WaitTimeout:
           rid: 8217073154707424187
     - rid: 8217073154707424179
@@ -21365,14 +21403,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 8217073154707424186
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
     - rid: 8217073154707424187
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -21381,3 +21411,43 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
+    - rid: 8217073160776843565
+      type: {class: 'BlackboardVariable`1[[ConversationRepeat, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073160776843566
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 8217073160776843567
+      type: {class: 'BlackboardVariable`1[[ChatterStart, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 8217073160776843568
+      type: {class: 'BlackboardVariable`1[[ChatterStart, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 8217073160776843569
+      type: {class: 'BlackboardVariable`1[[ChatterStart, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
