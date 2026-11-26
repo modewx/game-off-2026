@@ -5,6 +5,8 @@ public static class ProceduralSprites
     private static UnityEngine.Sprite square;
     private static UnityEngine.Sprite disc;
     private static UnityEngine.Sprite bubble;
+    private static UnityEngine.Sprite panel;
+    private static UnityEngine.Sprite outline;
 
     public static UnityEngine.Sprite Square
     {
@@ -26,6 +28,10 @@ public static class ProceduralSprites
         return Mathf.Max(ring, fill, shine);
     });
 
+    public static UnityEngine.Sprite Panel => panel != null ? panel : panel = Rounded(d => Mathf.Clamp01(0.5f - d));
+
+    public static UnityEngine.Sprite Outline => outline != null ? outline : outline = Rounded(d => Mathf.Clamp01(2f - Mathf.Abs(d + 2f)));
+
     public static Transform Shape(Transform parent, UnityEngine.Sprite sprite, Color color, Vector2 size, Vector2 position, float angle, int order)
     {
         var part = new GameObject("Shape", typeof(SpriteRenderer));
@@ -38,6 +44,25 @@ public static class ProceduralSprites
         renderer.color = color;
         renderer.sortingOrder = order;
         return part.transform;
+    }
+
+    private static UnityEngine.Sprite Rounded(System.Func<float, float> alphaAt)
+    {
+        const int size = 64;
+        const float radius = 20f;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[size * size];
+        Vector2 inner = Vector2.one * (size * 0.5f - radius);
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            Vector2 p = new Vector2(Mathf.Abs(x + 0.5f - size * 0.5f), Mathf.Abs(y + 0.5f - size * 0.5f)) - inner;
+            float distance = Vector2.Max(p, Vector2.zero).magnitude + Mathf.Min(Mathf.Max(p.x, p.y), 0f) - radius;
+            pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alphaAt(distance) * 255f));
+        }
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        return UnityEngine.Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, Vector4.one * (radius + 4f));
     }
 
     private static UnityEngine.Sprite Circle(System.Func<float, Vector2, float> alphaAt)

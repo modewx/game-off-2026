@@ -1000,6 +1000,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8344049553104307183, guid: 864d720c87f19fd419a828ebd5d7fb38, type: 3}
+      propertyPath: data.variableDeFelicidad
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1642,6 +1646,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8061179745630196128, guid: 169c15984be76514e9ae6dbc5015d8d1, type: 3}
+      propertyPath: data.variableDeFelicidad
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2001,6 +2009,10 @@ PrefabInstance:
     - target: {fileID: 5554335191670437848, guid: 689e9307608f6af4e85020a55a781ab4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7602034074744902746, guid: 689e9307608f6af4e85020a55a781ab4, type: 3}
+      propertyPath: data.activity
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3552,17 +3564,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bbb273ec01914a5c91f954330c7360a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavigationTarget
---- !u!114 &782819143 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4526166321831571580, guid: 2ae99cc63dcfac7418559154c5f3dc38, type: 3}
-  m_PrefabInstance: {fileID: 1870963693}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
 --- !u!1 &800714893
 GameObject:
   m_ObjectHideFlags: 0
@@ -3915,6 +3916,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1841811235}
     m_Modifications:
+    - target: {fileID: 1828335278062461374, guid: fe22f02de4be59a40bef06dee9a150be, type: 3}
+      propertyPath: data.drunk
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 4385981778361285299, guid: fe22f02de4be59a40bef06dee9a150be, type: 3}
       propertyPath: m_Graph
       value: 
@@ -9323,9 +9328,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df4aa0a0b8b7b244b1dfd0cb1c986ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SongMenu
-  document: {fileID: 782819143}
   coherence: 3
-  devilColor: {r: 0.6, g: 0.2, b: 0.8, a: 1}
+  failSound: event:/SFX/Characters/Jester/Laugh
 --- !u!114 &2126221836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9564,7 +9568,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 830465116608110430, guid: d7a70afbf86703140b1c873ed9c1d220, type: 3}
       propertyPath: data.variableDeFelicidad
-      value: 4
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3316841273988645971, guid: d7a70afbf86703140b1c873ed9c1d220, type: 3}
       propertyPath: m_Graph

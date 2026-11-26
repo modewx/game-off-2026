@@ -31,13 +31,17 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
     [Header("Placement")]
     [Tooltip("Space between the speaker's head and the bubble.")]
-    [SerializeField] float headGap = 0.15f;
+    [SerializeField] float headGap = 0.45f;
+    [Tooltip("From the bubble's right edge to the tip of its tail, which points at the speaker.")]
+    [SerializeField] float tailInset = 42f;
     [Tooltip("Only for speakers with no renderer to find the head of.")]
     [SerializeField] Vector3 fallbackOffset = new(0f, 2f, 0f);
     [Header("Size")]
     [Tooltip("Longer text wraps here and the bubble grows taller.")]
     [SerializeField] float maxTextWidth = 270f;
     [SerializeField] float minTextWidth = 60f;
+    [Tooltip("Short lines still get a bubble this tall.")]
+    [SerializeField] float minHeight = 80f;
     [Header("Shiny (CanReply)")]
     [Tooltip("Empty: the normal bubble sprite, tinted with Shiny Color.")]
     [SerializeField] UnityEngine.Sprite shinySprite;
@@ -71,6 +75,15 @@ public class SpeechBubble : MonoBehaviour
     private int id;
     private readonly Vector3[] corners = new Vector3[4];
 
+    public UnityEngine.Sprite BackgroundSprite => background.sprite;
+    public TMP_FontAsset Font => label.font;
+    public Color TextColor => label.color;
+    public Color BasicColor => basicColor;
+    public Color JournalColor => journalColor;
+    public Color DevilColor => devilColor;
+    public Color ShinyColor => shinyColor;
+    public Color SparkleColor => sparkleColor;
+
     // From the bottom of the bubble to the top of its timer bar when it shows one.
     public float WorldHeight => Vector3.Distance(Bottom, Top);
 
@@ -94,6 +107,16 @@ public class SpeechBubble : MonoBehaviour
         }
     }
 
+    private Vector3 Tail
+    {
+        get
+        {
+            RectTransform rect = background.rectTransform;
+            Rect area = rect.rect;
+            return rect.TransformPoint(new Vector3(area.xMax - tailInset, area.yMin, 0f));
+        }
+    }
+
     // Just above the speaker's head, found from its renderers.
     public Vector3 HeadOf(Transform speaker)
     {
@@ -110,7 +133,7 @@ public class SpeechBubble : MonoBehaviour
         this.speaker = speaker;
         var head = HeadOf(speaker);
         transform.position = head;
-        transform.position += head - Bottom;
+        transform.position += head - Tail;
     }
 
     void OnEnable() => visible.Add(this);
@@ -274,7 +297,8 @@ public class SpeechBubble : MonoBehaviour
     {
         var size = label.GetPreferredValues(Regex.Replace(text, "<[^>]*>", ""), maxTextWidth, 0f);
         var root = (RectTransform)transform;
-        root.sizeDelta = new Vector2(Mathf.Clamp(size.x + 1f, minTextWidth, maxTextWidth), size.y) + padding;
+        Vector2 fitted = new Vector2(Mathf.Clamp(size.x + 1f, minTextWidth, maxTextWidth), size.y) + padding;
+        root.sizeDelta = new Vector2(fitted.x, Mathf.Max(fitted.y, minHeight));
         background.rectTransform.sizeDelta = root.sizeDelta;
     }
 

@@ -1,15 +1,12 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using FMODUnity;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 public class SongMenu : MonoBehaviour
 {
-    [SerializeField] UIDocument document;
     [SerializeField] int coherence = 3;
-    [Tooltip("Behind the Devil's line shown at the top of the menu.")]
-    [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
     [SerializeField] string failSound = "event:/SFX/Characters/Jester/Laugh";
 
     private ConversationRunner runner;
@@ -19,6 +16,7 @@ public class SongMenu : MonoBehaviour
     private Song failedSong;
     private int startCoherence;
     private CharacterEffects playerEffects;
+    private SongMenuView view;
     private readonly HashSet<(Role, Song)> sung = new(); // only for NPCs without an InternalState
 
     public bool IsOpen { get; private set; }
@@ -30,7 +28,7 @@ public class SongMenu : MonoBehaviour
         runner = GetComponent<ConversationRunner>();
         startCoherence = coherence;
         playerEffects = GetComponentInChildren<CharacterEffects>();
-        document.rootVisualElement.style.display = DisplayStyle.None;
+        view = SongMenuView.Create(runner.BubblePrefab);
     }
 
     public void OnInteract(InputValue value)
@@ -61,41 +59,29 @@ public class SongMenu : MonoBehaviour
         Sang = false;
         IsOpen = true;
 
-        var root = ResetRoot();
-        root.style.flexDirection = FlexDirection.Column;
-        if (!string.IsNullOrWhiteSpace(devilLine))
+        bool canSing = listeners.Count > 0;
+        var journal = runner.journal.ConvertAll(note =>
         {
-            var hint = Text(devilLine, 26);
-            hint.style.backgroundColor = devilColor;
-            hint.style.unityTextAlign = TextAnchor.MiddleCenter;
-            hint.style.paddingTop = hint.style.paddingBottom = 14;
-            hint.style.marginBottom = 0;
-            root.Add(hint);
-        }
-        var columns = new VisualElement();
-        columns.style.flexDirection = FlexDirection.Row;
-        columns.style.flexGrow = 1;
-        root.Add(columns);
-
-        var left = Column($"Journal (Coherence: {coherence})");
-        foreach (var note in runner.journal) left.Add(Text(note, 18));
-
-        var right = Column("Songs");
-        foreach (var song in runner.songs)
+            Role from = runner.journalFrom.TryGetValue(note, out Role role) ? role : Role.Default;
+            return new SongMenuView.Entry { text = note, from = NameOf(from), icon = PortraitOf(from) };
+        });
+        var options = runner.songs.ConvertAll(song => new SongMenuView.SongOption
         {
-            bool canSing = listeners.Count > 0;
-            bool invalid = canSing && IsInvalid(song);
-            bool done = canSing && AlreadySung(song);
-            var button = new Button(() => Choose(song)) { text = invalid ? $"{song.name} (invalidated)" : done ? $"{song.name} (already sung)" : song.name };
-            button.SetEnabled(canSing && !invalid && !done);
-            button.style.fontSize = 18;
-            button.style.whiteSpace = WhiteSpace.Normal;
-            button.style.marginBottom = 8;
-            right.Add(button);
-        }
+            title = song.name,
+            reason = canSing && IsInvalid(song) ? "invalidated" : canSing && AlreadySung(song) ? "already sung" : null,
+            pickable = canSing,
+        });
+        view.Show(devilLine, journal, options, coherence, startCoherence, index => Choose(runner.songs[index]));
+    }
 
-        columns.Add(left);
-        columns.Add(right);
+    private static string NameOf(Role role) => role == Role.Default ? null : Regex.Replace(role.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
+
+    private static UnityEngine.Sprite PortraitOf(Role role)
+    {
+        if (role == Role.Default || !NpcWorld.Instance.TryGetNpc(role, out InternalState npc)) return null;
+        CharacterAnimation body = npc.GetComponentInChildren<CharacterAnimation>(true);
+        Transform idle = body != null ? body.transform.Find("Main/Idle") : null;
+        return idle != null && idle.TryGetComponent(out SpriteRenderer sprite) ? sprite.sprite : null;
     }
 
     // Invalidated by any listener, e.g. sung in front of the one who banned it.
@@ -148,18 +134,11 @@ public class SongMenu : MonoBehaviour
         return advanced;
     }
 
-    private void ShowMessage(string message)
-    {
-        var root = ResetRoot();
-        root.style.flexDirection = FlexDirection.Column;
-        root.style.justifyContent = Justify.Center;
-        root.style.alignItems = Align.Center;
-        root.Add(Text(message, 36));
-    }
+    private void ShowMessage(string message) => view.ShowCaught(message);
 
     private void Close()
     {
-        document.rootVisualElement.style.display = DisplayStyle.None;
+        view.Hide();
         IsOpen = false;
         if (failedSong != null)
         {
@@ -170,38 +149,5 @@ public class SongMenu : MonoBehaviour
         if (!paused) return;
         paused = false;
         CharacterTime.SetState(TimeState.Running);
-    }
-
-    private VisualElement ResetRoot()
-    {
-        var root = document.rootVisualElement;
-        root.Clear();
-        root.style.display = DisplayStyle.Flex;
-        root.style.flexGrow = 1;
-        root.style.justifyContent = Justify.FlexStart;
-        root.style.alignItems = Align.Stretch;
-        root.style.backgroundColor = new Color(0f, 0f, 0f, 0.85f);
-        return root;
-    }
-
-    private VisualElement Column(string title)
-    {
-        var column = new VisualElement();
-        column.style.width = Length.Percent(50);
-        column.style.paddingLeft = 30;
-        column.style.paddingRight = 30;
-        column.style.paddingTop = 30;
-        column.Add(Text(title, 28));
-        return column;
-    }
-
-    private Label Text(string content, int size)
-    {
-        var label = new Label(content);
-        label.style.color = Color.white;
-        label.style.fontSize = size;
-        label.style.whiteSpace = WhiteSpace.Normal;
-        label.style.marginBottom = 10;
-        return label;
     }
 }

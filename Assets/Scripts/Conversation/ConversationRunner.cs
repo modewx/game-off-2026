@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class ConversationRunner : MonoBehaviour
 {
     [SerializeField] SpeechBubble bubblePrefab;
+    public SpeechBubble BubblePrefab => bubblePrefab;
     [SerializeField] float listenRadius = 3f;
     [Tooltip("Conversation bubbles next to the prefab's size, which idle chatter keeps.")]
     [SerializeField] float dialogueScale = 1.5f;
@@ -24,6 +25,7 @@ public class ConversationRunner : MonoBehaviour
 
     public List<string> journal = new();
     public List<Song> songs = new();
+    public readonly Dictionary<string, Role> journalFrom = new();
 
     private readonly HashSet<object> heard = new(); // Conversation.HeardKey: every NPC's copy of a conversation counts
     private readonly HashSet<(Role, string)> answered = new();
@@ -444,6 +446,7 @@ public class ConversationRunner : MonoBehaviour
         if (line.type == BubbleType.Journal)
         {
             if (!journal.Contains(line.text)) journal.Add(line.text);
+            journalFrom.TryAdd(line.text, line.speaker);
         }
         else if (line.song == null)
         {
