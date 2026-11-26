@@ -14,11 +14,13 @@ public static class Player
     private static ConversationRunner s_Runner;
     private static EffectApplier s_Effects;
     private static SongMenu s_Songs;
+    private static PlayerFall s_Fall;
 
     public static ConversationRunner Runner => s_Runner != null ? s_Runner : s_Runner = Object.FindAnyObjectByType<ConversationRunner>();
     public static Transform Transform => Runner != null ? Runner.transform : null;
     public static EffectApplier Effects => s_Effects != null ? s_Effects : s_Effects = Runner != null ? Runner.GetComponent<EffectApplier>() : null;
     public static SongMenu Songs => s_Songs != null ? s_Songs : s_Songs = Runner != null ? Runner.GetComponent<SongMenu>() : null;
+    public static PlayerFall Fall => s_Fall != null ? s_Fall : s_Fall = Runner != null ? Runner.GetComponent<PlayerFall>() : null;
 }
 
 // A When Player or On Player: its check's measure, from Who or At, compared to a value.

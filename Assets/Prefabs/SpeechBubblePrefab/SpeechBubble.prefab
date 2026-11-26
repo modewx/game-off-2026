@@ -376,7 +376,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 10
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!114 &3261806719579622736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -414,6 +414,23 @@ MonoBehaviour:
   journalColor: {r: 0.55, g: 0.75, b: 1, a: 1}
   songColor: {r: 1, g: 0.5, b: 0.5, a: 1}
   devilColor: {r: 0.6, g: 0.2, b: 0.8, a: 1}
+  headGap: 0.15
+  fallbackOffset: {x: 0, y: 2, z: 0}
+  maxTextWidth: 270
+  minTextWidth: 60
+  shinySprite: {fileID: 0}
+  sparkleSprite: {fileID: 0}
+  shinyColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+  sparkleColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  sparkleCount: 8
+  sparkleSize: 18
+  bobHeight: 6
+  pulse: 0.04
+  timerHeight: 6
+  timerGap: 4
+  timerTrackColor: {r: 0, g: 0, b: 0, a: 0.35}
+  timerColor: {r: 1, g: 1, b: 1, a: 1}
+  shinyTimerColor: {r: 1, g: 0.8, b: 0.2, a: 1}
 --- !u!114 &7565020296472294825
 MonoBehaviour:
   m_ObjectHideFlags: 0

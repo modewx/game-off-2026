@@ -573,8 +573,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!114 &131139841
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2392,7 +2396,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 607994869}
   m_Enabled: 0
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2590,7 +2594,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 626064015}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2818,7 +2822,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 649999450}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -4011,7 +4015,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 859192535}
   m_Enabled: 0
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -4442,7 +4446,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 897947380}
   m_Enabled: 0
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -4877,6 +4881,9 @@ MonoBehaviour:
     cameFrom: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 1
     characterRole: 5
     physicalRole: 5
@@ -5286,6 +5293,9 @@ MonoBehaviour:
     cameFrom: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 1
     characterRole: 4
     physicalRole: 4
@@ -5648,7 +5658,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1147193780}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -5778,7 +5788,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1188688191}
   m_Enabled: 0
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -6162,7 +6172,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1303926003}
   m_Enabled: 0
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -8124,7 +8134,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1752492445}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -8347,8 +8357,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!114 &1797383104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9100,6 +9114,8 @@ GameObject:
   - component: {fileID: 2126221837}
   - component: {fileID: 2126221838}
   - component: {fileID: 2126221839}
+  - component: {fileID: 2126221840}
+  - component: {fileID: 2126221841}
   m_Layer: 0
   m_Name: Main Character
   m_TagString: Untagged
@@ -9360,6 +9376,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bbb273ec01914a5c91f954330c7360a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavigationTarget
+--- !u!114 &2126221840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126221820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e747f93732b44e09d8aff08f51f71da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationState
+  walkingSpeed: 0.1
+--- !u!114 &2126221841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126221820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba240a8f0c8469583665358c6c2a1a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFall
+  minFallDistance: 1.5
+  stunSeconds: 2
 --- !u!1001 &2143118964
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9519,6 +9562,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1841811235}
     m_Modifications:
+    - target: {fileID: 830465116608110430, guid: d7a70afbf86703140b1c873ed9c1d220, type: 3}
+      propertyPath: data.variableDeFelicidad
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 3316841273988645971, guid: d7a70afbf86703140b1c873ed9c1d220, type: 3}
       propertyPath: m_Graph
       value: 

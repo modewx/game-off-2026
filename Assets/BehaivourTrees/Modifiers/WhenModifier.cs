@@ -13,6 +13,10 @@ public partial class WhenModifier : ConditionModifier
     [SerializeReference] public BlackboardVariable<bool> Negate;
     // Fields left at NoValue or empty aren't checked.
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
+    [SerializeReference] public BlackboardVariable<NavigationState> Navigation;
+    [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
+    [SerializeReference] public BlackboardVariable<Activity> Activity;
+    [SerializeReference] public BlackboardVariable<OptionalBool> Burning;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<string> Routine;
     [SerializeReference] public BlackboardVariable<string> CameFrom;
@@ -31,6 +35,10 @@ public partial class WhenModifier : ConditionModifier
         pattern = new StatePattern
         {
             emotion = Emotion.ValueOrDefault(),
+            navigation = Navigation.ValueOrDefault(),
+            drunk = Drunk.ValueOrDefault(),
+            activity = Activity.ValueOrDefault(),
+            burning = Burning.ValueOrDefault(),
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
             routine = Routine.ValueOrDefault()?.Trim(),
             cameFrom = CameFrom.ValueOrDefault()?.Trim(),

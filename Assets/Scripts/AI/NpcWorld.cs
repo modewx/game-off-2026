@@ -22,7 +22,7 @@ public class NpcWorld : MonoBehaviour
     private readonly List<InvalidSong> m_InvalidSongs = new();
     private readonly List<Chatter> m_Chatter = new();
     private readonly List<SongChatter> m_SongChatter = new();
-    private readonly Dictionary<Role, Rule> m_Followed = new(); // only for Trace
+    private readonly Dictionary<Role, Rule> m_Followed = new();
     private readonly List<InteractionWait> m_Waits = new();
     private readonly List<PlayerTrigger> m_PlayerTriggers = new();
     private readonly List<TriggeredConversation> m_Triggered = new();
@@ -88,6 +88,13 @@ public class NpcWorld : MonoBehaviour
     public bool Has(Role role) => m_Npcs.ContainsKey(role);
 
     public bool TryGetNpc(Role role, out InternalState npc) => m_Npcs.TryGetValue(role, out npc);
+
+    public bool TryGetFollowed(Role role, out ScheduleEntry entry)
+    {
+        bool found = m_Followed.TryGetValue(role, out Rule rule) && rule != null;
+        entry = found ? rule.entry : default;
+        return found;
+    }
 
     // NPCs without rules ( old NpcTest graphs) keep using their Inspector schedule.
     public bool HasRules(Role role) => m_Rules.Exists(rule => rule.owner == role);
@@ -501,6 +508,11 @@ public class NpcWorld : MonoBehaviour
         }
         foreach (SongEffect e in matching) Apply(e.owner, e.effect);
         foreach (SongChatter c in replies) Say(c, hour);
+        foreach (Role listener in listeners.Distinct())
+        {
+            bool reacted = matching.Exists(e => e.owner == listener) || replies.Exists(c => c.owner == listener);
+            if ((reacted || everyoneHears) && m_Npcs.TryGetValue(listener, out InternalState heard)) heard.NotifySongWorked(song);
+        }
         return matching.Count + replies.Count;
     }
 

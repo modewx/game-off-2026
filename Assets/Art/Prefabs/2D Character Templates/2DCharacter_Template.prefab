@@ -290,6 +290,8 @@ GameObject:
   - component: {fileID: 3686621309872402858}
   - component: {fileID: 2021759481128982572}
   - component: {fileID: 7347554965596982395}
+  - component: {fileID: 5512258337519551847}
+  - component: {fileID: 6144345829927102283}
   m_Layer: 0
   m_Name: 2DCharacter_Renderer
   m_TagString: Untagged
@@ -500,7 +502,6 @@ GameObject:
   - component: {fileID: 7056560938060959320}
   - component: {fileID: 2000626234421457169}
   - component: {fileID: 5900130578745625194}
-  - component: {fileID: 5512258337519551847}
   m_Layer: 0
   m_Name: Mesh
   m_TagString: Untagged
@@ -592,20 +593,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
+--- !u!114 &6144345829927102283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3855912813188020220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f136910bbf8a4fa984c17e88800c9b93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterEffects
 --- !u!114 &5512258337519551847
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7991133380901677622}
+  m_GameObject: {fileID: 3855912813188020220}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimation
+  animationSet: {fileID: 11400000, guid: dd5a6b7b823646dab6dff8c18828bcd7, type: 2}
 --- !u!1 &8738193021922396736
 GameObject:
   m_ObjectHideFlags: 0

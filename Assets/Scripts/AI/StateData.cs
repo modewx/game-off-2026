@@ -45,9 +45,29 @@ public enum Conciousness
 [BlackboardEnum]
 public enum NavigationState
 {
+    NoValue,
     Idle,
     Walking,
-    Talking
+    Talking,
+    Running
+}
+
+[BlackboardEnum]
+public enum DrunkLevel
+{
+    NoValue,
+    Sober,
+    Tipsy,
+    Drunk,
+    Wasted
+}
+
+[BlackboardEnum]
+public enum Activity
+{
+    NoValue,
+    None,
+    Dancing
 }
 
 [BlackboardEnum]
@@ -88,6 +108,9 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public string cameFrom;  // the rule followed before it
     public EmotionalState variableDeFelicidad;
     public NavigationState navigationState;
+    public DrunkLevel drunk;
+    public Activity activity;
+    public bool burning;
     public InteractState interactState;
     public Role characterRole;
     public Role physicalRole;
@@ -124,6 +147,10 @@ public struct InternalStateData : IEquatable<InternalStateData>
         routine ??= string.Empty;
         cameFrom ??= string.Empty;
         if (string.IsNullOrEmpty(storyline)) storyline = DefaultStoryline;
+        if (variableDeFelicidad == EmotionalState.NoValue) variableDeFelicidad = EmotionalState.Neutral;
+        if (navigationState == NavigationState.NoValue) navigationState = NavigationState.Idle;
+        if (drunk == DrunkLevel.NoValue) drunk = DrunkLevel.Sober;
+        if (activity == Activity.NoValue) activity = Activity.None;
         previousStoryline ??= string.Empty;
         songsListened ??= new List<ListenRegister>();
         conversationsSeen ??= new List<string>();
@@ -223,6 +250,9 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && Text(cameFrom) == Text(other.cameFrom)
         && variableDeFelicidad == other.variableDeFelicidad
         && navigationState == other.navigationState
+        && drunk == other.drunk
+        && activity == other.activity
+        && burning == other.burning
         && interactState == other.interactState
         && characterRole == other.characterRole
         && physicalRole == other.physicalRole
@@ -251,6 +281,9 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(Text(cameFrom));
         hash.Add(variableDeFelicidad);
         hash.Add(navigationState);
+        hash.Add(drunk);
+        hash.Add(activity);
+        hash.Add(burning);
         hash.Add(interactState);
         hash.Add(characterRole);
         hash.Add(physicalRole);

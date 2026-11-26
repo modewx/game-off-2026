@@ -11,6 +11,8 @@ public partial class SetInitialStateAction : Action, IUsesScheduleEntry
 {
     // Fields left at NoValue or empty aren't changed.
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
+    [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
+    [SerializeReference] public BlackboardVariable<Activity> Activity;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
 
@@ -30,6 +32,8 @@ public partial class SetInitialStateAction : Action, IUsesScheduleEntry
         var pattern = new StatePattern
         {
             emotion = Emotion.ValueOrDefault(),
+            drunk = Drunk.ValueOrDefault(),
+            activity = Activity.ValueOrDefault(),
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
             storyline = ToStoryline.StorylineId(),
         };

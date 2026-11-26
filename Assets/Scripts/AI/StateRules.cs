@@ -34,6 +34,10 @@ public static class NumberCompareExtensions
 public struct StatePattern
 {
     public EmotionalState emotion;
+    public NavigationState navigation;
+    public DrunkLevel drunk;
+    public Activity activity;
+    public OptionalBool burning;
     public OptionalBool shifgrethorBroken;
     public string routine;
     public string cameFrom;
@@ -49,6 +53,8 @@ public struct StatePattern
 
     public int Count =>
         (emotion != EmotionalState.NoValue ? 1 : 0) + (shifgrethorBroken != OptionalBool.NoValue ? 1 : 0)
+        + (navigation != NavigationState.NoValue ? 1 : 0) + (drunk != DrunkLevel.NoValue ? 1 : 0)
+        + (activity != Activity.NoValue ? 1 : 0) + (burning != OptionalBool.NoValue ? 1 : 0)
         + (Has(routine) ? 1 : 0) + (Has(cameFrom) ? 1 : 0) + (HasStoryline ? 1 : 0) + (HasPreviousStoryline ? 1 : 0)
         + (HasFact ? 1 : 0);
 
@@ -86,6 +92,10 @@ public struct StatePattern
     private InternalStateData ApplyValues(InternalStateData state)
     {
         if (emotion != EmotionalState.NoValue) state.variableDeFelicidad = emotion;
+        if (navigation != NavigationState.NoValue) state.navigationState = navigation;
+        if (drunk != DrunkLevel.NoValue) state.drunk = drunk;
+        if (activity != Activity.NoValue) state.activity = activity;
+        if (burning != OptionalBool.NoValue) state.burning = burning == OptionalBool.True;
         if (shifgrethorBroken != OptionalBool.NoValue) state.shifgrethorBroken = shifgrethorBroken == OptionalBool.True;
         if (Has(routine)) state.routine = routine;
         if (Has(cameFrom)) state.cameFrom = cameFrom;
@@ -102,6 +112,10 @@ public struct StatePattern
     {
         var parts = new List<string>();
         if (emotion != EmotionalState.NoValue) parts.Add($"Emotion = {emotion}");
+        if (navigation != NavigationState.NoValue) parts.Add($"Navigation = {navigation}");
+        if (drunk != DrunkLevel.NoValue) parts.Add($"Drunk = {drunk}");
+        if (activity != Activity.NoValue) parts.Add($"Activity = {activity}");
+        if (burning != OptionalBool.NoValue) parts.Add($"Burning = {burning}");
         if (shifgrethorBroken != OptionalBool.NoValue) parts.Add($"ShifgrethorBroken = {shifgrethorBroken}");
         if (Has(routine)) parts.Add($"Routine = {routine}");
         if (Has(cameFrom)) parts.Add($"CameFrom = {cameFrom}");

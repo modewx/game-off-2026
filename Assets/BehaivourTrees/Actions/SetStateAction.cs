@@ -11,6 +11,8 @@ public partial class SetStateAction : StateAction
     [SerializeReference] public BlackboardVariable<Role> Who;
     // Fields left at NoValue or empty aren't changed.
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
+    [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
+    [SerializeReference] public BlackboardVariable<Activity> Activity;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
     // Sets Who's value of this Fact to Fact Value (a Bool: 1 true, 0 false). Empty: no Fact is set.
@@ -34,6 +36,8 @@ public partial class SetStateAction : StateAction
             pattern = new StatePattern
             {
                 emotion = Emotion.ValueOrDefault(),
+                drunk = Drunk.ValueOrDefault(),
+                activity = Activity.ValueOrDefault(),
                 shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
                 storyline = ToStoryline.StorylineId(),
                 fact = Fact.ValueOrDefault(),

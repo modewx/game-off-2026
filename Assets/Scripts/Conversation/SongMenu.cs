@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FMODUnity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -9,11 +10,15 @@ public class SongMenu : MonoBehaviour
     [SerializeField] int coherence = 3;
     [Tooltip("Behind the Devil's line shown at the top of the menu.")]
     [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
+    [SerializeField] string failSound = "event:/SFX/Characters/Jester/Laugh";
 
     private ConversationRunner runner;
     private readonly List<NpcSchedule> listeners = new();
     private bool lost;
     private bool paused;
+    private Song failedSong;
+    private int startCoherence;
+    private CharacterEffects playerEffects;
     private readonly HashSet<(Role, Song)> sung = new(); // only for NPCs without an InternalState
 
     public bool IsOpen { get; private set; }
@@ -23,6 +28,8 @@ public class SongMenu : MonoBehaviour
     void Start()
     {
         runner = GetComponent<ConversationRunner>();
+        startCoherence = coherence;
+        playerEffects = GetComponentInChildren<CharacterEffects>();
         document.rootVisualElement.style.display = DisplayStyle.None;
     }
 
@@ -38,7 +45,7 @@ public class SongMenu : MonoBehaviour
         else if (!IsOpen && !runner.Listening && CharacterTime.World == TimeState.Running)
         {
             paused = true;
-            CharacterTime.SetState(TimeState.Paused);
+            CharacterTime.SetState(TimeState.Frozen);
             Open((NpcSchedule)null);
         }
     }
@@ -105,14 +112,19 @@ public class SongMenu : MonoBehaviour
         if (listeners.Count == 0 || IsInvalid(song) || AlreadySung(song)) return;
         if (Advances(song))
         {
+            failedSong = null;
             Sang = true;
             Close();
             return;
         }
 
+        failedSong = song;
         coherence--;
         lost = coherence <= 0;
-        ShowMessage(lost ? "You got caught." : $"Bad idea. Coherence: {coherence}");
+        if (!string.IsNullOrEmpty(failSound)) RuntimeManager.PlayOneShot(failSound, transform.position);
+        if (playerEffects != null) playerEffects.LoseCoherence(coherence, startCoherence);
+        if (lost) ShowMessage("You got caught.");
+        else Close();
     }
 
     private void Remember(NpcSchedule npc, Song song)
@@ -149,6 +161,12 @@ public class SongMenu : MonoBehaviour
     {
         document.rootVisualElement.style.display = DisplayStyle.None;
         IsOpen = false;
+        if (failedSong != null)
+        {
+            foreach (NpcSchedule npc in listeners)
+                if (npc != null && npc.TryGetComponent(out InternalState state)) state.NotifySongFailed(failedSong);
+            failedSong = null;
+        }
         if (!paused) return;
         paused = false;
         CharacterTime.SetState(TimeState.Running);
