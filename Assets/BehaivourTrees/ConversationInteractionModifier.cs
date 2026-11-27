@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Behavior;
 using UnityEngine;
 using Unity.Properties;
@@ -31,11 +32,12 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
 
     private AutomaticConversation m_AutoChatter;
     private bool m_LastLineCanReply;
+    [NonSerialized] private List<List<ConditionModifier>> m_LineWhens; // the Whens around each line, in line order
 
     public void SetScheduleEntry(ScheduleEntryModifier entry) => m_ScheduleEntry = entry;
     public ScheduleEntryModifier GetScheduleEntry() => m_ScheduleEntry;
 
-    // From an On Song below; applied once every line is added, so it's the conversation's real last line.
+    // from an On Song below; applied once every line is added, to each line that can end the conversation.
     public void MakeLastLineCanReply() => m_LastLineCanReply = true;
 
     internal void AddDelayedEffect(DelayedEffect effect) => m_Wait.effects.Add(effect);
@@ -43,11 +45,12 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     internal void AddChatterWait(ChatterWait chatter) => m_Wait.chatter.Add(chatter);
 
     // Each added line is its own step, after any lines from the Conversation Object.
-    public void AddLine(ConversationLine line)
+    public void AddLine(ConversationLine line, Node from)
     {
         var lines = m_Conversation.lines;
         line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + 1;
         lines.Add(line);
+        m_LineWhens.Add(NodeContext.WhensBetween(from, this));
     }
 
      public void AddAutoChatter(AutomaticLine line)
@@ -73,6 +76,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         Conversation start = ConversationObject.ValueOrDefault();
         m_Conversation = start != null ? Object.Instantiate(start) : ScriptableObject.CreateInstance<Conversation>();
         m_Conversation.source = start;
+        m_LineWhens = m_Conversation.lines.ConvertAll(_ => new List<ConditionModifier>());
         string id = ConversationId.ValueOrDefault();
         if (!string.IsNullOrWhiteSpace(id)) m_Conversation.id = id.Trim();
         StorylineAsset missed = StorylineIfMissed.ValueOrDefault();
@@ -110,11 +114,12 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     protected override Status Finished(Status result)
     {
         var lines = m_Conversation.lines;
-        if (m_LastLineCanReply && lines.Count > 0)
+        for (int i = 0; m_LastLineCanReply && i < lines.Count; i++)
         {
-            ConversationLine last = lines[lines.Count - 1];
-            last.type = BubbleType.CanReply;
-            lines[lines.Count - 1] = last;
+            if (!CanEnd(i)) continue;
+            ConversationLine end = lines[i];
+            end.type = BubbleType.CanReply;
+            lines[i] = end;
         }
         if (lines.Count == 0)
         {
@@ -131,7 +136,29 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
             });
         }
         StartWait();
+        m_LineWhens = null;
         return result;
+    }
+
+    // no later line is sure to show with it: one whose Whens are all among its own, or a When x / When not x pair
+    private bool CanEnd(int i)
+    {
+        List<ConditionModifier> own = m_LineWhens[i];
+        var oneMore = new List<ConditionModifier>();
+        foreach (List<ConditionModifier> later in m_LineWhens.Skip(i + 1))
+        {
+            List<ConditionModifier> more = later.FindAll(w => !own.Contains(w));
+            if (more.Count == 0) return false;
+            if (more.Count == 1) oneMore.Add(more[0]);
+        }
+        return !oneMore.Exists(a => oneMore.Exists(b => Opposite(a, b)));
+    }
+
+    private static bool Opposite(ConditionModifier a, ConditionModifier b)
+    {
+        StateCondition x = a.Condition, y = b.Condition;
+        // ToString lists only the values set, so a field left empty matches one never saved
+        return a is WhenModifier && b is WhenModifier && x.who == y.who && x.negate != y.negate && x.pattern.ToString() == y.pattern.ToString();
     }
 
     private void StartWait()

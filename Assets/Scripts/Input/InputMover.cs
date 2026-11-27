@@ -5,12 +5,16 @@ using UnityEngine.InputSystem;
 
 public class InputMover : MonoBehaviour
 {
+    [SerializeField] float resetCyclePressedTime = 2.0f;
     private CharacterMovement moveCharacter;
     private Camera camera;
 
     private Vector2 lastNonZeroMoveDir;
 
     private bool controlsEnabled = true;
+
+    private float resetCycleTimer = 0.0f;
+    private bool startResetTrigger = false;
 
     void Start()
     {
@@ -86,6 +90,20 @@ public class InputMover : MonoBehaviour
 
     }
 
+    public void OnResetCycle(InputValue value)
+    {
+        if (value.isPressed)
+        {
+            startResetTrigger = true;
+        }
+        else
+        {
+            resetCycleTimer = 0.0f;
+            startResetTrigger = false;
+        }
+    }
+
+
     public void EnableControls(bool enable = true)
     {
         controlsEnabled = enable;
@@ -94,6 +112,15 @@ public class InputMover : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (startResetTrigger)
+        {
+            resetCycleTimer += Time.deltaTime;
+            if (resetCycleTimer >= resetCyclePressedTime)
+            {
+                NpcWorld.Instance.RequestReset();
+            }
+        }
+       
         
     }
 }

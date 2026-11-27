@@ -82,6 +82,7 @@ public class AutomaticChatter : MonoBehaviour
     private string cutRoutine; // an entry whose chain cut what was said before it, song chatter included
     private Playback song;     // from a Say Auto under On Song; said before the chain
     private Playback shown;
+    private int cycle;         // the NpcWorld.Cycle it last saw
 
     void Awake()
     {
@@ -139,6 +140,11 @@ public class AutomaticChatter : MonoBehaviour
 
     void LateUpdate()
     {
+        if (cycle != NpcWorld.Instance.Cycle)
+        {
+            cycle = NpcWorld.Instance.Cycle;
+            if (NpcWorld.Instance.Resets(schedule.role)) Forget();
+        }
         if (Muted || TalkingOnSchedule())
         {
             Hide();
@@ -351,6 +357,16 @@ public class AutomaticChatter : MonoBehaviour
         p.speaking = true;
         p.dirty = true;
         p.timeLeft = p.Lines[line].seconds > 0f ? p.Lines[line].seconds : defaultSeconds;
+    }
+
+    // a reset cycle: what was being said is out of context, so the next Tick builds the chain from the new rules
+    private void Forget()
+    {
+        chain.Clear();
+        chainLines.Clear();
+        chainRoutine = cutRoutine = null;
+        song = null;
+        Hide();
     }
 
     private bool IsRunning() => (time != null ? time.state : CharacterTime.World) == TimeState.Running;

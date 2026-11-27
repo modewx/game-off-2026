@@ -39,6 +39,8 @@ public partial class ScheduleEntryModifier : Modifier
     [NonSerialized] private ConversationInteractionModifier m_Interaction; // the entry holds one conversation, so one interaction; refers back to it
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
 
+    private int m_AddedCycle = -1;
+
     // This entry's own copy of the NPC's state; a nested Schedule Entry starts from a copy of it.
     public InternalStateData InitialState { get; private set; }
 
@@ -62,7 +64,7 @@ public partial class ScheduleEntryModifier : Modifier
 
     protected override Status OnStart()
     {
-        if (m_Added) return Status.Success;
+        if (m_Added && m_AddedCycle == NpcWorld.Instance.Cycle) return Status.Success;
         if (!GameObject.TryGetComponent(out NpcSchedule schedule))
         {
             LogFailure("Agent has no NpcSchedule.", isError: true);
@@ -83,6 +85,7 @@ public partial class ScheduleEntryModifier : Modifier
         if (!TryFind(StartLocation.ValueOrDefault(), out m_Start) || !TryFind(DestinationLocation.ValueOrDefault(), out m_Destination))
         {
             m_Added = true; // report a bad location once, not every time the graph restarts
+            m_AddedCycle = NpcWorld.Instance.Cycle; // to only rebuild graph once per cycle
             return Status.Failure;
         }
 
@@ -124,6 +127,7 @@ public partial class ScheduleEntryModifier : Modifier
             entry = entry,
         });
         m_Added = true;
+        m_AddedCycle = NpcWorld.Instance.Cycle;
         return result;
     }
 

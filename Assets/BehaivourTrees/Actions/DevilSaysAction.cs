@@ -41,7 +41,7 @@ public partial class DevilSaysAction : StateAction, IUsesConversationInteraction
             above = Above.ValueOrDefault(),
             skippableWithAction = SkipWith.ValueOrDefault(),
             conditions = SayAction.LineConditions(this, m_Interaction, owner),
-        });
+        }, this);
         return Status.Success;
     }
 }

@@ -28,7 +28,6 @@ public class ConversationRunner : MonoBehaviour
     public readonly Dictionary<string, Role> journalFrom = new();
 
     private readonly HashSet<object> heard = new(); // Conversation.HeardKey: every NPC's copy of a conversation counts
-    private readonly HashSet<(Role, string)> answered = new();
     private bool listening;
     private bool absorbPressed;
     private bool interactPressed;
@@ -195,7 +194,7 @@ public class ConversationRunner : MonoBehaviour
             if (!firstTime && !conversation.triggered && line.type == BubbleType.Devil) continue;
             if (line.type != BubbleType.Devil && line.skippableWithAction != SkipAction.DefaultSkip)
                 Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
-            if (line.Applies) lines.Add(TurnOffIfAnswered(line));
+            if (line.Applies) lines.Add(TurnOffIfAnswered(line, speakers));
             else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
         }
         var hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
@@ -265,7 +264,8 @@ public class ConversationRunner : MonoBehaviour
                     float away = Time.unscaledTime - opened;
                     stepStart += away;
                     turns.ForEach(t => t.shownAt += away);
-                    if (menu.Sang) answered.Add((reply.speaker, reply.text));
+                    if (menu.Sang && NpcWorld.Instance.TryGetNpc(reply.speaker, out InternalState answeredBy))
+                        answeredBy.data = answeredBy.data.Answered(reply.text);
                     absorbPressed = interactPressed = spacePressed = false;
                     if (menu.Sang && !Advance(turns, bubbles, shown)) break;
                     continue;
@@ -422,9 +422,17 @@ public class ConversationRunner : MonoBehaviour
     }
 
     // A CanReply line already answered with the right song shows as a plain line when heard again.
-    private ConversationLine TurnOffIfAnswered(ConversationLine line)
+    // so does one of an NPC with rules when every song its listeners react to was already sung or banned
+    private ConversationLine TurnOffIfAnswered(ConversationLine line, List<NpcSchedule> speakers)
     {
-        if (line.type == BubbleType.CanReply && answered.Contains((line.speaker, line.text))) line.type = BubbleType.Basic;
+        if (line.type != BubbleType.CanReply) return line;
+        bool answered = NpcWorld.Instance.TryGetNpc(line.speaker, out InternalState npc) && npc.data.HasAnswered(line.text);
+        NpcSchedule replying = speakers.Find(s => s.role == line.speaker);
+        bool songLeft = replying == null || !replying.followsRules
+            || NpcWorld.Instance.CanStillReply(ListenersOf(replying, speakers).ConvertAll(s => s.role));
+        if (!answered && songLeft) return line;
+        if (!answered) NpcWorld.Trace($"\"{line.text}\" isn't CanReply: every song its listeners react to was already sung or banned");
+        line.type = BubbleType.Basic;
         return line;
     }
 

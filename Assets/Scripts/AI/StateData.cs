@@ -96,6 +96,7 @@ public struct ListenRegister
 {
     public string songId;  // Song.Id
     public string routine; // the rule it was following; empty without rules
+    public int cycle;      // NpcWorld.Cycle: routine ids come back every cycle, so an NPC that keeps its state can hear it again
 }
 
 
@@ -127,6 +128,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
 
     public List<string> conversationsSeen;
 
+    public List<string> repliesAnswered; // its CanReply lines the player answered with a song that worked
+
     // public List<string> songListenOrder;
 
     public List<Fact> facts;
@@ -154,6 +157,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         previousStoryline ??= string.Empty;
         songsListened ??= new List<ListenRegister>();
         conversationsSeen ??= new List<string>();
+        repliesAnswered ??= new List<string>();
         facts ??= new List<Fact>();
     }
 
@@ -162,7 +166,20 @@ public struct InternalStateData : IEquatable<InternalStateData>
         InternalStateData copy = this;
         copy.songsListened = Copy(songsListened);
         copy.conversationsSeen = Copy(conversationsSeen);
+        copy.repliesAnswered = Copy(repliesAnswered);
         copy.facts = Copy(facts);
+        return copy;
+    }
+
+    public bool HasAnswered(string line) => repliesAnswered != null && repliesAnswered.Contains(line);
+
+    // a new list, like Heard
+    public InternalStateData Answered(string line)
+    {
+        if (HasAnswered(line)) return this;
+        InternalStateData copy = this;
+        copy.repliesAnswered = Copy(repliesAnswered);
+        copy.repliesAnswered.Add(line);
         return copy;
     }
 
@@ -188,21 +205,22 @@ public struct InternalStateData : IEquatable<InternalStateData>
         }
     }
 
-    public bool HeardIn(Song song, string inRoutine)
+    // inCycle null: in any cycle
+    public bool HeardIn(Song song, string inRoutine, int? inCycle)
     {
         if (songsListened == null) return false;
         foreach (ListenRegister heard in songsListened)
-            if (heard.songId == song.Id && heard.routine == (inRoutine ?? string.Empty)) return true;
+            if (heard.songId == song.Id && heard.routine == (inRoutine ?? string.Empty) && (inCycle == null || heard.cycle == inCycle)) return true;
         return false;
     }
 
     // A new list: state copies share the old one.
-    public InternalStateData Heard(Song song)
+    public InternalStateData Heard(Song song, int cycle)
     {
         string at = routine ?? string.Empty;
-        if (HeardIn(song, at)) return this;
+        if (HeardIn(song, at, cycle)) return this;
         var heard = songsListened != null ? new List<ListenRegister>(songsListened) : new List<ListenRegister>();
-        heard.Add(new ListenRegister { songId = song.Id, routine = at });
+        heard.Add(new ListenRegister { songId = song.Id, routine = at, cycle = cycle });
         InternalStateData copy = this;
         copy.songsListened = heard;
         return copy;
@@ -263,6 +281,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && shifgrethorBroken == other.shifgrethorBroken
         && SameItems(songsListened, other.songsListened)
         && SameItems(conversationsSeen, other.conversationsSeen)
+        && SameItems(repliesAnswered, other.repliesAnswered)
         && SameItems(facts, other.facts);
 
     public override bool Equals(object obj) => obj is InternalStateData other && Equals(other);
@@ -294,6 +313,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(shifgrethorBroken);
         AddItems(ref hash, songsListened);
         AddItems(ref hash, conversationsSeen);
+        AddItems(ref hash, repliesAnswered);
         AddItems(ref hash, facts);
         return hash.ToHashCode();
     }

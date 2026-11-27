@@ -11,15 +11,17 @@ public partial class WhenModifier : ConditionModifier
 {
     [SerializeReference] public BlackboardVariable<Role> Who;
     [SerializeReference] public BlackboardVariable<bool> Negate;
-    // Fields left at NoValue or empty aren't checked.
+    // fields left at NoValue or empty aren't checked.
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
     [SerializeReference] public BlackboardVariable<NavigationState> Navigation;
     [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
     [SerializeReference] public BlackboardVariable<Activity> Activity;
     [SerializeReference] public BlackboardVariable<OptionalBool> Burning;
-    [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
-    [SerializeReference] public BlackboardVariable<string> Routine;
-    [SerializeReference] public BlackboardVariable<string> CameFrom;
+   
+
+    // exact id of schedule entry, not used
+    // [SerializeReference] public BlackboardVariable<string> Routine;
+    
     [SerializeReference] public BlackboardVariable<StorylineAsset> StorylineIs;
     [SerializeReference] public BlackboardVariable<StorylineAsset> PreviousStorylineIs;
     // Who's value of this Fact compared to Fact Value (a Bool: 1 true, 0 false); a Fact never set has its Default.
@@ -27,6 +29,11 @@ public partial class WhenModifier : ConditionModifier
     [SerializeReference] public BlackboardVariable<FactAsset> Fact;
     [SerializeReference] public BlackboardVariable<NumberCompare> FactCompare = new(NumberCompare.Is);
     [SerializeReference] public BlackboardVariable<float> FactValue = new(1f);
+
+    
+    [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
+    [SerializeReference] public BlackboardVariable<string> CameFrom;
+
 
     public override StateCondition Condition => new()
     {
@@ -40,7 +47,7 @@ public partial class WhenModifier : ConditionModifier
             activity = Activity.ValueOrDefault(),
             burning = Burning.ValueOrDefault(),
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
-            routine = Routine.ValueOrDefault()?.Trim(),
+            //routine = Routine.ValueOrDefault()?.Trim(),
             cameFrom = CameFrom.ValueOrDefault()?.Trim(),
             storyline = StorylineIs.StorylineId(),
             previousStoryline = PreviousStorylineIs.StorylineId(),

@@ -71,6 +71,8 @@ public class NpcSchedule : MonoBehaviour
         return found;
     }
 
+
+
     public void Reset()
     {
         CurrentScheduleIndex = 0;

@@ -32,4 +32,10 @@ public class AdvancingClock : MonoBehaviour
     {
         Time.timeScale = scale;
     }
+
+    public void ResetHour()
+    {
+        accumulatedTime = 0.0f;
+
+    }
 }

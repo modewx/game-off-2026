@@ -159,6 +159,7 @@ public struct StateEffect
 {
     public Role who;
     public StatePattern pattern;
+    public bool resetsCycle;
 }
 
 public class Rule

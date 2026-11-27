@@ -89,9 +89,8 @@ public class SongMenu : MonoBehaviour
 
     private bool AlreadySung(Song song) => listeners.Exists(npc => AlreadySung(npc, song));
 
-    // A song that worked can be sung to that NPC again once it follows another entry.
     private bool AlreadySung(NpcSchedule npc, Song song) =>
-        npc.TryGetComponent(out InternalState state) ? state.data.HeardIn(song, state.data.routine) : sung.Contains((npc.role, song));
+        npc.TryGetComponent(out InternalState state) ? NpcWorld.Instance.AlreadySung(song, state) : sung.Contains((npc.role, song));
 
     private void Choose(Song song)
     {
@@ -115,7 +114,7 @@ public class SongMenu : MonoBehaviour
 
     private void Remember(NpcSchedule npc, Song song)
     {
-        if (npc.TryGetComponent(out InternalState state)) state.data = state.data.Heard(song);
+        if (npc.TryGetComponent(out InternalState state)) state.data = state.data.Heard(song, NpcWorld.Instance.Cycle);
         else sung.Add((npc.role, song));
     }
 

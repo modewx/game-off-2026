@@ -3,6 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Behavior;
 using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Assertions;
+
+public struct NpcInitalCondition
+{
+    public Vector3 postition;
+    public InternalStateData state;
+}
 
 public class NpcWorld : MonoBehaviour
 {
@@ -11,6 +19,13 @@ public class NpcWorld : MonoBehaviour
     [Tooltip("On: the Devil keeps its own graph, even under Dynamic Npcs Parent.")]
     [SerializeField] public bool ExceptDevil = true;
     [SerializeField] public GameObject DynamicNpcsParent;
+
+
+    [Tooltip("Roles whose state, rules and graph carry over when the cycle resets.")]
+    [SerializeField] public List<Role> KeepAcrossCycles = new() { Role.Devil };
+    [Tooltip("On: a song an NPC in Keep Across Cycles heard stays sung in that entry in later cycles, so it can't be sung there again. Off: it can be sung again each cycle.")]
+    [SerializeField] public bool KeptNpcsRememberSongs = true;
+
     private static NpcWorld s_Instance;
     // The one placed in the scene, or a new one when there's none.
     public static NpcWorld Instance => s_Instance != null ? s_Instance
@@ -28,6 +43,14 @@ public class NpcWorld : MonoBehaviour
     private readonly List<TriggeredConversation> m_Triggered = new();
     private readonly HashSet<object> m_Heard = new(); // Conversation.HeardKey
 
+    private int m_CycleNumber = -1;
+    private bool m_ResetRequested;
+    private Vector3 MainCharacterInitialPos = Vector3.zero;
+    private GameObject m_mainCharacter;
+
+    private readonly Dictionary<InternalState, NpcInitalCondition> m_InitialConditions = new();
+
+
     // Debug print
     internal static void Trace(string message) => Debug.Log($"[Rules] {message}");
 
@@ -42,7 +65,12 @@ public class NpcWorld : MonoBehaviour
     void Awake()
     {
         s_Instance = this;
+        m_CycleNumber = 0;
         UseGlobalRuleGraph();
+        m_mainCharacter = GameObject.Find("Main Character");
+        Assert.IsTrue(m_mainCharacter != null, "No GameObject named `Main Character` in scene with maincharacter");
+        MainCharacterInitialPos = m_mainCharacter.transform.position;
+        Debug.Log($"---- NpcWorld[Awake]: maincharpos {MainCharacterInitialPos}");
         // Deactivated NPCs are left out; one with a graph registers when its Schedule Entries start.
         foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Exclude)) Register(npc);
     }
@@ -69,10 +97,14 @@ public class NpcWorld : MonoBehaviour
     public void Register(InternalState npc)
     {
         npc.data.EnsureInitialized();
+
         // Its InternalState says Default until its first Schedule Entry sets the role, but its NpcSchedule already has it.
         if (npc.data.characterRole == Role.Default && npc.TryGetComponent(out NpcSchedule schedule)) npc.data.characterRole = schedule.role;
         foreach (Role old in m_Npcs.Where(pair => pair.Value == npc).Select(pair => pair.Key).ToList()) m_Npcs.Remove(old);
         Role role = npc.data.characterRole;
+
+
+        m_InitialConditions.TryAdd(npc, new NpcInitalCondition { postition = npc.transform.position, state = npc.data.Clone() });
         if (m_Npcs.TryAdd(role, npc)) return;
 
         InternalState current = m_Npcs[role];
@@ -81,11 +113,57 @@ public class NpcWorld : MonoBehaviour
         if (takes) m_Npcs[role] = npc;
         if (current != null)
             Debug.LogWarning($"{npc.name} and {current.name} share the role {role}; {(takes ? npc.name : current.name)} keeps it.", takes ? npc : current);
+
+
+    }
+
+
+    public void RequestReset() => m_ResetRequested = true;
+
+    public bool Resets(Role role) => !KeepAcrossCycles.Contains(role);
+
+    public void ResetCycle()
+    {
+        m_CycleNumber++;
+
+        m_Rules.RemoveAll(r => Resets(r.owner));
+      
+        m_SongEffects.RemoveAll(r => Resets(r.owner));
+        m_InvalidSongs.RemoveAll(r => Resets(r.owner));
+        m_Chatter.RemoveAll(r => Resets(r.owner));
+        m_SongChatter.RemoveAll(r => Resets(r.owner));
+        foreach (Role role in m_Followed.Keys.Where(Resets).ToList()) m_Followed.Remove(role);
+        m_Waits.RemoveAll(r => Resets(r.owner));
+        m_PlayerTriggers.RemoveAll(r => Resets(r.owner));
+        m_Triggered.RemoveAll(r => Resets(r.owner));
+
+        /// not sure of the effects of this
+        var keep = new HashSet<object>(m_Rules.Where(r => r.entry.conversation != null).Select(r => r.entry.conversation.HeardKey)
+                .Concat(m_Triggered.Select(t => t.conversation.HeardKey)));
+        m_Heard.IntersectWith(keep);
+        AdvancingClock.Instance.ResetHour();
+        // restarting compiles right away and re-registers, so everyone is restored first, from a copy of m_Npcs
+        List<InternalState> resets = m_Npcs.Values.Where(npc => Resets(npc.data.characterRole)).ToList();
+        foreach (InternalState npc in resets) npc.data = m_InitialConditions[npc].state.Clone();
+        foreach (InternalState npc in resets)
+        {
+            if (npc.TryGetComponent(out NavMeshAgent nav) && nav.enabled) nav.Warp(m_InitialConditions[npc].postition);
+            else npc.transform.position = m_InitialConditions[npc].postition;
+            if (npc.TryGetComponent(out BehaviorGraphAgent agent)) agent.Restart();
+        }
+        Debug.Log($"---- ResetCycle: maincharpos {MainCharacterInitialPos}");
+        // an enabled CharacterController keeps its own position and its next Move would undo this
+        bool hasController = m_mainCharacter.TryGetComponent(out CharacterController controller) && controller.enabled;
+        if (hasController) controller.enabled = false;
+        m_mainCharacter.transform.position = MainCharacterInitialPos;
+        if (hasController) controller.enabled = true;
     }
 
     private static bool FollowsRules(InternalState npc) => npc.TryGetComponent(out NpcSchedule schedule) && schedule.followsRules;
 
     public bool Has(Role role) => m_Npcs.ContainsKey(role);
+
+    public int Cycle => m_CycleNumber;
 
     public bool TryGetNpc(Role role, out InternalState npc) => m_Npcs.TryGetValue(role, out npc);
 
@@ -250,6 +328,8 @@ public class NpcWorld : MonoBehaviour
 
     void LateUpdate()
     {
+        
+
         bool running = CharacterTime.World == TimeState.Running;
         foreach (InteractionWait wait in m_Waits)
         {
@@ -258,6 +338,10 @@ public class NpcWorld : MonoBehaviour
         }
         m_Waits.RemoveAll(wait => wait.done);
         if (running) CheckPlayerTriggers();
+
+        if (!m_ResetRequested) return;
+        m_ResetRequested = false;
+        NpcWorld.Instance.ResetCycle();
     }
 
     // In graph order, so a Set can change what a later one checks. Not while time is paused, e.g. in a conversation.
@@ -292,7 +376,7 @@ public class NpcWorld : MonoBehaviour
         return hour != AdvancingClock.DayOver && hour >= startHour && hour < endHour;
     }
 
-    // Its name, else its Conversation Id: one made from a Conversation Interaction with no Conversation Object has no name.
+    // its name, else its Conversation Id: one made from a Conversation Interaction with no Conversation Object has no name.
     internal static string Label(Conversation conversation)
     {
         string name = conversation.name.Replace("(Clone)", "");
@@ -371,6 +455,19 @@ public class NpcWorld : MonoBehaviour
         m_SongEffects.Exists(e => e.owner == listener && Holds(e.owner, e.conditions))
         || m_SongChatter.Exists(c => c.owner == listener && Holds(c.owner, c.conditions));
 
+    // a song that worked can be sung to that NPC again once it follows another entry
+    public bool AlreadySung(Song song, InternalState npc) =>
+        npc.data.HeardIn(song, npc.data.routine, KeptNpcsRememberSongs ? null : Cycle);
+
+    // some listener reacts to a song that none of them already heard in its entry or banned
+    public bool CanStillReply(List<Role> listeners) =>
+        m_SongEffects.Exists(e => CanStillSing(e.owner, e.song, e.conditions, listeners))
+        || m_SongChatter.Exists(c => CanStillSing(c.owner, c.song, c.conditions, listeners));
+
+    private bool CanStillSing(Role owner, Song song, List<StateCondition> conditions, List<Role> listeners) =>
+        listeners.Contains(owner) && Holds(owner, conditions)
+        && !listeners.Exists(l => IsSongInvalid(song, l) || (m_Npcs.TryGetValue(l, out InternalState npc) && AlreadySung(song, npc)));
+
     public bool IsSongInvalid(Song song, Role listener) =>
         m_InvalidSongs.Exists(i => i.song == song && i.owner == listener && Holds(i.owner, i.conditions));
 
@@ -406,6 +503,7 @@ public class NpcWorld : MonoBehaviour
         entry = best.entry;
         return true;
     }
+
 
     // Priority ranks first, then storyline checks, then the number of values checked; a tie goes to the rule added first.
     private Rule Best(Role role, int hour, bool checkMeetings)
@@ -501,7 +599,7 @@ public class NpcWorld : MonoBehaviour
             bool hears = reactions > 0 || everyoneHears;
             Trace($"{song.name} sung to {listener} at hour {hour}, routine '{routine}': {reactions} reaction(s){(hears && reactions == 0 ? ", heard with the others" : "")}");
             // After its On Songs were matched, so they see it not heard yet; before their effects, so the entry it moves to does.
-            if (hears && heard != null) heard.data = heard.data.Heard(song);
+            if (hears && heard != null) heard.data = heard.data.Heard(song, Cycle);
             // Its own reactions changing it take priority over the Set nodes still waiting on its conversation.
             if (matching.Exists(e => e.owner == listener && (e.effect.who == Role.Default ? e.owner : e.effect.who) == listener))
                 CancelWaits(listener, wait => true, $"{song.name} changed {listener}'s state");
@@ -529,8 +627,16 @@ public class NpcWorld : MonoBehaviour
         else Debug.LogWarning($"{c.speaker} has no AutomaticChatter, so its Say Auto for {c.song.name} was skipped.");
     }
 
+
     public void Apply(Role owner, StateEffect effect)
     {
+
+        if (effect.resetsCycle)
+        {
+            Trace($"{owner} asks for a cycle reset");
+            RequestReset();
+            return;
+        }
         Role who = effect.who == Role.Default ? owner : effect.who;
         if (m_Npcs.TryGetValue(who, out InternalState npc))
         {

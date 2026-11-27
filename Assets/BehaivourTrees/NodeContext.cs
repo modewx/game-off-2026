@@ -62,6 +62,16 @@ public static class NodeContext
         return found;
     }
 
+    public static List<ConditionModifier> WhensBetween(Node node, Node above)
+    {
+        var found = new List<ConditionModifier>();
+        for (Node current = ParentOf(node); current != null && current != above; current = ParentOf(current))
+        {
+            if (current is ConditionModifier condition) found.Add(condition);
+        }
+        return found;
+    }
+
     // Calls give on every T below `from`. Stops at nested nodes of from's own type: they hand down their own.
     public static void HandDown<T>(Node from, Action<T> give) where T : class
     {
