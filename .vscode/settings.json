@@ -68,5 +68,10 @@
         "*.slnx": "*.csproj"
     },
     "dotnet.defaultSolution": "game-off-2026.slnx",
-    "dotnet.enableWorkspaceBasedDevelopment": false
+    "dotnet.enableWorkspaceBasedDevelopment": false,
+    "[csharp]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false
+    }
 }
