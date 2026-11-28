@@ -919,6 +919,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2760389734664101355, guid: de852c2531b87bc4b945cf7d85df7e67, type: 3}
       insertIndex: -1
       addedObject: {fileID: 964087172}
+    - targetCorrespondingSourceObject: {fileID: 2760389734664101355, guid: de852c2531b87bc4b945cf7d85df7e67, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 964087179}
   m_SourcePrefab: {fileID: 100100000, guid: de852c2531b87bc4b945cf7d85df7e67, type: 3}
 --- !u!4 &248679747 stripped
 Transform:
@@ -4935,6 +4938,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
+--- !u!114 &964087179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964087163}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8474c8165adc4d2cb0ef674e39d019e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InternalState
+  data:
+    conversationNodeId: 
+    navigationTargetId: 
+    routine: 
+    cameFrom: 
+    variableDeFelicidad: 0
+    navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
+    interactState: 0
+    characterRole: 0
+    physicalRole: 0
+    hour: 0
+    storyline: 
+    previousStoryline: 
+    possessed: 0
+    shifgrethorBroken: 0
+    songsListened: []
+    conversationsSeen: []
+    repliesAnswered: []
+    facts: []
 --- !u!1 &987624641
 GameObject:
   m_ObjectHideFlags: 0
