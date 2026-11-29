@@ -261,7 +261,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.093333334
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: a8501dc84519f44f5b641cbd013be095, type: 2}
   m_BuildHeightMesh: 0
@@ -1060,17 +1060,24 @@ MonoBehaviour:
   - startHour: 8
     endHour: 9
     minPhase: 0
+    start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: bc348220e5d7f294d975d3f159285ccc, type: 2}
     advanceSong: {fileID: 0}
+    appearance: 0
   - startHour: 9
     endHour: 10
     minPhase: 0
+    start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: bc348220e5d7f294d975d3f159285ccc, type: 2}
     advanceSong: {fileID: 0}
+    appearance: 0
   role: 0
   phase: 0
+  automaticPhases: []
 --- !u!114 &588139350
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1163,7 +1170,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -1603,7 +1610,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -1685,17 +1692,24 @@ MonoBehaviour:
   - startHour: 8
     endHour: 9
     minPhase: 0
+    start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: bc348220e5d7f294d975d3f159285ccc, type: 2}
     advanceSong: {fileID: 0}
+    appearance: 0
   - startHour: 9
     endHour: 10
     minPhase: 0
+    start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: bc348220e5d7f294d975d3f159285ccc, type: 2}
     advanceSong: {fileID: 0}
+    appearance: 0
   role: 0
   phase: 0
+  automaticPhases: []
 --- !u!114 &862298511
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1978,7 +1992,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -2799,11 +2813,11 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.093333334
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: b4816c77ce8514b5eba5037e7d21d12f, type: 2}
   m_BuildHeightMesh: 0
---- !u!43 &1760890076
+--- !u!43 &1686352800
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3116,7 +3130,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.093333334
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: c23cc9388189c4cd48a568e063cb9c2d, type: 2}
   m_BuildHeightMesh: 0
@@ -3204,7 +3218,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2126221820}
-  m_Mesh: {fileID: 1760890076}
+  m_Mesh: {fileID: 1686352800}
 --- !u!4 &2126221824
 Transform:
   m_ObjectHideFlags: 0
@@ -3251,7 +3265,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -3366,6 +3380,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1771ce399be04077943a4d993155074, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
+  resetCyclePressedTime: 2
 --- !u!114 &2126221834
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3380,10 +3395,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConversationRunner
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   listenRadius: 3
-  defaultSeconds: 2.5
-  bubbleOffset: {x: 0, y: 0.6, z: 0}
-  journal: []
-  songs: []
+  dialogueScale: 1.5
+  replySeconds: 8
+  jointListening: 1
+  qPrompt: {fileID: 0}
+  ePrompt: {fileID: 0}
+  promptGap: 0.2
+  promptSize: 4
+  promptColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+  progress:
+    journal: []
+    songs: []
+  state:
+    seen: []
+    coherence: 0
+    landedAt: 0
 --- !u!114 &2126221835
 MonoBehaviour:
   m_ObjectHideFlags: 0

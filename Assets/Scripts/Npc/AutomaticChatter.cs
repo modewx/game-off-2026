@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 [Serializable]
@@ -28,12 +29,18 @@ public struct AutomaticConversation
 }
 
 [RequireComponent(typeof(NpcSchedule))]
-public class AutomaticChatter : MonoBehaviour
+public class AutomaticChatter : MonoBehaviour, IRewindable
 {
+    public static readonly List<AutomaticChatter> All = new();
+
     [SerializeField] SpeechBubble bubblePrefab;
     [SerializeField] float defaultSeconds = 3f;
 
     public bool Muted { get; set; }
+
+    // Statics survive between plays when the editor skips domain reload.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => All.Clear();
 
     private sealed class Playback
     {
@@ -50,7 +57,8 @@ public class AutomaticChatter : MonoBehaviour
         public bool dirty;
         public int index;
         public int timesSaid;
-        public float timeLeft;
+        public float since; // world clock when the line began
+        public float until; // world clock when the line or the pause before the next loop ends
 
         public List<AutomaticLine> Lines => phase.lines;
         public bool Done => phase.loopTimes > 0 && timesSaid >= phase.loopTimes;
@@ -61,7 +69,7 @@ public class AutomaticChatter : MonoBehaviour
             phase = next;
             started = speaking = false;
             index = timesSaid = 0;
-            timeLeft = 0f;
+            since = until = 0f;
         }
 
         public void FinishPass()
@@ -81,8 +89,15 @@ public class AutomaticChatter : MonoBehaviour
     private string chainRoutine;
     private string cutRoutine; // an entry whose chain cut what was said before it, song chatter included
     private Playback song;     // from a Say Auto under On Song; said before the chain
-    private Playback shown;
+    private List<AutomaticLine> shownLines; // the line in the bubble
+    private int shownIndex;
     private int cycle;         // the NpcWorld.Cycle it last saw
+    private readonly Track<ChatterState> m_History = new();
+    private List<Saying> m_Restored; // the snapshot last put back, so scrubbing rebuilds only when it changes
+
+    private static float Clock => AdvancingClock.Instance.Seconds;
+
+    void OnEnable() => All.Add(this);
 
     void Awake()
     {
@@ -94,7 +109,11 @@ public class AutomaticChatter : MonoBehaviour
         enabled = false;
     }
 
-    void OnDisable() => Hide();
+    void OnDisable()
+    {
+        All.Remove(this);
+        Hide();
+    }
 
     // A Say Auto under On Song, when the NPC hears the song.
     public void Play(AutomaticConversation phase, AutoSayMode mode)
@@ -172,14 +191,17 @@ public class AutomaticChatter : MonoBehaviour
         if (bubble == null)
         {
             bubble = Instantiate(bubblePrefab);
-            shown = null;
+            shownLines = null;
         }
-        if (current.dirty || current != shown)
+        // by line, not by playback: a rewind rebuilds the playbacks, and the same line keeps its bubble
+        if (current.dirty || current.Lines != shownLines || current.index != shownIndex)
         {
-            bubble.Show(new ConversationLine { text = current.Lines[current.index].text });
+            bubble.Show(new ConversationLine { text = current.Lines[current.index].text }, revealed: true);
             current.dirty = false;
-            shown = current;
+            shownLines = current.Lines;
+            shownIndex = current.index;
         }
+        bubble.Reveal(Clock - current.since); // rewinding takes the letters away
         bubble.PlaceAbove(transform);
     }
 
@@ -318,8 +340,7 @@ public class AutomaticChatter : MonoBehaviour
         }
         if (p.Done) return;
 
-        p.timeLeft -= Time.deltaTime;
-        if (p.timeLeft > 0f) return;
+        if (Clock < p.until) return;
 
         if (!p.speaking) SayFrom(p, 0);
         else if (p.index + 1 < p.Lines.Count) SayFrom(p, p.index + 1);
@@ -334,7 +355,7 @@ public class AutomaticChatter : MonoBehaviour
             else if (p.phase.interval > 0f)
             {
                 p.speaking = false;
-                p.timeLeft = p.phase.interval;
+                p.until = Clock + p.phase.interval;
             }
             else SayFrom(p, 0);
         }
@@ -356,7 +377,8 @@ public class AutomaticChatter : MonoBehaviour
         p.index = line;
         p.speaking = true;
         p.dirty = true;
-        p.timeLeft = p.Lines[line].seconds > 0f ? p.Lines[line].seconds : defaultSeconds;
+        p.since = Clock;
+        p.until = Clock + (p.Lines[line].seconds > 0f ? p.Lines[line].seconds : defaultSeconds);
     }
 
     // a reset cycle: what was being said is out of context, so the next Tick builds the chain from the new rules
@@ -377,6 +399,93 @@ public class AutomaticChatter : MonoBehaviour
     {
         if (bubble != null) Destroy(bubble.gameObject);
         bubble = null;
-        shown = null;
+        shownLines = null;
+    }
+
+    // rewind: the playbacks as values, their links as positions in plays (-1: none)
+    private struct Saying
+    {
+        public AutomaticConversation phase;
+        public AutoSayMode mode;
+        public string routine;
+        public int resumes, after, frame, afterPass, index, timesSaid;
+        public bool finishing, started, speaking;
+        public float since, until;
+
+        // in play a phase only changes its loop count
+        public bool Same(Saying o) => phase.lines == o.phase.lines && phase.loopTimes == o.phase.loopTimes && mode == o.mode
+            && routine == o.routine && resumes == o.resumes && after == o.after && frame == o.frame && afterPass == o.afterPass
+            && index == o.index && timesSaid == o.timesSaid && finishing == o.finishing && started == o.started
+            && speaking == o.speaking && since == o.since && until == o.until;
+    }
+
+    private struct ChatterState : IEquatable<ChatterState>
+    {
+        public List<Saying> plays;
+        public List<int> chain;
+        public int song;
+        public List<List<AutomaticLine>> chainLines;
+        public string chainRoutine, cutRoutine;
+
+        public bool Equals(ChatterState o)
+        {
+            if (song != o.song || chainRoutine != o.chainRoutine || cutRoutine != o.cutRoutine || plays.Count != o.plays.Count
+                || !chain.SequenceEqual(o.chain) || !chainLines.SequenceEqual(o.chainLines)) return false;
+            for (int i = 0; i < plays.Count; i++)
+                if (!plays[i].Same(o.plays[i])) return false;
+            return true;
+        }
+    }
+
+    public void Record(float time)
+    {
+        var all = new List<Playback>(chain);
+        for (Playback p = song; p != null; p = p.resumes) if (!all.Contains(p)) all.Add(p);
+        for (int i = 0; i < all.Count; i++) if (all[i].after != null && !all.Contains(all[i].after)) all.Add(all[i].after);
+        m_History.Record(time, new ChatterState
+        {
+            plays = all.ConvertAll(p => new Saying
+            {
+                phase = p.phase, mode = p.mode, routine = p.routine, resumes = all.IndexOf(p.resumes), after = all.IndexOf(p.after),
+                frame = p.frame, afterPass = p.afterPass, index = p.index, timesSaid = p.timesSaid, finishing = p.finishing,
+                started = p.started, speaking = p.speaking, since = p.since, until = p.until,
+            }),
+            chain = chain.ConvertAll(all.IndexOf),
+            song = all.IndexOf(song),
+            chainLines = new List<List<AutomaticLine>>(chainLines),
+            chainRoutine = chainRoutine,
+            cutRoutine = cutRoutine,
+        });
+    }
+
+    // new playbacks every time, so play after the rewind never changes the history
+    public void Restore(float time)
+    {
+        if (m_History.Empty) return;
+        ChatterState s = m_History.At(time);
+        if (s.plays == m_Restored) return;
+        m_Restored = s.plays;
+        var made = s.plays.ConvertAll(p => new Playback
+        {
+            phase = p.phase, mode = p.mode, routine = p.routine, frame = p.frame, afterPass = p.afterPass, index = p.index,
+            timesSaid = p.timesSaid, finishing = p.finishing, started = p.started, speaking = p.speaking, since = p.since, until = p.until,
+        });
+        for (int i = 0; i < made.Count; i++)
+        {
+            made[i].resumes = s.plays[i].resumes >= 0 ? made[s.plays[i].resumes] : null;
+            made[i].after = s.plays[i].after >= 0 ? made[s.plays[i].after] : null;
+        }
+        chain = s.chain.ConvertAll(i => made[i]);
+        song = s.song >= 0 ? made[s.song] : null;
+        chainLines.Clear();
+        chainLines.AddRange(s.chainLines);
+        chainRoutine = s.chainRoutine;
+        cutRoutine = s.cutRoutine;
+    }
+
+    public void Cut(float time)
+    {
+        m_History.Cut(time);
+        m_Restored = null;
     }
 }

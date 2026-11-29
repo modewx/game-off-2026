@@ -29,6 +29,8 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] Color journalColor = new(0.55f, 0.75f, 1f);
     [SerializeField] Color songColor = new(1f, 0.5f, 0.5f);
     [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
+    [Tooltip("For bubbles that show their letters by age instead of typing them (idle chatter), so a rewind can take them away.")]
+    [SerializeField] float lettersPerSecond = 40f;
     [Header("Placement")]
     [Tooltip("Space between the speaker's head and the bubble.")]
     [SerializeField] float headGap = 0.45f;
@@ -73,6 +75,7 @@ public class SpeechBubble : MonoBehaviour
     private Transform speaker;
     private Vector2 padding;
     private int id;
+    private int shownLetters;
     private readonly Vector3[] corners = new Vector3[4];
 
     public UnityEngine.Sprite BackgroundSprite => background.sprite;
@@ -216,10 +219,17 @@ public class SpeechBubble : MonoBehaviour
         label.fontSize = label.fontSizeMax;
     }
 
-    public void Show(ConversationLine line)
+    // revealed: the letters come from Reveal instead of the typewriter
+    public void Show(ConversationLine line, bool revealed = false)
     {
         FitTo(line.text);
-        typewriter.ShowText(line.text);
+        typewriter.enabled = !revealed;
+        if (revealed)
+        {
+            textAnimator.SetText(line.text, true);
+            shownLetters = 0;
+        }
+        else typewriter.ShowText(line.text);
 
         background.color = line.type switch
         {
@@ -231,6 +241,15 @@ public class SpeechBubble : MonoBehaviour
         };
         SetShiny(line.type == BubbleType.CanReply);
         SetTimer(-1f);
+    }
+
+    // typed out for age seconds; a smaller age takes letters away, as when rewinding
+    public void Reveal(float age)
+    {
+        int letters = Mathf.Clamp(Mathf.FloorToInt(age * lettersPerSecond), 0, textAnimator.CharactersCount);
+        if (letters == shownLetters) return;
+        for (int i = Mathf.Min(letters, shownLetters); i < Mathf.Max(letters, shownLetters); i++) textAnimator.SetVisibilityChar(i, i < letters);
+        shownLetters = letters;
     }
 
     // 0 to 1 as the line's time runs out. Negative hides the bar, e.g. for a line that waits for the player.

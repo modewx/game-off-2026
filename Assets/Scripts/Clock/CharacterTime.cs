@@ -10,7 +10,7 @@ public enum TimeState
     Rewinding
 }
 
-public class CharacterTime : MonoBehaviour
+public class CharacterTime : MonoBehaviour, IRewindable
 {
     public static readonly List<CharacterTime> All = new();
     public static TimeState World { get; private set; }

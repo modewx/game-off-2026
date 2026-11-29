@@ -261,7 +261,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.093333334
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: a8501dc84519f44f5b641cbd013be095, type: 2}
   m_BuildHeightMesh: 0
@@ -1046,17 +1046,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &782819143 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4526166321831571580, guid: 2ae99cc63dcfac7418559154c5f3dc38, type: 3}
-  m_PrefabInstance: {fileID: 1870963693}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -1285,7 +1274,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -1367,18 +1356,24 @@ MonoBehaviour:
   - startHour: 8
     endHour: 9
     minPhase: 0
+    start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: bc348220e5d7f294d975d3f159285ccc, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   - startHour: 9
     endHour: 10
     minPhase: 0
+    start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: bc348220e5d7f294d975d3f159285ccc, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   role: 4
   phase: 0
-  idleLine: 
+  automaticPhases: []
 --- !u!114 &856974459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1498,7 +1493,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -2317,7 +2312,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.093333334
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: b4816c77ce8514b5eba5037e7d21d12f, type: 2}
   m_BuildHeightMesh: 0
@@ -2605,7 +2600,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -2720,6 +2715,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1771ce399be04077943a4d993155074, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
+  resetCyclePressedTime: 2
 --- !u!114 &2126221834
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2734,10 +2730,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConversationRunner
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   listenRadius: 3
-  defaultSeconds: 2.5
-  bubbleOffset: {x: 0, y: 0.6, z: 0}
-  journal: []
-  songs: []
+  dialogueScale: 1.5
+  replySeconds: 8
+  jointListening: 1
+  qPrompt: {fileID: 0}
+  ePrompt: {fileID: 0}
+  promptGap: 0.2
+  promptSize: 4
+  promptColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+  progress:
+    journal: []
+    songs: []
+  state:
+    seen: []
+    coherence: 0
+    landedAt: 0
 --- !u!114 &2126221835
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2750,9 +2757,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df4aa0a0b8b7b244b1dfd0cb1c986ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SongMenu
-  document: {fileID: 782819143}
-  talkRadius: 3
   coherence: 3
+  failSound: event:/SFX/Characters/Jester/Laugh
 --- !u!114 &2126221836
 MonoBehaviour:
   m_ObjectHideFlags: 0

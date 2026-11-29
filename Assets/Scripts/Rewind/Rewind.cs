@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// hold to go back in time: the clock, npc states, waits, triggers, heard conversations, the player's state and everyone's
-// position follow, and play goes on from there.
+// hold to go back in time: the clock, npc states, waits, triggers, heard conversations, idle chatter, the player's state
+// and everyone's position follow, and play goes on from there.
 // on Main Character, next to its PlayerInput; NpcWorld adds it when the scene has none
 [DefaultExecutionOrder(-100)]
 public class Rewind : MonoBehaviour
@@ -78,25 +79,27 @@ public class Rewind : MonoBehaviour
         m_Clock.Record(time, AdvancingClock.Instance.Seconds);
         m_Heard.Record(time, NpcWorld.Instance.HeardCount);
         if (Player.Runner != null) m_Player.Record(time, Player.Runner.state);
-        foreach (IRewindable rewindable in NpcWorld.Instance.Rewindables) rewindable.Record(time);
+        foreach (IRewindable rewindable in Rewindables) rewindable.Record(time);
         foreach ((Role role, InternalState npc) in NpcWorld.Instance.Npcs)
         {
             if (npc == null) continue;
             if (!m_States.TryGetValue(role, out var track)) m_States[role] = track = new Track<InternalStateData>();
             track.Record(time, npc.data);
         }
-        foreach (CharacterTime character in CharacterTime.All) character.Record(time);
     }
+
+    // waits, triggers, idle chatter and positions: each keeps its own history
+    private static IEnumerable<IRewindable> Rewindables =>
+        NpcWorld.Instance.Rewindables.Concat(AutomaticChatter.All).Concat(CharacterTime.All);
 
     private void Restore(float time)
     {
         if (!m_Clock.Empty) AdvancingClock.Instance.Seconds = m_Clock.At(time);
         if (!m_Heard.Empty) NpcWorld.Instance.ForgetHeardAfter(m_Heard.At(time));
         if (!m_Player.Empty && Player.Runner != null) Player.Runner.state = m_Player.At(time);
-        foreach (IRewindable rewindable in NpcWorld.Instance.Rewindables) rewindable.Restore(time);
         foreach ((Role role, Track<InternalStateData> track) in m_States)
             if (!track.Empty && NpcWorld.Instance.TryGetNpc(role, out InternalState npc) && npc != null) npc.data = track.At(time);
-        foreach (CharacterTime character in CharacterTime.All) character.Restore(time);
+        foreach (IRewindable rewindable in Rewindables) rewindable.Restore(time);
     }
 
     private void Cut(float time)
@@ -104,8 +107,7 @@ public class Rewind : MonoBehaviour
         m_Clock.Cut(time);
         m_Heard.Cut(time);
         m_Player.Cut(time);
-        foreach (IRewindable rewindable in NpcWorld.Instance.Rewindables) rewindable.Cut(time);
         foreach (Track<InternalStateData> track in m_States.Values) track.Cut(time);
-        foreach (CharacterTime character in CharacterTime.All) character.Cut(time);
+        foreach (IRewindable rewindable in Rewindables) rewindable.Cut(time);
     }
 }
