@@ -358,8 +358,9 @@ public class NpcWorld : MonoBehaviour
             m_Epoch = Rewind.Epoch;
             KeepUnrewoundTriggers();
         }
-        // before anything else is checked, so nothing from the old cycle fires into the new one
-        if (m_ResetRequested)
+        // before anything else is checked, so nothing from the old cycle fires into the new one. It waits for the conversation
+        // being listened to (e.g. one whose On Song resets the cycle), or it would carry on into the new cycle
+        if (m_ResetRequested && !(Player.Runner != null && Player.Runner.Listening))
         {
             bool devil = m_ForgetsDevil, journal = m_ForgetsJournal;
             m_ResetRequested = m_ForgetsDevil = m_ForgetsJournal = false;
