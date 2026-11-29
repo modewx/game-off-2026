@@ -13,6 +13,8 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
     [SerializeReference] public BlackboardVariable<BubbleType> Type = new(BubbleType.Basic);
     // Only used with the Song type: absorbing the bubble gives the player this song. An empty Line shows its title.
     [SerializeReference] public BlackboardVariable<Song> Song;
+    // Only used with the Journal type: what the journal shows once absorbed. Empty: the line.
+    [SerializeReference] public BlackboardVariable<string> AbsorbedJournalTitle;
     [SerializeReference] public BlackboardVariable<float> LengthSeconds = new(5.0f);
     // Each line of the text becomes its own bubble, with the same type, speaker and length.
     [SerializeReference] public BlackboardVariable<bool> BubblePerLine = new(false);
@@ -31,8 +33,8 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
         }
 
         Role speaker = State != null ? State.data.characterRole : Role.Default;
-        if (!AddLines(this, m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), LengthSeconds.ValueOrDefault(), BubblePerLine.ValueOrDefault(),
-                LineConditions(this, m_Interaction, speaker)))
+        if (!AddLines(this, m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), AbsorbedJournalTitle.ValueOrDefault(), LengthSeconds.ValueOrDefault(),
+                BubblePerLine.ValueOrDefault(), LineConditions(this, m_Interaction, speaker)))
             LogFailure("Say has the Song type but no Song, so the player can't absorb it.");
         return Status.Success;
     }
@@ -50,10 +52,11 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
     }
 
     // False when a Song line has no song; its bubble still shows.
-    internal static bool AddLines(Node from, ConversationInteractionModifier interaction, Role speaker, string text, BubbleType type, Song song, float seconds, bool bubblePerLine,
-        List<StateCondition> conditions)
+    internal static bool AddLines(Node from, ConversationInteractionModifier interaction, Role speaker, string text, BubbleType type, Song song, string journalTitle,
+        float seconds, bool bubblePerLine, List<StateCondition> conditions)
     {
         if (type != BubbleType.Song) song = null;
+        if (type != BubbleType.Journal) journalTitle = null;
         string title = song == null ? null : !string.IsNullOrWhiteSpace(song.InventoryTitle) ? song.InventoryTitle : song.name;
         if (string.IsNullOrWhiteSpace(text) && song != null) text = title;
 
@@ -63,7 +66,7 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
             if (string.IsNullOrWhiteSpace(bubble)) continue;
             (string said, float own) = LineTiming.Parse(bubble.Trim(), seconds);
             if (said.Length == 0 && song != null) said = title; // "|3" on a Song line still shows its title
-            interaction.AddLine(new ConversationLine { speaker = speaker, text = said, type = type, song = song, seconds = own, conditions = conditions }, from);
+            interaction.AddLine(new ConversationLine { speaker = speaker, text = said, type = type, song = song, absorbedJournalTitle = journalTitle, seconds = own, conditions = conditions }, from);
         }
         return type != BubbleType.Song || song != null;
     }

@@ -20,7 +20,13 @@ public partial class ResetCycleAction : StateAction
             LogFailure("Reset Cycle must be under an On Song, an On Player or a Conversation Interaction, or it resets as soon as the graph builds.", isError: true);
             return Status.Failure;
         }
-        SetStateAction.Register(this, State.data.characterRole, new StateEffect { resetsCycle = true }, waitForInteraction: true);
+        var effect = new StateEffect
+        {
+            resetsCycle = true,
+            forgetsDevil = !KeepsDevilProgress.ValueOrDefault(true),
+            forgetsJournal = !KeepsJournalProgress.ValueOrDefault(true),
+        };
+        SetStateAction.Register(this, State.data.characterRole, effect, waitForInteraction: true);
         return Status.Success;
     }
 

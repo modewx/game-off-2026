@@ -21,11 +21,18 @@ public class AdvancingClock : MonoBehaviour
         }
     }
 
+    public float Seconds
+    {
+        get => accumulatedTime;
+        set => accumulatedTime = value;
+    }
+
     void Awake() => Instance = this;
 
     void Update()
     {
-        if (CharacterTime.World == TimeState.Running && Hour != DayOver) accumulatedTime += Time.deltaTime;
+        // keeps counting past the day's end (Hour stays Day Over), so chatter timers on it go on
+        if (CharacterTime.World == TimeState.Running) accumulatedTime += Time.deltaTime;
     }
 
     public void SetTimeScale(float scale)

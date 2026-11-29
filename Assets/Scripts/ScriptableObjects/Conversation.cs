@@ -37,6 +37,8 @@ public struct ConversationLine
     public Role speaker;
     [TextArea(2, 5)] public string text;
     public BubbleType type;
+    [Tooltip("What the journal and pause menu show once this bubble is absorbed. Empty: the line's text. Bubbles with the same title count as one: once it's in the journal, they show as plain lines.")]
+    [ShowIf(nameof(type), BubbleType.Journal)] public string absorbedJournalTitle;
     public Song song;
     public float seconds;
     [Tooltip("Lines next to each other with the same step show together. A line added with + gets the next step.")]

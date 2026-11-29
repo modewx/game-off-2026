@@ -10,6 +10,7 @@ public partial class DevilSaysAction : StateAction, IUsesConversationInteraction
 {
     [SerializeReference] public BlackboardVariable<string> Line;
     [SerializeReference] public BlackboardVariable<BubbleType> Type = new(BubbleType.Devil); // Devil, Journal or Basic
+    [SerializeReference] public BlackboardVariable<string> AbsorbedJournalTitle; // only used with the Journal type
     [SerializeReference] public BlackboardVariable<Role> Above; // Default: over the player
     [SerializeReference] public BlackboardVariable<SkipAction> SkipWith = new(SkipAction.DefaultSkip);
 
@@ -34,11 +35,13 @@ public partial class DevilSaysAction : StateAction, IUsesConversationInteraction
         }
 
         Role owner = State != null ? State.data.characterRole : Role.Default;
+        BubbleType type = Type.ValueOrDefault(BubbleType.Devil); // nodes saved before Type have none
         m_Interaction.AddLine(new ConversationLine
         {
             speaker = Role.Devil,
             text = text,
-            type = Type.ValueOrDefault(BubbleType.Devil), // nodes saved before Type have none
+            type = type,
+            absorbedJournalTitle = type == BubbleType.Journal ? AbsorbedJournalTitle.ValueOrDefault() : null,
             above = Above.ValueOrDefault(),
             skippableWithAction = SkipWith.ValueOrDefault(),
             conditions = SayAction.LineConditions(this, m_Interaction, owner),

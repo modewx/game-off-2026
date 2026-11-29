@@ -384,7 +384,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 178427550}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -587,7 +587,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 247654352}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -687,6 +687,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c95961f155ac649aab9ae7c1c588cf30, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  effectSettings:
+    id: 
+    type: 0
+    minDuration: 0
+    maxDuration: 0
+    timeAccumulationPerSecond: 0
 --- !u!136 &247654357
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1515,16 +1521,20 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   role: 5
   phase: 0
   automaticPhases:
@@ -1545,7 +1555,8 @@ MonoBehaviour:
       conciousness: 0
     loopTimes: 0
     playWhenFirstOnScreen: 0
-    interruptsPrevious: 0
+    mode: 0
+    start: 0
 --- !u!114 &588139350
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1638,7 +1649,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -1693,7 +1704,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   defaultSeconds: 3
-  bubbleOffset: {x: 0, y: 2, z: 0}
 --- !u!114 &588139361
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1711,11 +1721,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 0
     characterRole: 5
     physicalRole: 5
+    physicalAppearance: 0
     hour: 0
     storyline: 
     previousStoryline: 
@@ -1723,6 +1739,7 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
 --- !u!1 &600133339
 GameObject:
@@ -2041,17 +2058,6 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &782819143 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4526166321831571580, guid: 2ae99cc63dcfac7418559154c5f3dc38, type: 3}
-  m_PrefabInstance: {fileID: 1870963693}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
 --- !u!1 &800714893
 GameObject:
   m_ObjectHideFlags: 0
@@ -2331,8 +2337,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!1 &856974452
 GameObject:
   m_ObjectHideFlags: 0
@@ -2411,7 +2421,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -2494,16 +2504,20 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    appearance: 0
   role: 4
   phase: 0
   automaticPhases:
@@ -2520,7 +2534,8 @@ MonoBehaviour:
       conciousness: 0
     loopTimes: 0
     playWhenFirstOnScreen: 0
-    interruptsPrevious: 0
+    mode: 0
+    start: 0
 --- !u!114 &856974459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2548,7 +2563,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   defaultSeconds: 3
-  bubbleOffset: {x: 0, y: 2, z: 0}
 --- !u!114 &856974461
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2566,11 +2580,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 0
     characterRole: 4
     physicalRole: 4
+    physicalAppearance: 0
     hour: 0
     storyline: 
     previousStoryline: 
@@ -2578,6 +2598,7 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
 --- !u!1 &859192535
 GameObject:
@@ -2621,7 +2642,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 859192535}
   m_Enabled: 0
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2991,7 +3012,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -3364,8 +3385,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!1 &1321047855
 GameObject:
   m_ObjectHideFlags: 0
@@ -4142,7 +4167,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -4244,16 +4269,20 @@ MonoBehaviour:
     endHour: 10
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 1700000001}
     conversation: {fileID: 0}
     advanceSong: {fileID: 0}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
     start: {fileID: 0}
+    teleportToStart: 0
     target: {fileID: 896175315}
     conversation: {fileID: 0}
     advanceSong: {fileID: 0}
+    appearance: 0
   role: 6
   phase: 0
   automaticPhases:
@@ -4266,7 +4295,8 @@ MonoBehaviour:
       conciousness: 0
     loopTimes: 0
     playWhenFirstOnScreen: 0
-    interruptsPrevious: 0
+    mode: 0
+    start: 0
 --- !u!114 &1600000008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4396,8 +4426,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!114 &1600000090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4412,7 +4446,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   defaultSeconds: 3
-  bubbleOffset: {x: 0, y: 2, z: 0}
 --- !u!114 &1600000091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4430,11 +4463,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 0
     characterRole: 6
     physicalRole: 6
+    physicalAppearance: 0
     hour: 0
     storyline: 
     previousStoryline: 
@@ -4442,6 +4481,7 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
 --- !u!1 &1613654424
 GameObject:
@@ -4781,7 +4821,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1805670720}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -5239,7 +5279,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1919581504}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -5630,6 +5670,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1771ce399be04077943a4d993155074, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
+  resetCyclePressedTime: 2
 --- !u!114 &2126221834
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5644,9 +5685,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConversationRunner
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   listenRadius: 3
-  bubbleOffset: {x: 0, y: 0.6, z: 0}
-  journal: []
-  songs: []
+  dialogueScale: 1.5
+  replySeconds: 8
+  jointListening: 1
+  qPrompt: {fileID: 0}
+  ePrompt: {fileID: 0}
+  promptGap: 0.2
+  promptSize: 4
+  promptColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+  progress:
+    journal: []
+    songs: []
+  state:
+    seen: []
+    coherence: 0
+    landedAt: 0
 --- !u!114 &2126221835
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5659,9 +5712,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df4aa0a0b8b7b244b1dfd0cb1c986ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SongMenu
-  document: {fileID: 782819143}
-  talkRadius: 3
   coherence: 3
+  failSound: event:/SFX/Characters/Jester/Laugh
 --- !u!114 &2126221836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5946,8 +5998,8 @@ SpriteRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8176787395005314803}
   m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
@@ -6130,11 +6182,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 0
     characterRole: 0
     physicalRole: 0
+    physicalAppearance: 0
     hour: 0
     storyline: 
     previousStoryline: 
@@ -6142,7 +6200,33 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
+--- !u!1001 &2538708522937212279
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.038
+      objectReference: {fileID: 0}
+    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.63
+      objectReference: {fileID: 0}
+    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.17
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 013353d890214fb1a64c163800caa97d, type: 3}
 --- !u!114 &2622101758965960637
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6183,8 +6267,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!212 &2958415606504865357
 SpriteRenderer:
   serializedVersion: 3
@@ -6194,8 +6282,8 @@ SpriteRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 267366029022316092}
   m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
@@ -6274,8 +6362,8 @@ SpriteRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6349604753044906075}
   m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
@@ -6436,7 +6524,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -6637,8 +6725,8 @@ SpriteRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4565642303154538242}
   m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
@@ -6765,8 +6853,8 @@ SpriteRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 58842416511445196}
   m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
@@ -6835,7 +6923,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -6906,7 +6994,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AutomaticChatter
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   defaultSeconds: 3
-  bubbleOffset: {x: 0, y: 2, z: 0}
 --- !u!4 &7715355849800670939
 Transform:
   m_ObjectHideFlags: 0
@@ -6984,11 +7071,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 0
     characterRole: 0
     physicalRole: 0
+    physicalAppearance: 0
     hour: 0
     storyline: 
     previousStoryline: 
@@ -6996,6 +7089,7 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
 --- !u!23 &8314193813562276856
 MeshRenderer:
@@ -7058,8 +7152,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!4 &8621142139516128552
 Transform:
   m_ObjectHideFlags: 0
@@ -7123,31 +7221,6 @@ Transform:
   - {fileID: 8621142139516128552}
   m_Father: {fileID: 553966953527529800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2538708522937212279
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -1.038
-      objectReference: {fileID: 0}
-    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 1.63
-      objectReference: {fileID: 0}
-    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 2.17
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 013353d890214fb1a64c163800caa97d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

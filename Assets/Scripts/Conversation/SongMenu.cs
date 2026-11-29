@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 public class SongMenu : MonoBehaviour
 {
-    [SerializeField] int coherence = 3;
+    [SerializeField] int coherence = 3; // to start with; what's left is in PlayerState, so a rewind gives it back
     [SerializeField] string failSound = "event:/SFX/Characters/Jester/Laugh";
 
     private ConversationRunner runner;
@@ -21,12 +21,12 @@ public class SongMenu : MonoBehaviour
 
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
-    public int Coherence => coherence;
+    public int Coherence => runner != null ? runner.state.coherence : coherence;
 
     void Start()
     {
         runner = GetComponent<ConversationRunner>();
-        startCoherence = coherence;
+        startCoherence = runner.state.coherence = coherence;
         playerEffects = GetComponentInChildren<CharacterEffects>();
         view = SongMenuView.Create(runner.BubblePrefab);
     }
@@ -60,18 +60,14 @@ public class SongMenu : MonoBehaviour
         IsOpen = true;
 
         bool canSing = listeners.Count > 0;
-        var journal = runner.journal.ConvertAll(note =>
-        {
-            Role from = runner.journalFrom.TryGetValue(note, out Role role) ? role : Role.Default;
-            return new SongMenuView.Entry { text = note, from = NameOf(from), icon = PortraitOf(from) };
-        });
-        var options = runner.songs.ConvertAll(song => new SongMenuView.SongOption
+        var journal = runner.progress.journal.ConvertAll(note => new SongMenuView.Entry { text = note.title, from = NameOf(note.from), icon = PortraitOf(note.from) });
+        var options = runner.progress.songs.ConvertAll(song => new SongMenuView.SongOption
         {
             title = song.name,
             reason = canSing && IsInvalid(song) ? "invalidated" : canSing && AlreadySung(song) ? "already sung" : null,
             pickable = canSing,
         });
-        view.Show(devilLine, journal, options, coherence, startCoherence, index => Choose(runner.songs[index]));
+        view.Show(devilLine, journal, options, Coherence, startCoherence, index => Choose(runner.progress.songs[index]));
     }
 
     private static string NameOf(Role role) => role == Role.Default ? null : Regex.Replace(role.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
@@ -104,10 +100,10 @@ public class SongMenu : MonoBehaviour
         }
 
         failedSong = song;
-        coherence--;
-        lost = coherence <= 0;
+        runner.state.coherence--;
+        lost = Coherence <= 0;
         if (!string.IsNullOrEmpty(failSound)) RuntimeManager.PlayOneShot(failSound, transform.position);
-        if (playerEffects != null) playerEffects.LoseCoherence(coherence, startCoherence);
+        if (playerEffects != null) playerEffects.LoseCoherence(Coherence, startCoherence);
         if (lost) ShowMessage("You got caught.");
         else Close();
     }

@@ -162,6 +162,7 @@ public struct StateEffect
     public Role who;
     public StatePattern pattern;
     public bool resetsCycle;
+    public bool forgetsDevil, forgetsJournal; // a hard reset: both
 }
 
 public class Rule
@@ -191,7 +192,7 @@ public class InvalidSong
 }
 
 // A Set under On Player: applies each time all its conditions, the On Player's check last, start to hold within its hours.
-public class PlayerTrigger
+public class PlayerTrigger : IRewindable
 {
     public Role owner;
     public List<StateCondition> conditions;
@@ -199,11 +200,16 @@ public class PlayerTrigger
     public int endHour = int.MaxValue;
     public StateEffect effect;
     public bool held;
+    private readonly Track<bool> m_History = new();
+
+    public void Record(float time) => m_History.Record(time, held);
+    public void Restore(float time) => held = m_History.Empty ? held : m_History.At(time);
+    public void Cut(float time) => m_History.Cut(time);
 }
 
 // A Conversation Interaction under On Player: queued each time all its conditions, the On Player's check last, start to
 // hold within its hours, and played once the player is free, whatever entry or storyline its NPC is on.
-public class TriggeredConversation
+public class TriggeredConversation : IRewindable
 {
     public Role owner;
     public List<StateCondition> conditions;
@@ -212,6 +218,11 @@ public class TriggeredConversation
     public Conversation conversation;
     public bool held;
     public bool queued;
+    private readonly Track<(bool, bool)> m_History = new();
+
+    public void Record(float time) => m_History.Record(time, (held, queued));
+    public void Restore(float time) => (held, queued) = m_History.Empty ? (held, queued) : m_History.At(time);
+    public void Cut(float time) => m_History.Cut(time);
 }
 
 public class SongEffect
@@ -271,7 +282,7 @@ public class ChatterWait
 
 // What the Set nodes under a Conversation Interaction wait for: the player hearing its conversation for the first time,
 // and its Say Autos that end. At the latest they apply when the entry's hours end, if the conversation was heard.
-public class InteractionWait
+public class InteractionWait : IRewindable
 {
     public Role owner;
     public string entryId;
@@ -284,7 +295,47 @@ public class InteractionWait
     public bool heard;
     public bool done;
     public float idleSeconds; // how long only Say Autos that haven't started have been left
+    private readonly Track<WaitState> m_History = new();
 
     public bool HoursEnded(int hour) => hour == AdvancingClock.DayOver || hour >= endHour;
     public string Name => conversation != null ? NpcWorld.Label(conversation) : $"{entryId}'s Say Auto";
+
+    public void Record(float time) => m_History.Record(time, new WaitState
+    {
+        active = active, heard = heard, done = done, idleSeconds = idleSeconds,
+        started = Bits(c => c.started), finished = Bits(c => c.finished), skipped = Bits(c => c.skipped),
+    });
+
+    public void Restore(float time)
+    {
+        if (m_History.Empty) return;
+        WaitState s = m_History.At(time);
+        (active, heard, done, idleSeconds) = (s.active, s.heard, s.done, s.idleSeconds);
+        for (int i = 0; i < chatter.Count; i++)
+        {
+            chatter[i].started = (s.started & 1 << i) != 0;
+            chatter[i].finished = (s.finished & 1 << i) != 0;
+            chatter[i].skipped = (s.skipped & 1 << i) != 0;
+        }
+    }
+
+    public void Cut(float time) => m_History.Cut(time);
+
+    private int Bits(Predicate<ChatterWait> flag)
+    {
+        int bits = 0;
+        for (int i = 0; i < chatter.Count; i++) if (flag(chatter[i])) bits |= 1 << i;
+        return bits;
+    }
+}
+
+// a wait at one time; chatter flags as bits, one per Say Auto it waits for
+public struct WaitState : IEquatable<WaitState>
+{
+    public bool active, heard, done;
+    public float idleSeconds;
+    public int started, finished, skipped;
+
+    public bool Equals(WaitState o) => active == o.active && heard == o.heard && done == o.done && idleSeconds == o.idleSeconds
+                                        && started == o.started && finished == o.finished && skipped == o.skipped;
 }

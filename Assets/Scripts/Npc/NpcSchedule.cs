@@ -7,8 +7,6 @@ public class NpcSchedule : MonoBehaviour
     public Role role;
     public int phase;
     public List<AutomaticConversation> automaticPhases = new();
-    // The rule id (routine) of the entry whose destination Execute Schedule last got this NPC to.
-    [System.NonSerialized] public string arrivedOn;
 
     public int CurrentScheduleIndex
     {

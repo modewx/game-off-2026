@@ -261,7 +261,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.11666667
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: a8501dc84519f44f5b641cbd013be095, type: 2}
   m_BuildHeightMesh: 0
@@ -433,8 +433,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!114 &131139841
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2927,17 +2931,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bbb273ec01914a5c91f954330c7360a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavigationTarget
---- !u!114 &782819143 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4526166321831571580, guid: 2ae99cc63dcfac7418559154c5f3dc38, type: 3}
-  m_PrefabInstance: {fileID: 1870963693}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
 --- !u!1 &800714893
 GameObject:
   m_ObjectHideFlags: 0
@@ -3877,7 +3870,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -4161,11 +4154,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 1
     characterRole: 5
     physicalRole: 5
+    physicalAppearance: 0
     hour: 0
     storyline: Phase_0_Default
     previousStoryline: 
@@ -4173,6 +4172,7 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
 --- !u!114 &987624644
 MonoBehaviour:
@@ -4222,6 +4222,7 @@ MonoBehaviour:
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
@@ -4230,6 +4231,7 @@ MonoBehaviour:
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   role: 5
   phase: 0
   automaticPhases:
@@ -4250,7 +4252,8 @@ MonoBehaviour:
       conciousness: 0
     loopTimes: 0
     playWhenFirstOnScreen: 0
-    interruptsPrevious: 0
+    mode: 0
+    start: 0
 --- !u!114 &987624647
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4343,7 +4346,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -4569,11 +4572,17 @@ MonoBehaviour:
     navigationTargetId: 
     routine: 
     cameFrom: 
+    startedOn: 
+    arrivedOn: 
     variableDeFelicidad: 0
     navigationState: 0
+    drunk: 0
+    activity: 0
+    burning: 0
     interactState: 1
     characterRole: 4
     physicalRole: 4
+    physicalAppearance: 0
     hour: 0
     storyline: Phase_0_Default
     previousStoryline: 
@@ -4581,6 +4590,7 @@ MonoBehaviour:
     shifgrethorBroken: 0
     songsListened: []
     conversationsSeen: []
+    repliesAnswered: []
     facts: []
 --- !u!114 &1044871422
 MonoBehaviour:
@@ -4630,6 +4640,7 @@ MonoBehaviour:
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
@@ -4638,6 +4649,7 @@ MonoBehaviour:
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    appearance: 0
   role: 4
   phase: 0
   automaticPhases:
@@ -4654,7 +4666,8 @@ MonoBehaviour:
       conciousness: 0
     loopTimes: 0
     playWhenFirstOnScreen: 0
-    interruptsPrevious: 0
+    mode: 0
+    start: 0
 --- !u!114 &1044871425
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4747,7 +4760,7 @@ MonoBehaviour:
       Data2: 1196041451
       Data3: -1216979814
       Data4: -1290516491
-    Path: event:/SFX/Characters/Jester/Footsteps
+    Path: event:/SFX/Characters/Jester/Footsteps J
   Event: 
   EventPlayTrigger: 1
   EventStopTrigger: 0
@@ -6713,7 +6726,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.11666667
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: b4816c77ce8514b5eba5037e7d21d12f, type: 2}
   m_BuildHeightMesh: 0
@@ -6852,7 +6865,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NpcWorld
   GlobalRuleGraph: {fileID: 4202920088370437001, guid: 36af40d1054c2914192cf8c7c86eadbb, type: 2}
+  ExceptDevil: 1
   DynamicNpcsParent: {fileID: 1841811234}
+  KeepAcrossCycles: 0c000000i
+  KeptNpcsRememberSongs: 1
 --- !u!4 &1557952514
 Transform:
   m_ObjectHideFlags: 0
@@ -7598,8 +7614,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleBob
-  amount: 0.05
-  speed: 3
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
 --- !u!114 &1797383104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8104,7 +8124,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.11666667
+  m_VoxelSize: 0.05333333
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 289013365fc9348229e84705291e61b8, type: 2}
   m_BuildHeightMesh: 0
@@ -8429,6 +8449,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1771ce399be04077943a4d993155074, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
+  resetCyclePressedTime: 2
 --- !u!114 &2126221834
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8444,13 +8465,20 @@ MonoBehaviour:
   bubblePrefab: {fileID: 2754895972298779701, guid: a6e160256d6c9994c83f32247c8a464c, type: 3}
   listenRadius: 3
   dialogueScale: 1.5
+  replySeconds: 8
+  jointListening: 1
   qPrompt: {fileID: 0}
   ePrompt: {fileID: 0}
   promptGap: 0.2
   promptSize: 4
   promptColor: {r: 1, g: 0.95, b: 0.6, a: 1}
-  journal: []
-  songs: []
+  progress:
+    journal: []
+    songs: []
+  state:
+    seen: []
+    coherence: 0
+    landedAt: 0
 --- !u!114 &2126221835
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8463,9 +8491,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df4aa0a0b8b7b244b1dfd0cb1c986ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SongMenu
-  document: {fileID: 782819143}
   coherence: 3
-  devilColor: {r: 0.6, g: 0.2, b: 0.8, a: 1}
+  failSound: event:/SFX/Characters/Jester/Laugh
 --- !u!114 &2126221836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8658,6 +8685,31 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2034507856}
   m_SourcePrefab: {fileID: 100100000, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
+--- !u!1001 &1734443106866469406
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.43851915
+      objectReference: {fileID: 0}
+    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.48
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 013353d890214fb1a64c163800caa97d, type: 3}
 --- !u!1001 &3240688293513125052
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8741,31 +8793,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6316064312220213357, guid: 864d720c87f19fd419a828ebd5d7fb38, type: 3}
   m_PrefabInstance: {fileID: 266138105}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1734443106866469406
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 1.93
-      objectReference: {fileID: 0}
-    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.43851915
-      objectReference: {fileID: 0}
-    - target: {fileID: 2351776358996696812, guid: 013353d890214fb1a64c163800caa97d, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.48
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 013353d890214fb1a64c163800caa97d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
