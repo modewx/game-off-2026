@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{e1ac7cb2-ccea-4609-9264-744af743186e}">
-		<property name="color">
-			<value>Yellow</value>
-		</property>
 		<property name="name">
 			<value>Select Perf</value>
 		</property>
 		<property name="outputFormat">
-			<value>0</value>
+			<value>1</value>
 		</property>
 		<relationship name="folder">
 			<destination>{8156ab0c-99ef-4cc0-9dfe-ed934c65168a}</destination>
@@ -63,7 +60,7 @@
 	<object class="MarkerTrack" id="{54bb0c55-9b6d-427b-a48f-587fa8e8eca4}" />
 	<object class="GroupTrack" id="{c5e33d6f-29a3-47fe-b1a5-9fe3ef51c839}">
 		<relationship name="modules">
-			<destination>{750974f2-9ec0-402a-bcab-c7d0f37145aa}</destination>
+			<destination>{64133856-a98b-49ed-9e96-7d66ba7b49ef}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{517e97ac-de41-491e-b1c0-f57b05e5265e}</destination>
@@ -71,7 +68,7 @@
 	</object>
 	<object class="Timeline" id="{070ca788-9962-4faf-a644-c27888fa4d63}">
 		<relationship name="modules">
-			<destination>{750974f2-9ec0-402a-bcab-c7d0f37145aa}</destination>
+			<destination>{64133856-a98b-49ed-9e96-7d66ba7b49ef}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{788e0540-fc2f-4143-bde9-7de24a305adf}">
@@ -91,15 +88,18 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{89b2826a-8f3e-44d2-9dba-77bf4a41fee2}" />
-	<object class="SingleSound" id="{750974f2-9ec0-402a-bcab-c7d0f37145aa}">
+	<object class="SingleSound" id="{64133856-a98b-49ed-9e96-7d66ba7b49ef}">
 		<property name="length">
-			<value>0.25529166666666669</value>
+			<value>1.3333333333333333</value>
+		</property>
+		<property name="volume">
+			<value>10</value>
 		</property>
 		<property name="pitch">
-			<value>5.5</value>
+			<value>12</value>
 		</property>
 		<relationship name="audioFile">
-			<destination>{c5b664c1-6cd3-4ef3-9c38-b35ec99ba1af}</destination>
+			<destination>{343040da-1b95-4cba-bc65-ea2e38bbcc1e}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{517e97ac-de41-491e-b1c0-f57b05e5265e}">
