@@ -13,7 +13,7 @@ public class SpritesCastShadows : MonoBehaviour
 
     private void Apply()
     {
-        foreach (var sr in GetComponentsInChildren<SpriteRenderer>())
+        foreach (var sr in GetComponentsInChildren<SpriteRenderer>(true))
         {
             sr.shadowCastingMode = castShadows;
             sr.receiveShadows = receiveShadows;
