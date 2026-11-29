@@ -1709,6 +1709,7 @@ GameObject:
   - component: {fileID: 395367535}
   - component: {fileID: 395367534}
   - component: {fileID: 395367533}
+  - component: {fileID: 395367536}
   m_Layer: 0
   m_Name: 2DCharacter_Renderer
   m_TagString: Untagged
@@ -1780,6 +1781,86 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &395367536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395367531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f136910bbf8a4fa984c17e88800c9b93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterEffects
+  flatHeight: 0.7
+  impactSeconds: 0.12
+  releaseBounce: 9
+  releaseDamping: 6
+  starCount: 5
+  dotsPerStar: 1
+  starSize: 0.13
+  starThinness: 0.3
+  coreSize: 0.03
+  glintsPerStar: 4
+  glintSize: 0.022
+  glintDistance: 0.075
+  dotSize: 0.035
+  orbitRadius: 0.3
+  orbitSpeed: 1.2
+  twinkleSpeed: 0.5
+  headGap: 0.1
+  starColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  glintColor: {r: 1, g: 1, b: 1, a: 1}
+  dotColor: {r: 1, g: 1, b: 1, a: 1}
+  iconSize: 0.22
+  iconRise: 0.15
+  hopHeight: 0.12
+  droopDepth: 0.15
+  shakeAmount: 0.04
+  swayAngle: 5
+  swaySpeed: 1.6
+  bubblesPerLevel: 3
+  bubbleSize: 0.06
+  bubbleRise: 0.45
+  bubbleSpeed: 0.35
+  bubbleColor: {r: 0.8, g: 0.95, b: 1, a: 0.9}
+  growAmount: 0.25
+  growSeconds: 0.35
+  shrinkSeconds: 0.6
+  shineSeconds: 3
+  shineSparkles: 8
+  shineSparkleSize: 0.07
+  shineRadius: 0.35
+  shineColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  flashColor: {r: 1, g: 0.95, b: 0.7, a: 1}
+  songSounds:
+  - event:/SFX/Characters/Jester/Laugh
+  - event:/SFX/Characters/Jester/Shapeshift
+  shrinkAmount: 0.15
+  failShake: 0.05
+  crossSize: 0.24
+  crossColor: {r: 0.95, g: 0.15, b: 0.15, a: 1}
+  failColor: {r: 0.6, g: 0.5, b: 0.75, a: 1}
+  ringSegments: 12
+  ringRadius: 0.16
+  segmentSize: {x: 0.075, y: 0.028}
+  coherenceSeconds: 1.6
+  coherenceShake: 0.06
+  ringCalmColor: {r: 1, g: 1, b: 1, a: 1}
+  ringBrokenColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  hurtColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  danceBeatsPerMinute: 120
+  danceHop: 0.08
+  danceSway: 0.05
+  danceLeanAngle: 8
+  noteCount: 3
+  noteSize: 0.16
+  noteRise: 0.4
+  noteColors:
+  - {r: 1, g: 0.45, b: 0.7, a: 1}
+  - {r: 1, g: 0.85, b: 0.25, a: 1}
+  - {r: 0.4, g: 0.85, b: 1, a: 1}
 --- !u!1 &405543259
 GameObject:
   m_ObjectHideFlags: 0
@@ -4456,6 +4537,7 @@ MonoBehaviour:
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
@@ -4464,6 +4546,7 @@ MonoBehaviour:
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
+    appearance: 0
   role: 5
   phase: 0
   automaticPhases:
@@ -5129,6 +5212,7 @@ MonoBehaviour:
     target: {fileID: 58564513}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    appearance: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
@@ -5137,6 +5221,7 @@ MonoBehaviour:
     target: {fileID: 896175315}
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
+    appearance: 0
   role: 4
   phase: 0
   automaticPhases:

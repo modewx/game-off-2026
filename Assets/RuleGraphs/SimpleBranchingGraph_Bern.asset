@@ -275,7 +275,7 @@ MonoBehaviour:
   - rid: 4518708611448570810
   - rid: 4518708614886064792
   - rid: 4518708615100498241
-  m_VersionTimestamp: 639312634903883799
+  m_VersionTimestamp: 639314957336111316
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -8351717336535341105}
   m_RuntimeGraph: {fileID: 4202920088370437001}
@@ -400,6 +400,10 @@ MonoBehaviour:
       Type:
         m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
+    - Name: Visible
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
   - Name: New Conversation Interaction
@@ -516,17 +520,21 @@ MonoBehaviour:
       Type:
         m_SerializableType: EmotionalState, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
-    - Name: ShifgrethorBroken
+    - Name: Navigation
+      Type:
+        m_SerializableType: NavigationState, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: Drunk
+      Type:
+        m_SerializableType: DrunkLevel, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: Activity
+      Type:
+        m_SerializableType: Activity, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: Burning
       Type:
         m_SerializableType: OptionalBool, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
-    - Name: Routine
-      Type:
-        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: CameFrom
-      Type:
-        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     - Name: StorylineIs
       Type:
@@ -547,6 +555,14 @@ MonoBehaviour:
     - Name: FactValue
       Type:
         m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: ShifgrethorBroken
+      Type:
+        m_SerializableType: OptionalBool, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: CameFrom
+      Type:
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -12754,6 +12770,10 @@ MonoBehaviour:
         - rid: 4518708611448570854
         - rid: 4518708611448570855
         - rid: 4518708614484986837
+        - rid: 4518708675406201588
+        - rid: 4518708675406201589
+        - rid: 4518708675406201590
+        - rid: 4518708675406201591
     - rid: 4518708611448570692
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -12864,6 +12884,7 @@ MonoBehaviour:
         - rid: 4518708614886064165
         - rid: 4518708614886064166
         - rid: 4518708614886064167
+        - rid: 4518708675529933417
     - rid: 4518708611448570697
       type: {class: ModifierNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -12904,10 +12925,12 @@ MonoBehaviour:
         - rid: 4518708614484983820
         - rid: 4518708614484983821
         - rid: 4518708614484986841
+        - rid: 4518708675529933419
+        - rid: 4518708675529933420
     - rid: 4518708611448570699
       type: {class: MultilineActionNodeModel, ns: , asm: Assembly-CSharp-Editor}
       data:
-        Position: {x: -28168.965, y: 1182.3892}
+        Position: {x: -28225.023, y: 1180.7397}
         ID:
           m_Value0: 13028286828597970596
           m_Value1: 16752242196111910595
@@ -12930,7 +12953,7 @@ MonoBehaviour:
     - rid: 4518708611448570700
       type: {class: MultilineActionNodeModel, ns: , asm: Assembly-CSharp-Editor}
       data:
-        Position: {x: -27868.965, y: 1182.3892}
+        Position: {x: -27870.613, y: 1182.3892}
         ID:
           m_Value0: 5360016505524689514
           m_Value1: 16645048716863179339
@@ -29909,6 +29932,132 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
+    - rid: 4518708675406201588
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: MinPhase
+        Type:
+          m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708675406201592
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675406201589
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Priority
+        Type:
+          m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708675406201593
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675406201590
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: ManualId
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708675406201594
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675406201591
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Visible
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708675406201595
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675406201592
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708675406201593
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708675406201594
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708675406201595
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 4518708675529933417
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Visible
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708675529933418
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675529933418
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 4518708675529933419
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: StorylineIfMissed
+        Type:
+          m_SerializableType: StorylineAsset, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708675529933421
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675529933420
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: AutoStarts
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4518708675529933422
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708675529933421
+      type: {class: 'BlackboardVariable`1[[StorylineAsset, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4518708675529933422
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
     - rid: 8217073036174557562
       type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -40903,6 +41052,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985417
+        Visible:
+          rid: -2
     - rid: 4518708615244415431
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -40931,6 +41082,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985422
+        Visible:
+          rid: -2
     - rid: 4518708615244415432
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -40959,6 +41112,8 @@ MonoBehaviour:
           rid: 4518708614886064317
         TeleportToStart:
           rid: 4518708614484985427
+        Visible:
+          rid: -2
     - rid: 4518708615244415433
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -40987,6 +41142,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985432
+        Visible:
+          rid: -2
     - rid: 4518708615244415434
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41015,6 +41172,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985437
+        Visible:
+          rid: -2
     - rid: 4518708615244415435
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41043,6 +41202,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985442
+        Visible:
+          rid: -2
     - rid: 4518708615244415436
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41071,6 +41232,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985447
+        Visible:
+          rid: -2
     - rid: 4518708615244415437
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41099,6 +41262,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985452
+        Visible:
+          rid: -2
     - rid: 4518708615244415438
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41127,6 +41292,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985457
+        Visible:
+          rid: -2
     - rid: 4518708615244415439
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41155,6 +41322,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985462
+        Visible:
+          rid: -2
     - rid: 4518708615244415440
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41183,6 +41352,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985467
+        Visible:
+          rid: -2
     - rid: 4518708615244415441
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41211,6 +41382,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985472
+        Visible:
+          rid: -2
     - rid: 4518708615244415442
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41239,6 +41412,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985477
+        Visible:
+          rid: -2
     - rid: 4518708615244415443
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41267,6 +41442,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985482
+        Visible:
+          rid: -2
     - rid: 4518708615244415444
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41295,6 +41472,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985487
+        Visible:
+          rid: -2
     - rid: 4518708615244415445
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41323,6 +41502,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985492
+        Visible:
+          rid: -2
     - rid: 4518708615244415446
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41351,6 +41532,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985496
+        Visible:
+          rid: -2
     - rid: 4518708615244415447
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41379,6 +41562,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985500
+        Visible:
+          rid: -2
     - rid: 4518708615244415448
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41407,6 +41592,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985505
+        Visible:
+          rid: -2
     - rid: 4518708615244415449
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41435,6 +41622,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985510
+        Visible:
+          rid: -2
     - rid: 4518708615244415450
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41463,6 +41652,8 @@ MonoBehaviour:
           rid: -2
         TeleportToStart:
           rid: 4518708614484985514
+        Visible:
+          rid: -2
     - rid: 4518708615244415451
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41491,6 +41682,8 @@ MonoBehaviour:
           rid: 4518708614484985520
         TeleportToStart:
           rid: 4518708614484985521
+        Visible:
+          rid: -2
     - rid: 4518708615244415452
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41519,6 +41712,8 @@ MonoBehaviour:
           rid: 4518708614484985528
         TeleportToStart:
           rid: 4518708614484985529
+        Visible:
+          rid: -2
     - rid: 4518708615244415453
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41547,6 +41742,8 @@ MonoBehaviour:
           rid: 4518708614484985536
         TeleportToStart:
           rid: 4518708614484985537
+        Visible:
+          rid: -2
     - rid: 4518708615244415454
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41575,6 +41772,8 @@ MonoBehaviour:
           rid: 4518708614484985543
         TeleportToStart:
           rid: 4518708614484985544
+        Visible:
+          rid: -2
     - rid: 4518708615244415455
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41603,6 +41802,8 @@ MonoBehaviour:
           rid: 4518708614484985550
         TeleportToStart:
           rid: 4518708614484985551
+        Visible:
+          rid: -2
     - rid: 4518708615244415456
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41631,6 +41832,8 @@ MonoBehaviour:
           rid: 4518708614484985557
         TeleportToStart:
           rid: 4518708614484985558
+        Visible:
+          rid: -2
     - rid: 4518708615244415457
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41659,6 +41862,8 @@ MonoBehaviour:
           rid: 4518708614484985564
         TeleportToStart:
           rid: 4518708614484985565
+        Visible:
+          rid: -2
     - rid: 4518708615244415458
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41687,6 +41892,8 @@ MonoBehaviour:
           rid: 4518708614484985571
         TeleportToStart:
           rid: 4518708614484985572
+        Visible:
+          rid: -2
     - rid: 4518708615244415459
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41715,6 +41922,8 @@ MonoBehaviour:
           rid: 4518708614484985578
         TeleportToStart:
           rid: 4518708614484985579
+        Visible:
+          rid: -2
     - rid: 4518708615244415460
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41743,6 +41952,8 @@ MonoBehaviour:
           rid: 4518708614484985585
         TeleportToStart:
           rid: 4518708614484985586
+        Visible:
+          rid: -2
     - rid: 4518708615244415461
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41771,6 +41982,8 @@ MonoBehaviour:
           rid: 4518708614484985592
         TeleportToStart:
           rid: 4518708614484985593
+        Visible:
+          rid: -2
     - rid: 4518708615244415462
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41799,6 +42012,8 @@ MonoBehaviour:
           rid: 4518708614484985599
         TeleportToStart:
           rid: 4518708614484985600
+        Visible:
+          rid: -2
     - rid: 4518708615244415463
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41827,6 +42042,8 @@ MonoBehaviour:
           rid: 4518708614484985606
         TeleportToStart:
           rid: 4518708614484985607
+        Visible:
+          rid: -2
     - rid: 4518708615244415464
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41855,6 +42072,8 @@ MonoBehaviour:
           rid: 4518708614484985613
         TeleportToStart:
           rid: 4518708614484985614
+        Visible:
+          rid: -2
     - rid: 4518708615244415465
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41883,6 +42102,8 @@ MonoBehaviour:
           rid: 4518708614484985620
         TeleportToStart:
           rid: 4518708614484985621
+        Visible:
+          rid: -2
     - rid: 4518708615244415466
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41911,6 +42132,8 @@ MonoBehaviour:
           rid: 4518708614484985627
         TeleportToStart:
           rid: 4518708614484985628
+        Visible:
+          rid: -2
     - rid: 4518708615244415467
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41939,6 +42162,8 @@ MonoBehaviour:
           rid: 4518708614484985634
         TeleportToStart:
           rid: 4518708614484985635
+        Visible:
+          rid: -2
     - rid: 4518708615244415468
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41967,6 +42192,8 @@ MonoBehaviour:
           rid: 4518708614484985641
         TeleportToStart:
           rid: 4518708614484985642
+        Visible:
+          rid: -2
     - rid: 4518708615244415469
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -41995,6 +42222,8 @@ MonoBehaviour:
           rid: 4518708614484985648
         TeleportToStart:
           rid: 4518708614484985649
+        Visible:
+          rid: -2
     - rid: 4518708615244415470
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42023,6 +42252,8 @@ MonoBehaviour:
           rid: 4518708614484985655
         TeleportToStart:
           rid: 4518708614484985656
+        Visible:
+          rid: -2
     - rid: 4518708615244415471
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42051,6 +42282,8 @@ MonoBehaviour:
           rid: 4518708614484985662
         TeleportToStart:
           rid: 4518708614484985663
+        Visible:
+          rid: -2
     - rid: 4518708615244415472
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42079,6 +42312,8 @@ MonoBehaviour:
           rid: 4518708614484985669
         TeleportToStart:
           rid: 4518708614484985670
+        Visible:
+          rid: -2
     - rid: 4518708615244415473
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42107,6 +42342,8 @@ MonoBehaviour:
           rid: 4518708614484985676
         TeleportToStart:
           rid: 4518708614484985677
+        Visible:
+          rid: -2
     - rid: 4518708615244415474
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42135,6 +42372,8 @@ MonoBehaviour:
           rid: 4518708614484985683
         TeleportToStart:
           rid: 4518708614484985684
+        Visible:
+          rid: -2
     - rid: 4518708615244415475
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42163,6 +42402,8 @@ MonoBehaviour:
           rid: 4518708614484985690
         TeleportToStart:
           rid: 4518708614484985691
+        Visible:
+          rid: -2
     - rid: 4518708615244415476
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42191,6 +42432,8 @@ MonoBehaviour:
           rid: 4518708614484985697
         TeleportToStart:
           rid: 4518708614484985698
+        Visible:
+          rid: -2
     - rid: 4518708615244415477
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42219,6 +42462,8 @@ MonoBehaviour:
           rid: 4518708614484985704
         TeleportToStart:
           rid: 4518708614484985705
+        Visible:
+          rid: -2
     - rid: 4518708615244415478
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42247,6 +42492,8 @@ MonoBehaviour:
           rid: 4518708614484985711
         TeleportToStart:
           rid: 4518708614484985712
+        Visible:
+          rid: -2
     - rid: 4518708615244415479
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42275,6 +42522,8 @@ MonoBehaviour:
           rid: 4518708614484985718
         TeleportToStart:
           rid: 4518708614484985719
+        Visible:
+          rid: -2
     - rid: 4518708615244415480
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42303,6 +42552,8 @@ MonoBehaviour:
           rid: 4518708614484985725
         TeleportToStart:
           rid: 4518708614484985726
+        Visible:
+          rid: -2
     - rid: 4518708615244415481
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42331,6 +42582,8 @@ MonoBehaviour:
           rid: 4518708614484985732
         TeleportToStart:
           rid: 4518708614484985733
+        Visible:
+          rid: -2
     - rid: 4518708615244415482
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42359,6 +42612,8 @@ MonoBehaviour:
           rid: 4518708614484985739
         TeleportToStart:
           rid: 4518708614484985740
+        Visible:
+          rid: -2
     - rid: 4518708615244415483
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42387,6 +42642,8 @@ MonoBehaviour:
           rid: 4518708614484985746
         TeleportToStart:
           rid: 4518708614484985747
+        Visible:
+          rid: -2
     - rid: 4518708615244415484
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42415,6 +42672,8 @@ MonoBehaviour:
           rid: 4518708614484985753
         TeleportToStart:
           rid: 4518708614484985754
+        Visible:
+          rid: -2
     - rid: 4518708615244415485
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42443,6 +42702,8 @@ MonoBehaviour:
           rid: 4518708614484985760
         TeleportToStart:
           rid: 4518708614484985761
+        Visible:
+          rid: -2
     - rid: 4518708615244415486
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42471,6 +42732,8 @@ MonoBehaviour:
           rid: 4518708614484985767
         TeleportToStart:
           rid: 4518708614484985768
+        Visible:
+          rid: -2
     - rid: 4518708615244415487
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42499,6 +42762,8 @@ MonoBehaviour:
           rid: 4518708614484985774
         TeleportToStart:
           rid: 4518708614484985775
+        Visible:
+          rid: -2
     - rid: 4518708615244415488
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42527,6 +42792,8 @@ MonoBehaviour:
           rid: 4518708614484985781
         TeleportToStart:
           rid: 4518708614484985782
+        Visible:
+          rid: -2
     - rid: 4518708615244415489
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42555,6 +42822,8 @@ MonoBehaviour:
           rid: 4518708614484985788
         TeleportToStart:
           rid: 4518708614484985789
+        Visible:
+          rid: -2
     - rid: 4518708615244415490
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42583,6 +42852,8 @@ MonoBehaviour:
           rid: 4518708614484985795
         TeleportToStart:
           rid: 4518708614484985796
+        Visible:
+          rid: -2
     - rid: 4518708615244415491
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42611,6 +42882,8 @@ MonoBehaviour:
           rid: 4518708614484985802
         TeleportToStart:
           rid: 4518708614484985803
+        Visible:
+          rid: -2
     - rid: 4518708615244415492
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42639,6 +42912,8 @@ MonoBehaviour:
           rid: 4518708614484985809
         TeleportToStart:
           rid: 4518708614484985810
+        Visible:
+          rid: -2
     - rid: 4518708615244415493
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42667,6 +42942,8 @@ MonoBehaviour:
           rid: 4518708614484985816
         TeleportToStart:
           rid: 4518708614484985817
+        Visible:
+          rid: -2
     - rid: 4518708615244415494
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42695,6 +42972,8 @@ MonoBehaviour:
           rid: 4518708614484985823
         TeleportToStart:
           rid: 4518708614484985824
+        Visible:
+          rid: -2
     - rid: 4518708615244415495
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42723,6 +43002,8 @@ MonoBehaviour:
           rid: 4518708614484985830
         TeleportToStart:
           rid: 4518708614484985831
+        Visible:
+          rid: -2
     - rid: 4518708615244415496
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42751,6 +43032,8 @@ MonoBehaviour:
           rid: 4518708614484985837
         TeleportToStart:
           rid: 4518708614484985838
+        Visible:
+          rid: -2
     - rid: 4518708615244415497
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42779,6 +43062,8 @@ MonoBehaviour:
           rid: 4518708614484985844
         TeleportToStart:
           rid: 4518708614484985845
+        Visible:
+          rid: -2
     - rid: 4518708615244415498
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42807,6 +43092,8 @@ MonoBehaviour:
           rid: 4518708614484985851
         TeleportToStart:
           rid: 4518708614484985852
+        Visible:
+          rid: -2
     - rid: 4518708615244415499
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42835,6 +43122,8 @@ MonoBehaviour:
           rid: 4518708614484985858
         TeleportToStart:
           rid: 4518708614484985859
+        Visible:
+          rid: -2
     - rid: 4518708615244415500
       type: {class: ScheduleEntryModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42863,6 +43152,8 @@ MonoBehaviour:
           rid: 4518708614484985865
         TeleportToStart:
           rid: 4518708614484985866
+        Visible:
+          rid: -2
     - rid: 4518708615244415501
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42931,11 +43222,13 @@ MonoBehaviour:
           rid: 4518708614484985879
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484985880
@@ -42947,6 +43240,10 @@ MonoBehaviour:
           rid: 4518708615244415530
         FactValue:
           rid: 4518708615244415531
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415504
       type: {class: WhenModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -42965,11 +43262,13 @@ MonoBehaviour:
           rid: 4518708614484985885
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484985886
@@ -42981,6 +43280,10 @@ MonoBehaviour:
           rid: 4518708615244415533
         FactValue:
           rid: 4518708615244415534
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415505
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -43023,11 +43326,13 @@ MonoBehaviour:
           rid: 4518708614484985895
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484985896
@@ -43039,6 +43344,10 @@ MonoBehaviour:
           rid: 4518708615244415540
         FactValue:
           rid: 4518708615244415541
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415507
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -43081,11 +43390,13 @@ MonoBehaviour:
           rid: 4518708614484985906
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484985907
@@ -43097,6 +43408,10 @@ MonoBehaviour:
           rid: 4518708615244415546
         FactValue:
           rid: 4518708615244415547
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415509
       type: {class: ConversationInteractionModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -43739,11 +44054,13 @@ MonoBehaviour:
           rid: 4518708614484986061
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484986062
@@ -43755,6 +44072,10 @@ MonoBehaviour:
           rid: 4518708615244415621
         FactValue:
           rid: 4518708615244415622
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415543
       type: {class: WhenModifier, ns: , asm: Assembly-CSharp}
       data:
@@ -43773,11 +44094,13 @@ MonoBehaviour:
           rid: 4518708614484986067
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484986068
@@ -43789,6 +44112,10 @@ MonoBehaviour:
           rid: 4518708615244415624
         FactValue:
           rid: 4518708615244415625
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415544
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -45470,11 +45797,13 @@ MonoBehaviour:
           rid: 4518708614484986472
         Emotion:
           rid: -2
-        ShifgrethorBroken:
+        Navigation:
           rid: -2
-        Routine:
+        Drunk:
           rid: -2
-        CameFrom:
+        Activity:
+          rid: -2
+        Burning:
           rid: -2
         StorylineIs:
           rid: 4518708614484986473
@@ -45486,6 +45815,10 @@ MonoBehaviour:
           rid: 4518708615244415644
         FactValue:
           rid: 4518708615244415645
+        ShifgrethorBroken:
+          rid: -2
+        CameFrom:
+          rid: -2
     - rid: 4518708615244415636
       type: {class: SayMultiAction, ns: , asm: Assembly-CSharp}
       data:
@@ -45721,7 +46054,7 @@ MonoBehaviour:
         - rid: 4518708615244415362
         Root:
           rid: 4518708615244415363
-        m_VersionTimestamp: 639312634903883799
+        m_VersionTimestamp: 639314957336111316
     - rid: 8217073036174557567
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

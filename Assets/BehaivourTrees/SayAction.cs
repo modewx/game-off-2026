@@ -13,7 +13,7 @@ public partial class SayAction : StateAction, IUsesConversationInteraction
     [SerializeReference] public BlackboardVariable<BubbleType> Type = new(BubbleType.Basic);
     // Only used with the Song type: absorbing the bubble gives the player this song. An empty Line shows its title.
     [SerializeReference] public BlackboardVariable<Song> Song;
-    [SerializeReference] public BlackboardVariable<float> LengthSeconds = new(2.0f);
+    [SerializeReference] public BlackboardVariable<float> LengthSeconds = new(5.0f);
     // Each line of the text becomes its own bubble, with the same type, speaker and length.
     [SerializeReference] public BlackboardVariable<bool> BubblePerLine = new(false);
 

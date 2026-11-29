@@ -15,7 +15,7 @@ internal static class SongAssets
 
         song = ScriptableObject.CreateInstance<Song>();
         song.InventoryTitle = title;
-        song.InventoryDescription = description;
+        song.Lyrics = description;
         AssetFiles.Create(song, k_Folder, title.Length > 0 ? title : id);
         song.StampId(id);
         return song;

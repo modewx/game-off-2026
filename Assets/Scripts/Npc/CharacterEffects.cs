@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using FMODUnity;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class CharacterEffects : MonoBehaviour
 {
@@ -121,6 +122,15 @@ public class CharacterEffects : MonoBehaviour
     private float reactionTime = -1f;
     private Transform shownIcon;
 
+    private bool spriteVisible;
+
+    private GameObject spritesParent;
+
+    private void Awake()
+    {
+        spritesParent = this.transform.Find("Main").gameObject;
+    }
+
     void Start()
     {
         time = System.Array.Find(GetComponentsInParent<CharacterTime>(), candidate => candidate.enabled);
@@ -191,6 +201,8 @@ public class CharacterEffects : MonoBehaviour
     void Update()
     {
         if (time != null && time.state == TimeState.Frozen) return;
+
+        MakeVisible();
         Squash();
         Reaction();
         Dizzy();
@@ -201,6 +213,28 @@ public class CharacterEffects : MonoBehaviour
         transform.localPosition = basePosition + reactionOffset + danceOffset + songOffset + coherenceOffset;
         transform.localScale = Vector3.Scale(baseScale, Vector3.Scale(squashStretch, reactionStretch)) * grow;
         if (body != null) body.localRotation = bodyRotation * Quaternion.Euler(0f, 0f, drunkLean + danceLean);
+    }
+
+    //private void MakeVisible()
+    //{
+
+    //    //Debug.Log($"--------- MakeVisible {state.data.physicalAppearance}");
+    //    if (state.data.physicalAppearance == (spriteVisible? PhysicalAppearance.Visible: PhysicalAppearance.Invisible) )
+    //    {
+    //        return;
+    //    }
+    //    spriteVisible = state.data.physicalAppearance == PhysicalAppearance.Visible;
+    //    if (spriteVisible)
+    //    {
+    //        spritesParent.SetActive(spriteVisible);
+    //    }
+
+    //}
+    private void MakeVisible()
+    {
+        if (state == null || body == null) return;
+        bool visible = state.data.physicalAppearance != PhysicalAppearance.Invisible;
+        if (body.gameObject.activeSelf != visible) body.gameObject.SetActive(visible);
     }
 
     private void Squash()

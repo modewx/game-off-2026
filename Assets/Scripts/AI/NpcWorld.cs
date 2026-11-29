@@ -495,6 +495,8 @@ public class NpcWorld : MonoBehaviour
             npc.data.routine = best.id;
             // Not ready for the new entry's conversation until Execute Schedule gets it there.
             npc.data.interactState = InteractState.NoInteract;
+
+            if (best.entry.appearance != PhysicalAppearance.NoValue) npc.data.physicalAppearance = best.entry.appearance;
         }
         foreach (InteractionWait wait in m_Waits)
         {
