@@ -77,6 +77,14 @@ public enum InteractState
     ReadyToInteract,
 }
 
+[BlackboardEnum]
+public enum PhysicalAppearance
+{
+    NoValue,
+    Visible,
+    Invisible,
+}
+
 [Serializable]
 public struct Fact
 {
@@ -116,6 +124,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public Role characterRole;
     public Role physicalRole;
 
+    public PhysicalAppearance physicalAppearance;
+
     public int hour;
     public const string DefaultStoryline = "Phase_0_Default"; // every NPC starts here
     public string storyline;          // e.g. "Phase_0_Priest_Is_Worried"
@@ -154,6 +164,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         if (navigationState == NavigationState.NoValue) navigationState = NavigationState.Idle;
         if (drunk == DrunkLevel.NoValue) drunk = DrunkLevel.Sober;
         if (activity == Activity.NoValue) activity = Activity.None;
+        if (physicalAppearance == PhysicalAppearance.NoValue) physicalAppearance = PhysicalAppearance.Visible;
         previousStoryline ??= string.Empty;
         songsListened ??= new List<ListenRegister>();
         conversationsSeen ??= new List<string>();
@@ -270,6 +281,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && navigationState == other.navigationState
         && drunk == other.drunk
         && activity == other.activity
+        && physicalAppearance == other.physicalAppearance
         && burning == other.burning
         && interactState == other.interactState
         && characterRole == other.characterRole
@@ -300,6 +312,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(Text(cameFrom));
         hash.Add(variableDeFelicidad);
         hash.Add(navigationState);
+        hash.Add(physicalAppearance);
         hash.Add(drunk);
         hash.Add(activity);
         hash.Add(burning);
