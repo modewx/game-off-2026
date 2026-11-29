@@ -102,6 +102,28 @@ ScriptedImporter:
     spritePosition: {x: 0, y: 0}
   multiSpriteImportData: []
   layeredSpriteImportData:
+  - name: Jester_WalkB2
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 418
+      y: 455
+      width: 420
+      height: 420
+    spriteID: 3b697d2374a285649a4ec3df21ce12e2
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 418, y: 455}
+    spritePosition: {x: 290, y: 278}
   - name: Jester_WalkB
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -110,11 +132,11 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 407
+      x: 418
       y: 4
-      width: 373
+      width: 420
       height: 443
-    spriteID: cc9f041dfec28ed49ad6b905ded374db
+    spriteID: 91b7fc2a101f4564086d8c96ba846934
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -122,8 +144,52 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 407, y: 4}
-    spritePosition: {x: 337, y: 255}
+    uvTransform: {x: 418, y: 4}
+    spritePosition: {x: 286, y: 255}
+  - name: Jester_WalkBs
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 406
+      height: 497
+    spriteID: 1808e3fdd3e27b34a9f1c8d0525a2d19
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 4}
+    spritePosition: {x: 290, y: 201}
+  - name: Jester_WalkA2
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 418
+      y: 883
+      width: 390
+      height: 436
+    spriteID: dc3a8677d75afee439a8d9d4bdf99e55
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 418, y: 883}
+    spritePosition: {x: 300, y: 270}
   - name: Jester_WalkA
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -133,7 +199,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 506
+      y: 1524
       width: 363
       height: 420
     spriteID: 725622a9fd1f2c548ba4a114dc27a77e
@@ -144,9 +210,9 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 506}
-    spritePosition: {x: 337, y: 286}
-  - name: Jester_Idle
+    uvTransform: {x: 4, y: 1524}
+    spritePosition: {x: 300, y: 270}
+  - name: Jester_WalkAs
     originalName: 
     pivot: {x: 0.5, y: 0.5}
     alignment: 0
@@ -155,7 +221,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 4
+      y: 509
       width: 395
       height: 494
     spriteID: 3a3c5c9de8b9e314694498b59af52090
@@ -166,7 +232,29 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -311, y: -200}
+    uvTransform: {x: 4, y: 509}
+    spritePosition: {x: 303, y: 201}
+  - name: Jester_Idle
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 1022
+      width: 395
+      height: 494
+    spriteID: 3b2ca068a9b76ff438034202d7f88963
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -311, y: 818}
     spritePosition: {x: 315, y: 204}
   spriteImportData: []
   rigSpriteImportData: []
@@ -239,213 +327,63 @@ ScriptedImporter:
   resliceFromLayer: 0
   pSDLayerImportSetting: []
   psdLayers:
+  - name: Jester_WalkB2
+    spriteName: Jester_WalkB2
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 3b697d2374a285649a4ec3df21ce12e2
+    layerID: 82
+    mosaicPosition: {x: 418, y: 455}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
   - name: Jester_WalkB
     spriteName: Jester_WalkB
     isGroup: 0
     parentIndex: -1
-    spriteID: cc9f041dfec28ed49ad6b905ded374db
-    layerID: 53
-    mosaicPosition: {x: 407, y: 4}
+    spriteID: 91b7fc2a101f4564086d8c96ba846934
+    layerID: 73
+    mosaicPosition: {x: 418, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: Jester_Idle
-    spriteName: Jester_Idle
+  - name: Jester_WalkBs
+    spriteName: Jester_WalkBs
     isGroup: 0
     parentIndex: -1
-    spriteID: 303e5c5923cdb1048bcbc69a9eaceed4
-    layerID: 44
+    spriteID: 1808e3fdd3e27b34a9f1c8d0525a2d19
+    layerID: 64
     mosaicPosition: {x: 4, y: 4}
     flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: New group
-    spriteName: 
-    isGroup: 1
+    isImported: 1
+    isVisible: 1
+  - name: Jester_WalkA2
+    spriteName: Jester_WalkA2
+    isGroup: 0
     parentIndex: -1
-    spriteID: a2a3bcf596a9b624d80057b2e37f1de9
-    layerID: 43
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: 1d827ba6153c6d5439c8bb45d004c0bd
-    layerID: 42
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: Layer 29
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: 900d912124f2c9b45a1e081bdcdfebf7
-    layerID: 41
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: 733efe5accad7fb469aa3eb1a3eb9b38
-    layerID: 40
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: f0369dc08772b724191a4c1460bdca94
-    layerID: 39
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: 31b85a5b500f3c64aab15f7d0dadd235
-    layerID: 38
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: Jester_WalkA
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: 3239158d0417d9a41895f51f0b5fedcb
-    layerID: 37
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: d8213e9929e66b348989826f0ef12361
-    layerID: 36
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 2
-    spriteID: 07e5ddd024f6eb24d92655aee2317ac5
-    layerID: 35
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: New group
-    spriteName: 
-    isGroup: 1
-    parentIndex: -1
-    spriteID: 8f71a8c586f052e4aab4f245a84d7720
+    spriteID: dc3a8677d75afee439a8d9d4bdf99e55
     layerID: 33
-    mosaicPosition: {x: 0, y: 0}
+    mosaicPosition: {x: 418, y: 883}
     flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: f4ba53a6f4099b646955a055a9a9af61
-    layerID: 32
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
+    isImported: 1
     isVisible: 1
-  - name: Layer 29
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: 3f7407724f484694a9f1c9837cc5316d
-    layerID: 31
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: d63dc4c5628e63140815752a1e4343c5
-    layerID: 30
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: 53f06f21ae154ad438e9ae8f3e4f1e8a
-    layerID: 29
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: 529185ec16be2c4419be41a2a65b806b
-    layerID: 28
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: Jester_WalkA
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: a154782e4aeae25438b7c436c38fbe06
-    layerID: 27
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 1
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: e9a3619b5ff73c146bebfcab8ac0c6d0
-    layerID: 26
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: From selection
-    spriteName: 
-    isGroup: 0
-    parentIndex: 11
-    spriteID: 46d873d48460a9d428bbeeaaac883ced
-    layerID: 25
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
   - name: Jester_WalkA
     spriteName: Jester_WalkA
     isGroup: 0
     parentIndex: -1
     spriteID: 725622a9fd1f2c548ba4a114dc27a77e
     layerID: 23
-    mosaicPosition: {x: 4, y: 506}
+    mosaicPosition: {x: 4, y: 1524}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Jester_WalkAs
+    spriteName: Jester_WalkAs
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 3a3c5c9de8b9e314694498b59af52090
+    layerID: 13
+    mosaicPosition: {x: 4, y: 509}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -453,132 +391,12 @@ ScriptedImporter:
     spriteName: Jester_Idle
     isGroup: 0
     parentIndex: -1
-    spriteID: 3a3c5c9de8b9e314694498b59af52090
-    layerID: 13
-    mosaicPosition: {x: 4, y: 4}
+    spriteID: 3b2ca068a9b76ff438034202d7f88963
+    layerID: 54
+    mosaicPosition: {x: 4, y: 1022}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: King_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 3649dc9d3491717479fb38eceb3c7e86
-    layerID: 12
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Knight_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 28c4252fb191e4a4fa1629cf5b51c648
-    layerID: 11
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Princess_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 8297344db210fcd4e9b785af614b04e2
-    layerID: 10
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Priest_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 403e05bcfd8bd574082d36b934e12e1d
-    layerID: 9
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Queen_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 69cf0fe3390e2994fb03d572d1f60dcd
-    layerID: 8
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Inquisitor_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 6604fd29a1735f042a3e5a33f44f21bd
-    layerID: 7
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Devil_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 1746c521630729c4ba1d1e46463af6d2
-    layerID: 6
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Treasurer_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 00705f05f812628439cbf56fbb8d277f
-    layerID: 5
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Chancellor_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: a07b8f2047318964e9754dd937f497d4
-    layerID: 4
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Duchess_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: c6f891df52c6b09478ca90cc5d673665
-    layerID: 3
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Commander_Idle
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: f0946d3880be0e74f80133675681cefa
-    layerID: 2
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
-  - name: Background
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: fa147229a3a4ce2418dfe712df25e6f1
-    layerID: 1
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
-    isVisible: 0
   mosaicPSDLayers: []
   rigPSDLayers: []
   sharedRigPSDLayers: []
@@ -590,4 +408,6 @@ ScriptedImporter:
   prefabAssetName: 
   spriteLibAssetName: 
   skeletonAssetName: 
-  secondarySpriteTextures: []
+  secondarySpriteTextures:
+  - name: _NormalMap
+    texture: {fileID: -8328923581568760697, guid: a7263bb8b92b0b245bf9032739ec160a, type: 3}
