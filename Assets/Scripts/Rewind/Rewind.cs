@@ -3,8 +3,8 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// hold to go back in time: the clock, npc states, waits, triggers, heard conversations, idle chatter, the player's state
-// and everyone's position follow, and play goes on from there.
+// hold to go back in time: the clock, npc states, waits, triggers, heard conversations, idle chatter, the conversation
+// being listened to, the player's state and everyone's position follow, and play goes on from there.
 // on Main Character, next to its PlayerInput; NpcWorld adds it when the scene has none
 [DefaultExecutionOrder(-100)]
 public class Rewind : MonoBehaviour
@@ -15,8 +15,11 @@ public class Rewind : MonoBehaviour
     [Tooltip("Seconds of history per second held.")]
     [SerializeField] float speed = 3f;
     [SerializeField] float sampleSeconds = 0.1f;
+    [Tooltip("On: a rewind gives back the coherence lost after the moment it goes back to. Off: lost coherence stays lost, and only rewinding to the cycle's start, which resets the cycle, refills it.")]
+    [SerializeField] bool reFillCoherenceOnPartialRewind = false;
 
     private InputAction m_Action;
+    private bool m_WaitForRelease; // a rewind reached the cycle's start and reset it; holding on does nothing more
     private float m_NextSample;
     private int m_Cycle = -1;
     private readonly Track<float> m_Clock = new();
@@ -40,11 +43,19 @@ public class Rewind : MonoBehaviour
         if (Player.Songs != null && Player.Songs.IsOpen) return;
         bool rewinding = CharacterTime.World == TimeState.Rewinding;
         bool held = m_Action != null && m_Action.IsPressed();
-        if (held && (rewinding || CharacterTime.World == TimeState.Running))
+        if (!held) m_WaitForRelease = false;
+        bool listening = Player.Runner != null && Player.Runner.Listening; // time is paused or frozen then, but rewinds too
+        if (held && !m_WaitForRelease && (rewinding || listening || CharacterTime.World == TimeState.Running))
         {
             if (!rewinding) CharacterTime.SetState(TimeState.Rewinding);
             Now = Mathf.Max(0f, Now - speed * Time.unscaledDeltaTime);
             Restore(Now); // nothing ticks while scrubbing, it only shows
+            if (Now > 0f) return;
+            // back at the cycle's start: a reset cycle that keeps progress, which also refills coherence
+            Resume();
+            m_WaitForRelease = true;
+            NpcWorld.Trace("rewound to the cycle's start, so it resets");
+            NpcWorld.Instance.RequestReset();
             return;
         }
         if (rewinding) Resume();
@@ -71,7 +82,8 @@ public class Rewind : MonoBehaviour
         Epoch++;
         m_NextSample = Now;
         NpcWorld.Trace($"rewound to {Now:0.0}s, hour {AdvancingClock.Instance.Hour}");
-        CharacterTime.SetState(TimeState.Running);
+        // landed in a conversation: its pause, or the Devil's freeze
+        if (Player.Runner == null || !Player.Runner.ApplyTime()) CharacterTime.SetState(TimeState.Running);
     }
 
     private void Record(float time)
@@ -88,15 +100,26 @@ public class Rewind : MonoBehaviour
         }
     }
 
-    // waits, triggers, idle chatter and positions: each keeps its own history
-    private static IEnumerable<IRewindable> Rewindables =>
-        NpcWorld.Instance.Rewindables.Concat(AutomaticChatter.All).Concat(CharacterTime.All);
+    // waits, triggers, idle chatter, positions and the conversation: each keeps its own history
+    private static IEnumerable<IRewindable> Rewindables
+    {
+        get
+        {
+            var all = NpcWorld.Instance.Rewindables.Concat(AutomaticChatter.All).Concat(CharacterTime.All);
+            return Player.Runner != null ? all.Append(Player.Runner) : all;
+        }
+    }
 
     private void Restore(float time)
     {
         if (!m_Clock.Empty) AdvancingClock.Instance.Seconds = m_Clock.At(time);
         if (!m_Heard.Empty) NpcWorld.Instance.ForgetHeardAfter(m_Heard.At(time));
-        if (!m_Player.Empty && Player.Runner != null) Player.Runner.state = m_Player.At(time);
+        if (!m_Player.Empty && Player.Runner != null)
+        {
+            PlayerState restored = m_Player.At(time);
+            if (!reFillCoherenceOnPartialRewind) restored.coherence = Player.Runner.state.coherence; // lost coherence stays lost
+            Player.Runner.state = restored;
+        }
         foreach ((Role role, Track<InternalStateData> track) in m_States)
             if (!track.Empty && NpcWorld.Instance.TryGetNpc(role, out InternalState npc) && npc != null) npc.data = track.At(time);
         foreach (IRewindable rewindable in Rewindables) rewindable.Restore(time);

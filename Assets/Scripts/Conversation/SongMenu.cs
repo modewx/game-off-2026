@@ -22,6 +22,7 @@ public class SongMenu : MonoBehaviour
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
     public int Coherence => runner != null ? runner.state.coherence : coherence;
+    public int StartCoherence => coherence;
 
     void Start()
     {

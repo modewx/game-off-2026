@@ -1,9 +1,10 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class ConversationRunner : MonoBehaviour
+public class ConversationRunner : MonoBehaviour, IRewindable
 {
     [SerializeField] SpeechBubble bubblePrefab;
     public SpeechBubble BubblePrefab => bubblePrefab;
@@ -30,7 +31,23 @@ public class ConversationRunner : MonoBehaviour
     private SeenBubble seenIn; // the conversation playing: its host, the host's rule and the cycle
 
     private readonly HashSet<object> heard = new(); // Conversation.HeardKey: every NPC's copy of a conversation counts
-    private bool listening;
+
+    // the conversation being listened to and where it is, as fields a rewind can put back (see TalkState)
+    private Conversation listeningTo; // null: not listening
+    private List<NpcSchedule> speakers, hidden;
+    private List<ConversationLine> lines; // what StartConversation kept, never edited after
+    private int step, next;               // first line of the step showing, and of the next one
+    private List<Turn> turns = new();
+    private List<int> shown = new();      // lines up and not taken, as positions in lines
+    private float stepStart;              // on Rewind.Now, like every line timer here: the song menu stops it
+    private bool took;                    // a song or journal bubble was taken in this step
+    private ConversationLine? reply;      // the CanReply line the song menu is open for
+    private readonly Dictionary<Transform, SpeechBubble> bubbles = new();
+    private readonly Dictionary<SpeechBubble, float> bubbleShownAt = new(); // which line each bubble shows, by when it began
+    private readonly Track<TalkState> m_Talks = new();
+    private TalkState m_Restored;
+    private bool m_HasRestored;
+
     private bool absorbPressed;
     private bool interactPressed;
     private bool spacePressed;
@@ -50,7 +67,18 @@ public class ConversationRunner : MonoBehaviour
     void LateUpdate()
     {
         state = state.Forget(IsStale);
-        bool free = !listening && CharacterTime.World == TimeState.Running;
+        if (Listening)
+        {
+            bool rewinding = CharacterTime.World == TimeState.Rewinding;
+            if (!rewinding) Tick();
+            if (Listening) // the tick may have ended it
+            {
+                ShowBubbles();
+                if (rewinding || reply != null) HidePrompts();
+                else ShowPrompts(DevilSpeaks);
+            }
+        }
+        bool free = !Listening && CharacterTime.World == TimeState.Running;
         var closest = free && !TryStartTriggered() && !TryAutoStart() ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
         if (closest == null)
         {
@@ -63,25 +91,25 @@ public class ConversationRunner : MonoBehaviour
         else listenPrompt.Show(bubblePrefab.HeadOf(closest.transform) + Vector3.up * promptGap);
     }
 
-    public bool Listening => listening;
+    public bool Listening => listeningTo != null;
     public float ListenRadius => listenRadius;
 
     public void OnListenAbsorb(InputValue value)
     {
         if (!value.isPressed) return;
-        if (listening) absorbPressed = true;
+        if (Listening) absorbPressed = true;
         else if (CharacterTime.World == TimeState.Running) TryStartListening();
     }
 
     // While listening, E absorbs like Q (or skips a Devil line set to Open Inventory), or opens the song menu on a CanReply line.
     public void OnInteract(InputValue value)
     {
-        if (value.isPressed && listening) interactPressed = true;
+        if (value.isPressed && Listening) interactPressed = true;
     }
 
     public void OnAdvance(InputValue value)
     {
-        if (value.isPressed && listening) spacePressed = true;
+        if (value.isPressed && Listening) spacePressed = true;
     }
 
     public List<NpcSchedule> Nearby()
@@ -107,8 +135,27 @@ public class ConversationRunner : MonoBehaviour
     // heard (One Shot, Set nodes waiting on it). False if a conversation is already running or time isn't running.
     public bool StartConversation(Conversation conversation, NpcSchedule host)
     {
-        if (conversation == null || host == null || listening || CharacterTime.World != TimeState.Running) return false;
-        StartCoroutine(Listen(conversation, SpeakersOf(conversation, host), host));
+        if (conversation == null || host == null || Listening || CharacterTime.World != TimeState.Running) return false;
+        speakers = SpeakersOf(conversation, host);
+        foreach (var npc in speakers)
+            if (npc.TryGetComponent(out InternalState talking)) talking.BeginInteraction();
+        string routine = host.TryGetComponent(out InternalState hostState) ? hostState.data.routine : null;
+        seenIn = new SeenBubble { host = host.role, routine = routine, cycle = NpcWorld.Instance.Cycle };
+        bool firstTime = heard.Add(conversation.HeardKey);
+        lines = new List<ConversationLine>();
+        foreach (var line in conversation.lines)
+        {
+            if (!firstTime && !conversation.triggered && IsDevil(line)) continue;
+            if (!IsDevil(line) && line.skippableWithAction != SkipAction.DefaultSkip)
+                Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
+            if (line.Applies) lines.Add(TurnOffIfAnswered(TurnOffIfTaken(line), speakers));
+            else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
+        }
+        hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
+        SetMuted(speakers, true);
+        listeningTo = conversation;
+        next = 0;
+        NextStep();
         return true;
     }
 
@@ -177,143 +224,173 @@ public class ConversationRunner : MonoBehaviour
         return conversation.requirements == null || NpcWorld.Instance.Holds(npc.role, conversation.requirements) ? conversation : null;
     }
 
-    private IEnumerator Listen(Conversation conversation, List<NpcSchedule> speakers, NpcSchedule host)
+    // The next run of lines with the same step; false once the conversation is over.
+    private bool NextStep()
     {
-        CharacterTime.SetState(TimeState.Paused);
-        var talking = speakers.ConvertAll(npc => npc.GetComponent<InternalState>()).FindAll(state => state != null);
-        talking.ForEach(state => state.BeginInteraction());
-        yield return Play(conversation, speakers, host);
-        talking.ForEach(state => state.EndInteraction());
-        CharacterTime.SetState(TimeState.Running);
-        NpcWorld.Instance.ConversationFinished(conversation);
+        if (next >= lines.Count)
+        {
+            End();
+            return false;
+        }
+        step = next;
+        turns = TurnsFrom(step, out next);
+        shown = new List<int>();
+        took = false;
+        stepStart = Rewind.Now;
+        absorbPressed = interactPressed = spacePressed = false;
+        ApplyTime();
+        return true;
     }
 
-    public IEnumerator Play(Conversation conversation, List<NpcSchedule> speakers, NpcSchedule host)
+    // A speaker with several lines in this step says them in turn in its bubble; the others' bubbles stay up meanwhile.
+    private List<Turn> TurnsFrom(int first, out int after)
     {
-        listening = true;
-        string routine = host.TryGetComponent(out InternalState hostState) ? hostState.data.routine : null;
-        seenIn = new SeenBubble { host = host.role, routine = routine, cycle = NpcWorld.Instance.Cycle };
-        bool firstTime = heard.Add(conversation.HeardKey);
-        var lines = new List<ConversationLine>();
-        foreach (var line in conversation.lines)
+        var made = new List<Turn>();
+        int i = first;
+        do
         {
-            if (!firstTime && !conversation.triggered && IsDevil(line)) continue;
-            if (!IsDevil(line) && line.skippableWithAction != SkipAction.DefaultSkip)
-                Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
-            if (line.Applies) lines.Add(TurnOffIfAnswered(TurnOffIfTaken(line), speakers));
-            else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
-        }
-        var hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
-        var bubbles = new Dictionary<Transform, SpeechBubble>();
-        SetMuted(speakers, true);
+            var anchor = AnchorOf(lines[i], speakers);
+            var turn = made.Find(t => t.anchor == anchor);
+            if (turn == null) made.Add(turn = new Turn { anchor = anchor });
+            turn.lines.Add(lines[i]);
+            turn.at.Add(i);
+        } while (++i < lines.Count && lines[i].step == lines[first].step);
+        after = i;
+        return made;
+    }
 
-        for (int i = 0; i < lines.Count;)
-        {
-            var group = new List<ConversationLine> { lines[i++] };
-            while (i < lines.Count && lines[i].step == group[0].step) group.Add(lines[i++]);
+    private bool DevilSpeaks => turns.Exists(t => t.lines.Exists(IsDevil));
 
-            var devils = new List<CharacterTime>();
-            var shown = new List<ConversationLine>();
-            // A speaker with several lines in this step says them in turn in its bubble; the others' bubbles stay up meanwhile.
-            var turns = new List<Turn>();
-            foreach (var bubble in bubbles.Values) bubble.gameObject.SetActive(false);
-            foreach (var line in group)
-            {
-                var anchor = AnchorOf(line, speakers);
-                if (IsDevil(line) && anchor.TryGetComponent<CharacterTime>(out var devilTime) && !devils.Contains(devilTime))
-                    devils.Add(devilTime);
-                var turn = turns.Find(t => t.anchor == anchor);
-                if (turn == null) turns.Add(turn = new Turn { anchor = anchor });
-                turn.lines.Add(line);
-            }
-            bool devilSpeaks = group.Exists(IsDevil);
-            bool holds = devilSpeaks; // a CanReply line waits Reply Seconds for the song, then the conversation goes on
-            CharacterTime.SetState(devilSpeaks ? TimeState.Frozen : TimeState.Paused, devils.ToArray());
+    // Time stands still while listening, and a Devil line freezes everyone but the Devil. Also after a rewind lands in a
+    // conversation; false when not listening.
+    public bool ApplyTime()
+    {
+        if (!Listening) return false;
+        CharacterTime.SetState(TimeState.Paused);
+        if (!DevilSpeaks) return true;
+        var devils = new List<CharacterTime>();
+        foreach (var turn in turns)
+            if (turn.lines.Exists(IsDevil) && turn.anchor.TryGetComponent<CharacterTime>(out var devilTime) && !devils.Contains(devilTime))
+                devils.Add(devilTime);
+        CharacterTime.SetState(TimeState.Frozen, devils.ToArray());
+        return true;
+    }
 
-            float stepStart = Time.unscaledTime;
-            bool took = false; // a song or journal bubble was taken in this step
-            absorbPressed = interactPressed = spacePressed = false;
-            while (true)
-            {
-                float now = Time.unscaledTime;
-                // Space advances any step, except past a Devil line that asks for another action or past a song or journal bubble.
-                if (spacePressed)
-                {
-                    spacePressed = false;
-                    bool blocked = devilSpeaks ? DevilAsksAction(turns) : shown.Exists(IsAbsorbable);
-                    if (!blocked && !Advance(turns, bubbles, shown)) break;
-                }
-                // Other steps move on by themselves: each line stays up for its seconds (Seconds Speaking when 0).
-                foreach (var turn in turns)
-                {
-                    if (turn.Waiting ? now - stepStart >= turn.lines[0].delaySeconds
-                        : !holds && turn.HasMore && now - turn.shownAt >= LineSeconds(turn.Current, conversation))
-                        ShowNext(turn, bubbles, shown);
-                }
-                if (!holds && turns.TrueForAll(t => !t.Waiting && !t.HasMore && now - t.shownAt >= LineSeconds(t.Current, conversation)))
-                    break;
+    private void End()
+    {
+        Conversation finished = listeningTo;
+        Leave();
+        foreach (var npc in speakers)
+            if (npc.TryGetComponent(out InternalState talking)) talking.EndInteraction();
+        CharacterTime.SetState(TimeState.Running);
+        NpcWorld.Instance.ConversationFinished(finished);
+    }
 
-                // Q (or E) on a step with a song or journal bubble takes it and advances like Space; once taken, it keeps
-                // advancing that step. In a step with a Devil line, only the showing Devil line decides: Absorb Bubble lets Q
-                // do this, Open Inventory lets E skip it (opening the menu on a CanReply line), and On Select Song waits for the song.
-                var replyTo = ReplyTurn(turns);
-                if (interactPressed && replyTo != null && CanReply(turns, devilSpeaks) && replyTo.anchor.TryGetComponent<NpcSchedule>(out var listener))
-                {
-                    var reply = replyTo.Current;
-                    if (DevilAllows(turns, SkipAction.OpenInventory)) Advance(turns, bubbles, shown);
-                    HidePrompts();
-                    var devilTurn = turns.Find(t => !t.Waiting && IsDevil(t.Current));
-                    menu.Open(ListenersOf(listener, speakers), devilTurn?.Current.text);
-                    float opened = Time.unscaledTime;
-                    while (menu.IsOpen) yield return null;
-                    // The menu stops the clock on the step's lines, so a wrong song doesn't lose the reply to the timer.
-                    float away = Time.unscaledTime - opened;
-                    stepStart += away;
-                    turns.ForEach(t => t.shownAt += away);
-                    if (menu.Sang && NpcWorld.Instance.TryGetNpc(reply.speaker, out InternalState answeredBy))
-                        answeredBy.data = answeredBy.data.Answered(reply.text);
-                    absorbPressed = interactPressed = spacePressed = false;
-                    if (menu.Sang && !Advance(turns, bubbles, shown)) break;
-                    continue;
-                }
-
-                bool absorb = devilSpeaks
-                    ? absorbPressed && DevilAllows(turns, SkipAction.AbsorbBubble)
-                    : (absorbPressed || interactPressed) && (took || shown.Exists(IsAbsorbable));
-                if (absorb)
-                {
-                    var taking = shown.FindAll(IsAbsorbable);
-                    taking.ForEach(Collect);
-                    shown.RemoveAll(IsAbsorbable);
-                    took |= taking.Count > 0;
-                    if (!Advance(turns, bubbles, shown)) break;
-                }
-                else if (devilSpeaks && interactPressed && DevilAllows(turns, SkipAction.OpenInventory))
-                {
-                    if (!Advance(turns, bubbles, shown)) break;
-                }
-                absorbPressed = interactPressed = false;
-                ShowPrompts(turns, devilSpeaks, shown, bubbles);
-                ShowTimers(turns, bubbles, devilSpeaks, conversation);
-                yield return null;
-            }
-        }
-
+    // the bubbles and prompts go and the speakers chatter again; also when a rewind lands before the conversation
+    private void Leave()
+    {
         HidePrompts();
-
         foreach (var bubble in bubbles.Values) Destroy(bubble.gameObject);
+        bubbles.Clear();
+        bubbleShownAt.Clear();
         foreach (var npc in hidden) npc.gameObject.SetActive(false);
         SetMuted(speakers, false);
-        listening = false;
+        listeningTo = null;
+        turns = new List<Turn>();
+        reply = null;
     }
+
+    // What the Play loop did each frame: Space, the line timers, Q and E move the step on; a finished step starts the next.
+    private void Tick()
+    {
+        if (reply != null)
+        {
+            if (menu.IsOpen) return; // the history clock stops meanwhile, so the step's timers wait too
+            ConversationLine answered = reply.Value;
+            reply = null;
+            if (menu.Sang && NpcWorld.Instance.TryGetNpc(answered.speaker, out InternalState answeredBy))
+                answeredBy.data = answeredBy.data.Answered(answered.text);
+            absorbPressed = interactPressed = spacePressed = false;
+            if (menu.Sang && !Advance()) NextStep();
+            return;
+        }
+        float now = Rewind.Now;
+        bool devilSpeaks = DevilSpeaks;
+        bool holds = devilSpeaks; // a CanReply line waits Reply Seconds for the song, then the conversation goes on
+        // Space advances any step, except past a Devil line that asks for another action or past a song or journal bubble.
+        if (spacePressed)
+        {
+            spacePressed = false;
+            bool blocked = devilSpeaks ? DevilAsksAction(turns) : ShownAbsorbable;
+            if (!blocked && !Advance())
+            {
+                NextStep();
+                return;
+            }
+        }
+        // Other steps move on by themselves: each line stays up for its seconds (Seconds Speaking when 0).
+        foreach (var turn in turns)
+        {
+            if (turn.Waiting ? now - stepStart >= turn.lines[0].delaySeconds
+                : !holds && turn.HasMore && now - turn.shownAt >= LineSeconds(turn.Current))
+                ShowNext(turn);
+        }
+        if (!holds && turns.TrueForAll(t => !t.Waiting && !t.HasMore && now - t.shownAt >= LineSeconds(t.Current)))
+        {
+            NextStep();
+            return;
+        }
+
+        // Q (or E) on a step with a song or journal bubble takes it and advances like Space; once taken, it keeps
+        // advancing that step. In a step with a Devil line, only the showing Devil line decides: Absorb Bubble lets Q
+        // do this, Open Inventory lets E skip it (opening the menu on a CanReply line), and On Select Song waits for the song.
+        var replyTo = ReplyTurn(turns);
+        if (interactPressed && replyTo != null && CanReply(turns, devilSpeaks) && replyTo.anchor.TryGetComponent<NpcSchedule>(out var listener))
+        {
+            reply = replyTo.Current;
+            if (DevilAllows(turns, SkipAction.OpenInventory)) Advance();
+            HidePrompts();
+            var devilTurn = turns.Find(t => !t.Waiting && IsDevil(t.Current));
+            menu.Open(ListenersOf(listener, speakers), devilTurn?.Current.text);
+            return;
+        }
+
+        bool absorb = devilSpeaks
+            ? absorbPressed && DevilAllows(turns, SkipAction.AbsorbBubble)
+            : (absorbPressed || interactPressed) && (took || ShownAbsorbable);
+        if (absorb)
+        {
+            var taking = shown.FindAll(i => IsAbsorbable(lines[i]));
+            taking.ForEach(i => Collect(lines[i]));
+            shown.RemoveAll(i => IsAbsorbable(lines[i]));
+            took |= taking.Count > 0;
+            if (!Advance())
+            {
+                NextStep();
+                return;
+            }
+        }
+        else if (devilSpeaks && interactPressed && DevilAllows(turns, SkipAction.OpenInventory))
+        {
+            if (!Advance())
+            {
+                NextStep();
+                return;
+            }
+        }
+        absorbPressed = interactPressed = false;
+    }
+
+    private bool ShownAbsorbable => shown.Exists(i => IsAbsorbable(lines[i]));
 
     // One speaker's lines within a step, said in turn in its bubble.
     private sealed class Turn
     {
         public Transform anchor;
         public readonly List<ConversationLine> lines = new();
+        public readonly List<int> at = new(); // the same lines, as positions in the conversation's lines
         public int index = -1; // -1: its first line is still waiting for its Delay Seconds
-        public float shownAt;
+        public float shownAt;  // Rewind.Now
 
         public bool Waiting => index < 0;
         public bool HasMore => index >= 0 && index + 1 < lines.Count;
@@ -340,20 +417,19 @@ public class ConversationRunner : MonoBehaviour
         turns.Exists(t => !t.Waiting && IsDevil(t.Current) && SkipOf(t.Current) == action);
 
     // Shows lines still waiting for their delay, else the next line of each speaker that has more. False when nothing is left.
-    private bool Advance(List<Turn> turns, Dictionary<Transform, SpeechBubble> bubbles, List<ConversationLine> shown)
+    private bool Advance()
     {
-        var next = turns.FindAll(t => t.Waiting);
-        if (next.Count == 0) next = turns.FindAll(t => t.HasMore);
-        next.ForEach(t => ShowNext(t, bubbles, shown));
-        return next.Count > 0;
+        var ready = turns.FindAll(t => t.Waiting);
+        if (ready.Count == 0) ready = turns.FindAll(t => t.HasMore);
+        ready.ForEach(ShowNext);
+        return ready.Count > 0;
     }
 
-    private void ShowNext(Turn turn, Dictionary<Transform, SpeechBubble> bubbles, List<ConversationLine> shown)
+    private void ShowNext(Turn turn)
     {
         turn.index++;
-        ShowLine(turn.Current, turn.anchor, bubbles);
-        shown.Add(turn.Current);
-        turn.shownAt = Time.unscaledTime;
+        shown.Add(turn.at[turn.index]);
+        turn.shownAt = Rewind.Now;
         if (!IsAbsorbable(turn.Current) && turn.Current.type != BubbleType.CanReply) return;
         SeenBubble seen = seenIn;
         seen.type = turn.Current.type;
@@ -362,28 +438,37 @@ public class ConversationRunner : MonoBehaviour
         state = state.Saw(seen);
     }
 
-    private float LineSeconds(ConversationLine line, Conversation conversation) =>
-        line.type == BubbleType.CanReply ? replySeconds : line.seconds > 0f ? line.seconds : conversation.secondsSpeaking;
+    private float LineSeconds(ConversationLine line) =>
+        line.type == BubbleType.CanReply ? replySeconds : line.seconds > 0f ? line.seconds : listeningTo.secondsSpeaking;
 
-    // Each speaker's bar fills over its showing line's seconds. A Devil step waits for the player, so it has none.
-    private void ShowTimers(List<Turn> turns, Dictionary<Transform, SpeechBubble> bubbles, bool devilSpeaks, Conversation conversation)
+    // Each speaker's showing line, typed out for its age on the history clock, so a rewind takes the letters away. Its bar
+    // fills over the line's seconds; a Devil step waits for the player, so it has none.
+    private void ShowBubbles()
     {
+        bool devilSpeaks = DevilSpeaks;
+        foreach (var (anchor, bubble) in bubbles)
+            if (!turns.Exists(t => t.anchor == anchor && !t.Waiting)) bubble.gameObject.SetActive(false);
         foreach (var turn in turns)
-            if (!turn.Waiting && bubbles.TryGetValue(turn.anchor, out var bubble))
-                bubble.SetTimer(devilSpeaks ? -1f : (Time.unscaledTime - turn.shownAt) / LineSeconds(turn.Current, conversation));
-    }
-
-    private void ShowLine(ConversationLine line, Transform anchor, Dictionary<Transform, SpeechBubble> bubbles)
-    {
-        if (!anchor.gameObject.activeSelf) anchor.gameObject.SetActive(true);
-        if (!bubbles.TryGetValue(anchor, out var bubble))
         {
-            bubbles[anchor] = bubble = Instantiate(bubblePrefab);
-            bubble.Grow(dialogueScale);
+            if (turn.Waiting) continue;
+            if (!turn.anchor.gameObject.activeSelf) turn.anchor.gameObject.SetActive(true);
+            if (!bubbles.TryGetValue(turn.anchor, out var bubble))
+            {
+                bubbles[turn.anchor] = bubble = Instantiate(bubblePrefab);
+                bubble.Grow(dialogueScale);
+            }
+            bubble.gameObject.SetActive(true);
+            // by when its line began, which a rewind keeps, so putting the step back doesn't type the line again
+            if (!bubbleShownAt.TryGetValue(bubble, out float at) || at != turn.shownAt)
+            {
+                bubble.Show(turn.Current, revealed: true);
+                bubbleShownAt[bubble] = turn.shownAt;
+            }
+            float age = Rewind.Now - turn.shownAt;
+            bubble.Reveal(age);
+            bubble.SetTimer(devilSpeaks ? -1f : age / LineSeconds(turn.Current));
+            bubble.PlaceAbove(turn.anchor);
         }
-        bubble.gameObject.SetActive(true);
-        bubble.Show(line);
-        bubble.PlaceAbove(anchor);
     }
 
     private static void SetMuted(List<NpcSchedule> npcs, bool muted)
@@ -407,21 +492,21 @@ public class ConversationRunner : MonoBehaviour
         !devilSpeaks || DevilAllows(turns, SkipAction.OpenInventory) || DevilAllows(turns, SkipAction.OnSelectSong);
 
     // Q above each song or journal bubble while Q would take it, E above the CanReply bubble while E would open the menu.
-    private void ShowPrompts(List<Turn> turns, bool devilSpeaks, List<ConversationLine> shown, Dictionary<Transform, SpeechBubble> bubbles)
+    private void ShowPrompts(bool devilSpeaks)
     {
-        bool canAbsorb = devilSpeaks ? DevilAllows(turns, SkipAction.AbsorbBubble) : shown.Exists(IsAbsorbable);
-        var reply = CanReply(turns, devilSpeaks) ? ReplyTurn(turns) : null;
-        Place(absorbPrompts, qPrompt, "Q", canAbsorb ? turns.FindAll(t => !t.Waiting && IsAbsorbable(t.Current)).ConvertAll(t => t.anchor) : new List<Transform>(), bubbles);
-        Place(replyPrompts, ePrompt, "E", reply != null ? new List<Transform> { reply.anchor } : new List<Transform>(), bubbles);
+        bool canAbsorb = devilSpeaks ? DevilAllows(turns, SkipAction.AbsorbBubble) : ShownAbsorbable;
+        var replyTo = CanReply(turns, devilSpeaks) ? ReplyTurn(turns) : null;
+        Place(absorbPrompts, qPrompt, "Q", canAbsorb ? turns.FindAll(t => !t.Waiting && IsAbsorbable(t.Current)).ConvertAll(t => t.anchor) : new List<Transform>());
+        Place(replyPrompts, ePrompt, "E", replyTo != null ? new List<Transform> { replyTo.anchor } : new List<Transform>());
     }
 
     private void HidePrompts()
     {
-        Place(absorbPrompts, qPrompt, "Q", new List<Transform>(), null);
-        Place(replyPrompts, ePrompt, "E", new List<Transform>(), null);
+        Place(absorbPrompts, qPrompt, "Q", new List<Transform>());
+        Place(replyPrompts, ePrompt, "E", new List<Transform>());
     }
 
-    private void Place(Dictionary<Transform, KeyPrompt> prompts, KeyPrompt prefab, string key, List<Transform> above, Dictionary<Transform, SpeechBubble> bubbles)
+    private void Place(Dictionary<Transform, KeyPrompt> prompts, KeyPrompt prefab, string key, List<Transform> above)
     {
         foreach (var anchor in above)
             if (!prompts.ContainsKey(anchor)) prompts[anchor] = KeyPrompt.Create(prefab, key, promptSize, promptColor);
@@ -451,10 +536,12 @@ public class ConversationRunner : MonoBehaviour
         return line;
     }
 
-    // a reset cycle forgets the last fall. devil: its lines show again as if new. journal: taken bubbles are song and journal bubbles again
+    // a reset cycle forgets the last fall and refills coherence. devil: its lines show again as if new. journal: taken
+    // bubbles are song and journal bubbles again
     public void NewCycle(bool devil, bool journal)
     {
         state.landedAt = float.NegativeInfinity;
+        if (menu != null) state.coherence = menu.StartCoherence;
         if (devil) heard.Clear();
         if (journal) progress = new PlayerProgress();
     }
@@ -503,5 +590,66 @@ public class ConversationRunner : MonoBehaviour
     {
         if (line.type == BubbleType.Song && line.song == null) Debug.LogWarning($"Song line \"{line.text}\" has no Song asset assigned");
         else progress.Take(line);
+    }
+
+    // rewind: the conversation at one time. Its turns are rebuilt from step, then given their line and when it began.
+    private struct TalkState : IEquatable<TalkState>
+    {
+        public Conversation conversation; // null: not listening
+        public List<NpcSchedule> speakers, hidden;
+        public List<ConversationLine> lines;
+        public SeenBubble seenIn;
+        public int step;
+        public float stepStart;
+        public bool took;
+        public List<int> said;      // per turn, its line showing; -1 still waiting
+        public List<float> shownAt; // per turn
+        public List<int> shown;
+
+        public bool Equals(TalkState o) => conversation == o.conversation && lines == o.lines && step == o.step
+            && stepStart == o.stepStart && took == o.took
+            && (conversation == null || said.SequenceEqual(o.said) && shownAt.SequenceEqual(o.shownAt) && shown.SequenceEqual(o.shown));
+    }
+
+    // copies of what changes, so play after a rewind never changes the history
+    public void Record(float time) => m_Talks.Record(time, !Listening ? default : new TalkState
+    {
+        conversation = listeningTo, speakers = speakers, hidden = hidden, lines = lines, seenIn = seenIn, step = step,
+        stepStart = stepStart, took = took, said = turns.ConvertAll(t => t.index), shownAt = turns.ConvertAll(t => t.shownAt),
+        shown = new List<int>(shown),
+    });
+
+    public void Restore(float time)
+    {
+        if (m_Talks.Empty) return;
+        TalkState s = m_Talks.At(time);
+        if (m_HasRestored && s.Equals(m_Restored)) return;
+        m_Restored = s;
+        m_HasRestored = true;
+        if (Listening && (s.conversation != listeningTo || s.lines != lines)) Leave();
+        if (s.conversation == null) return;
+        listeningTo = s.conversation;
+        speakers = s.speakers;
+        hidden = s.hidden;
+        lines = s.lines;
+        seenIn = s.seenIn;
+        step = s.step;
+        turns = TurnsFrom(step, out next);
+        for (int i = 0; i < turns.Count; i++)
+        {
+            turns[i].index = s.said[i];
+            turns[i].shownAt = s.shownAt[i];
+        }
+        stepStart = s.stepStart;
+        took = s.took;
+        shown = new List<int>(s.shown);
+        reply = null;
+        SetMuted(speakers, true);
+    }
+
+    public void Cut(float time)
+    {
+        m_Talks.Cut(time);
+        m_HasRestored = false;
     }
 }

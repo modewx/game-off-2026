@@ -13,23 +13,21 @@ public class InternalState : MonoBehaviour
 
     public void NotifySongFailed(Song song) => SongFailed?.Invoke(song);
 
-    private bool m_Interacting;
     private NavigationState m_StateBeforeInteraction;
 
     // Talking while the player interacts (song menu, listening); back to what it was afterwards.
+    // read from the state, not a flag, so a rewind into or out of a conversation can't leave it stuck
     public void BeginInteraction()
     {
-        if (m_Interacting) return;
-        m_Interacting = true;
+        if (data.navigationState == NavigationState.Talking) return;
         m_StateBeforeInteraction = data.navigationState;
         data.navigationState = NavigationState.Talking;
     }
 
     public void EndInteraction()
     {
-        if (!m_Interacting) return;
-        m_Interacting = false;
-        if (data.navigationState == NavigationState.Talking) data.navigationState = m_StateBeforeInteraction;
+        if (data.navigationState != NavigationState.Talking) return;
+        data.navigationState = m_StateBeforeInteraction != NavigationState.NoValue ? m_StateBeforeInteraction : NavigationState.Idle;
     }
 
 
