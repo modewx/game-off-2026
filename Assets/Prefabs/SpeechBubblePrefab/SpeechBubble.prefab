@@ -414,10 +414,13 @@ MonoBehaviour:
   journalColor: {r: 0.55, g: 0.75, b: 1, a: 1}
   songColor: {r: 1, g: 0.5, b: 0.5, a: 1}
   devilColor: {r: 0.6, g: 0.2, b: 0.8, a: 1}
+  lettersPerSecond: 40
   headGap: 0.45
+  tailInset: 42
   fallbackOffset: {x: 0, y: 2, z: 0}
   maxTextWidth: 270
   minTextWidth: 60
+  minHeight: 80
   shinySprite: {fileID: 0}
   sparkleSprite: {fileID: 0}
   shinyColor: {r: 1, g: 0.8, b: 0.2, a: 1}
