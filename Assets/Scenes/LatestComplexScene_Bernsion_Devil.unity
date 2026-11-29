@@ -497,6 +497,7 @@ GameObject:
   - component: {fileID: 158713554}
   - component: {fileID: 158713556}
   - component: {fileID: 158713555}
+  - component: {fileID: 158713557}
   m_Layer: 0
   m_Name: FireVFX
   m_TagString: Untagged
@@ -527,8 +528,8 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 158713553}
-  m_Enabled: 0
-  m_CastShadows: 0
+  m_Enabled: 1
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -584,10 +585,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -599,11 +600,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -616,6 +623,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &158713557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158713553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &185290511
 GameObject:
   m_ObjectHideFlags: 0
@@ -2574,6 +2593,7 @@ GameObject:
   - component: {fileID: 626064017}
   - component: {fileID: 626064020}
   - component: {fileID: 626064019}
+  - component: {fileID: 626064021}
   m_Layer: 0
   m_Name: fire_torch1
   m_TagString: Untagged
@@ -2605,7 +2625,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 626064015}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2661,10 +2681,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -2676,11 +2696,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -2734,6 +2760,18 @@ CapsuleCollider:
   m_Height: 0
   m_Direction: 1
   m_Center: {x: 0.00000023841858, y: -0.06, z: 0}
+--- !u!114 &626064021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626064015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!4 &626352236 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 989e046aaad8545cdb397455d8ee0525, type: 3}
@@ -2766,6 +2804,7 @@ GameObject:
   - component: {fileID: 649999454}
   - component: {fileID: 649999453}
   - component: {fileID: 649999452}
+  - component: {fileID: 649999456}
   m_Layer: 0
   m_Name: fire_torch2
   m_TagString: Untagged
@@ -2838,7 +2877,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 649999450}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2894,10 +2933,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -2909,11 +2948,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -2926,6 +2971,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &649999456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 649999450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &671770328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2995,6 +3052,7 @@ GameObject:
   - component: {fileID: 695048019}
   - component: {fileID: 695048021}
   - component: {fileID: 695048020}
+  - component: {fileID: 695048022}
   m_Layer: 0
   m_Name: FireVFX (2)
   m_TagString: Untagged
@@ -3025,8 +3083,8 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 695048018}
-  m_Enabled: 0
-  m_CastShadows: 0
+  m_Enabled: 1
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -3082,10 +3140,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -3097,11 +3155,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -3114,6 +3178,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &695048022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 695048018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &707830663
 GameObject:
   m_ObjectHideFlags: 0
@@ -5886,6 +5962,7 @@ GameObject:
   - component: {fileID: 1047129194}
   - component: {fileID: 1047129196}
   - component: {fileID: 1047129195}
+  - component: {fileID: 1047129197}
   m_Layer: 0
   m_Name: FireVFX (3)
   m_TagString: Untagged
@@ -5916,8 +5993,8 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1047129193}
-  m_Enabled: 0
-  m_CastShadows: 0
+  m_Enabled: 1
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -5973,10 +6050,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -5988,11 +6065,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -6005,6 +6088,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &1047129197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1047129193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &1063274542
 GameObject:
   m_ObjectHideFlags: 0
@@ -6638,6 +6733,7 @@ GameObject:
   - component: {fileID: 1110387515}
   - component: {fileID: 1110387517}
   - component: {fileID: 1110387516}
+  - component: {fileID: 1110387518}
   m_Layer: 0
   m_Name: FireVFX (1)
   m_TagString: Untagged
@@ -6668,8 +6764,8 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1110387514}
-  m_Enabled: 0
-  m_CastShadows: 0
+  m_Enabled: 1
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -6725,10 +6821,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -6740,11 +6836,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -6757,6 +6859,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &1110387518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1110387514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &1122184898
 GameObject:
   m_ObjectHideFlags: 0
@@ -7190,6 +7304,7 @@ GameObject:
   - component: {fileID: 1147193784}
   - component: {fileID: 1147193783}
   - component: {fileID: 1147193782}
+  - component: {fileID: 1147193786}
   m_Layer: 0
   m_Name: fire_torch6
   m_TagString: Untagged
@@ -7262,7 +7377,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1147193780}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -7318,10 +7433,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -7333,11 +7448,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -7350,6 +7471,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &1147193786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1147193780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &1172680267
 GameObject:
   m_ObjectHideFlags: 0
@@ -7770,6 +7903,7 @@ GameObject:
   - component: {fileID: 1379083355}
   - component: {fileID: 1379083357}
   - component: {fileID: 1379083356}
+  - component: {fileID: 1379083358}
   m_Layer: 0
   m_Name: FireVFX (4)
   m_TagString: Untagged
@@ -7800,8 +7934,8 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1379083354}
-  m_Enabled: 0
-  m_CastShadows: 0
+  m_Enabled: 1
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -7857,10 +7991,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -7872,11 +8006,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -7889,6 +8029,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &1379083358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379083354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &1382597744
 GameObject:
   m_ObjectHideFlags: 0
@@ -9461,6 +9613,7 @@ GameObject:
   - component: {fileID: 1752492449}
   - component: {fileID: 1752492448}
   - component: {fileID: 1752492447}
+  - component: {fileID: 1752492451}
   m_Layer: 0
   m_Name: fire_torch4
   m_TagString: Untagged
@@ -9533,7 +9686,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1752492445}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -9589,10 +9742,10 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.1
+      - m_Value: 0.05
         m_Name: Fire Starting Pos_sphere_radius
         m_Overridden: 1
-      - m_Value: 3.94
+      - m_Value: 2.5
         m_Name: Fire Starting Pos_arc
         m_Overridden: 1
     m_Vector2f:
@@ -9604,11 +9757,17 @@ VisualEffect:
       - m_Value: {x: 14.754423, y: 1.4120679, z: 0, w: 0}
         m_Name: Fire Color
         m_Overridden: 1
+      - m_Value: {x: 1.5768467, y: 0.19959356, z: 0, w: 1}
+        m_Name: Fire Color 1
+        m_Overridden: 1
+      - m_Value: {x: 4.5412054, y: 0.34122565, z: 0.19020766, w: 1}
+        m_Name: Fire Color 2
+        m_Overridden: 1
     m_Uint:
       m_Array: []
     m_Int:
       m_Array:
-      - m_Value: 60
+      - m_Value: 100
         m_Name: Spawn Rate
         m_Overridden: 1
     m_Matrix4x4f:
@@ -9621,6 +9780,18 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &1752492451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1752492445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 047e595bff60f41e7a98c8a90e2a1a39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MakeBillboard
 --- !u!1 &1759901663
 GameObject:
   m_ObjectHideFlags: 0
