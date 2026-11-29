@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{bc55f5cc-5ff0-4add-bd4a-2820829a69c5}">
+		<property name="name">
+			<value>FastForward</value>
+		</property>
+		<relationship name="folder">
+			<destination>{4c72f556-762f-4c33-841e-37b857786384}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{33a9d4ec-5a71-476a-95f4-da05dd54e596}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{33a9d4ec-5a71-476a-95f4-da05dd54e596}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>On</value>
+			<value>Off</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

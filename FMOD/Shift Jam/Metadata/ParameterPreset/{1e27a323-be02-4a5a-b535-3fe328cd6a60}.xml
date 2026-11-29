@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{1e27a323-be02-4a5a-b535-3fe328cd6a60}">
+		<property name="name">
+			<value>ConvEnd</value>
+		</property>
+		<relationship name="folder">
+			<destination>{4c72f556-762f-4c33-841e-37b857786384}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{34b14b35-5e9b-496c-9e51-2ae9f97e3c96}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{34b14b35-5e9b-496c-9e51-2ae9f97e3c96}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>2</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>Positive</value>
+			<value>Negative</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>
