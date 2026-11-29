@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 40150236297410432, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 4809385811336576596, guid: 4fe049afa5ce39f4191d43c198b08327, type: 3}
+    - target: {fileID: 214728395394259684, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 654950751211708189, guid: 4fe049afa5ce39f4191d43c198b08327, type: 3}
     - target: {fileID: 836979145422002666, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -51,7 +59,7 @@ PrefabInstance:
     - target: {fileID: 3899212113339883116, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -4402590038013586551, guid: d3d84352697ee48c5a0eeda54dbe2a9d, type: 3}
+      objectReference: {fileID: -5842312137606428488, guid: 4fe049afa5ce39f4191d43c198b08327, type: 3}
     - target: {fileID: 4984056797242714956, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -59,7 +67,15 @@ PrefabInstance:
     - target: {fileID: 5445375390090709752, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -4402590038013586551, guid: d3d84352697ee48c5a0eeda54dbe2a9d, type: 3}
+      objectReference: {fileID: -5842312137606428488, guid: 4fe049afa5ce39f4191d43c198b08327, type: 3}
+    - target: {fileID: 6961128254308838953, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 153911756541364800, guid: 4fe049afa5ce39f4191d43c198b08327, type: 3}
+    - target: {fileID: 7453199372485471809, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 9183171549554170297, guid: 4fe049afa5ce39f4191d43c198b08327, type: 3}
     - target: {fileID: 9199611229514439300, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
       propertyPath: m_Name
       value: 2DCharacter_Template_Jester
