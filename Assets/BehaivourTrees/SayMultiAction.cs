@@ -12,6 +12,7 @@ public partial class SayMultiAction : StateAction, IUsesConversationInteraction
     [SerializeReference] public BlackboardVariable<string> Line;
     [SerializeReference] public BlackboardVariable<BubbleType> Type = new(BubbleType.Basic);
     [SerializeReference] public BlackboardVariable<Song> Song; // only used with the Song type
+    [SerializeReference] public BlackboardVariable<string> AbsorbedJournalTitle; // only used with the Journal type
     [SerializeReference] public BlackboardVariable<float> LengthSeconds = new(2.0f);
     [SerializeReference] public BlackboardVariable<bool> BubblePerLine = new(false);
 
@@ -30,8 +31,8 @@ public partial class SayMultiAction : StateAction, IUsesConversationInteraction
 
         Role owner = State != null ? State.data.characterRole : Role.Default;
         Role speaker = Speaker.ValueOrDefault() != Role.Default ? Speaker.ValueOrDefault() : owner;
-        if (!SayAction.AddLines(this, m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), LengthSeconds.ValueOrDefault(), BubblePerLine.ValueOrDefault(),
-                SayAction.LineConditions(this, m_Interaction, owner)))
+        if (!SayAction.AddLines(this, m_Interaction, speaker, Line.ValueOrDefault(), Type.ValueOrDefault(), Song.ValueOrDefault(), AbsorbedJournalTitle.ValueOrDefault(), LengthSeconds.ValueOrDefault(),
+                BubblePerLine.ValueOrDefault(), SayAction.LineConditions(this, m_Interaction, owner)))
             LogFailure("Say Multi has the Song type but no Song, so the player can't absorb it.");
         return Status.Success;
     }

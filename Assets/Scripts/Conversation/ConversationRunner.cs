@@ -23,9 +23,11 @@ public class ConversationRunner : MonoBehaviour
     [SerializeField] float promptSize = 4f;
     [SerializeField] Color promptColor = new(1f, 0.95f, 0.6f);
 
-    public List<string> journal = new();
-    public List<Song> songs = new();
-    public readonly Dictionary<string, Role> journalFrom = new();
+    [Tooltip("What the player took from song and journal bubbles. Rewinds and reset cycles keep it.")]
+    public PlayerProgress progress = new();
+    [Tooltip("Song, journal and CanReply bubbles the player saw, while their host's schedule entry lasts.")]
+    public PlayerState state;
+    private SeenBubble seenIn; // the conversation playing: its host, the host's rule and the cycle
 
     private readonly HashSet<object> heard = new(); // Conversation.HeardKey: every NPC's copy of a conversation counts
     private bool listening;
@@ -41,11 +43,13 @@ public class ConversationRunner : MonoBehaviour
     {
         menu = GetComponent<SongMenu>();
         listenPrompt = KeyPrompt.Create(qPrompt, "Q", promptSize, promptColor);
+        state.landedAt = float.NegativeInfinity;
     }
 
     // ponytail: scans every NPC each frame, fine for a few dozen
     void LateUpdate()
     {
+        state = state.Forget(IsStale);
         bool free = !listening && CharacterTime.World == TimeState.Running;
         var closest = free && !TryStartTriggered() && !TryAutoStart() ? Nearby().Find(npc => ConversationOf(npc) != null) : null;
         if (closest == null)
@@ -104,7 +108,7 @@ public class ConversationRunner : MonoBehaviour
     public bool StartConversation(Conversation conversation, NpcSchedule host)
     {
         if (conversation == null || host == null || listening || CharacterTime.World != TimeState.Running) return false;
-        StartCoroutine(Listen(conversation, SpeakersOf(conversation, host)));
+        StartCoroutine(Listen(conversation, SpeakersOf(conversation, host), host));
         return true;
     }
 
@@ -173,20 +177,22 @@ public class ConversationRunner : MonoBehaviour
         return conversation.requirements == null || NpcWorld.Instance.Holds(npc.role, conversation.requirements) ? conversation : null;
     }
 
-    private IEnumerator Listen(Conversation conversation, List<NpcSchedule> speakers)
+    private IEnumerator Listen(Conversation conversation, List<NpcSchedule> speakers, NpcSchedule host)
     {
         CharacterTime.SetState(TimeState.Paused);
         var talking = speakers.ConvertAll(npc => npc.GetComponent<InternalState>()).FindAll(state => state != null);
         talking.ForEach(state => state.BeginInteraction());
-        yield return Play(conversation, speakers);
+        yield return Play(conversation, speakers, host);
         talking.ForEach(state => state.EndInteraction());
         CharacterTime.SetState(TimeState.Running);
         NpcWorld.Instance.ConversationFinished(conversation);
     }
 
-    public IEnumerator Play(Conversation conversation, List<NpcSchedule> speakers)
+    public IEnumerator Play(Conversation conversation, List<NpcSchedule> speakers, NpcSchedule host)
     {
         listening = true;
+        string routine = host.TryGetComponent(out InternalState hostState) ? hostState.data.routine : null;
+        seenIn = new SeenBubble { host = host.role, routine = routine, cycle = NpcWorld.Instance.Cycle };
         bool firstTime = heard.Add(conversation.HeardKey);
         var lines = new List<ConversationLine>();
         foreach (var line in conversation.lines)
@@ -194,7 +200,7 @@ public class ConversationRunner : MonoBehaviour
             if (!firstTime && !conversation.triggered && IsDevil(line)) continue;
             if (!IsDevil(line) && line.skippableWithAction != SkipAction.DefaultSkip)
                 Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
-            if (line.Applies) lines.Add(TurnOffIfAnswered(line, speakers));
+            if (line.Applies) lines.Add(TurnOffIfAnswered(TurnOffIfTaken(line), speakers));
             else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
         }
         var hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
@@ -314,14 +320,17 @@ public class ConversationRunner : MonoBehaviour
         public ConversationLine Current => lines[index];
     }
 
-    // Open Inventory and On Select Song only hold the step while it has a CanReply bubble to sing to: once it was answered,
-    // a replay shows it as a plain line, and Space has to skip them.
+    // Open Inventory and On Select Song only hold the step while it has a CanReply bubble to sing to, and Absorb Bubble
+    // while it has a song or journal bubble to take: once answered or taken, a replay shows it as a plain line, and Space
+    // has to skip them.
     private static bool DevilAsksAction(List<Turn> turns)
     {
         bool canReply = ReplyTurn(turns) != null;
+        bool canTake = turns.Exists(t => t.lines.Exists(IsAbsorbable));
         return turns.Exists(t => !t.Waiting && IsDevil(t.Current) && SkipOf(t.Current) switch
         {
             SkipAction.DefaultSkip => false,
+            SkipAction.AbsorbBubble => canTake,
             SkipAction.OpenInventory or SkipAction.OnSelectSong => canReply,
             _ => true,
         });
@@ -345,6 +354,12 @@ public class ConversationRunner : MonoBehaviour
         ShowLine(turn.Current, turn.anchor, bubbles);
         shown.Add(turn.Current);
         turn.shownAt = Time.unscaledTime;
+        if (!IsAbsorbable(turn.Current) && turn.Current.type != BubbleType.CanReply) return;
+        SeenBubble seen = seenIn;
+        seen.type = turn.Current.type;
+        seen.speaker = turn.Current.speaker;
+        seen.key = PlayerProgress.KeyOf(turn.Current);
+        state = state.Saw(seen);
     }
 
     private float LineSeconds(ConversationLine line, Conversation conversation) =>
@@ -436,6 +451,34 @@ public class ConversationRunner : MonoBehaviour
         return line;
     }
 
+    // a reset cycle forgets the last fall. devil: its lines show again as if new. journal: taken bubbles are song and journal bubbles again
+    public void NewCycle(bool devil, bool journal)
+    {
+        state.landedAt = float.NegativeInfinity;
+        if (devil) heard.Clear();
+        if (journal) progress = new PlayerProgress();
+    }
+
+    // A song or journal bubble already taken shows as a plain line. A hard reset will clear progress, so it's back.
+    private ConversationLine TurnOffIfTaken(ConversationLine line)
+    {
+        if (IsAbsorbable(line) && progress.Has(line)) line.type = BubbleType.Basic;
+        return line;
+    }
+
+    // Song and journal bubbles seen but not taken, or (replies) CanReply bubbles seen but not answered.
+    public int Missed(bool replies) => state.seen == null ? 0 : state.seen.FindAll(seen => replies
+        ? seen.type == BubbleType.CanReply && !(NpcWorld.Instance.TryGetNpc(seen.speaker, out InternalState npc) && npc.data.HasAnswered(seen.key))
+        : seen.type != BubbleType.CanReply && !progress.Has(seen.type, seen.key)).Count;
+
+    // A seen bubble is forgotten once its host's schedule entry is over: it can't be found again.
+    private static bool IsStale(SeenBubble seen)
+    {
+        if (seen.cycle != NpcWorld.Instance.Cycle) return true; // a reset cycle forgets everything seen
+        // An NPC without rules keeps an empty routine, so it lasts the cycle, and so does one without an InternalState.
+        return NpcWorld.Instance.TryGetNpc(seen.host, out InternalState npc) && npc.data.routine != seen.routine;
+    }
+
     private static bool IsAbsorbable(ConversationLine line) => line.type is BubbleType.Journal or BubbleType.Song;
 
     // said by the Devil, or shown as the Devil's bubble: it holds the step and is skipped with its action
@@ -458,18 +501,7 @@ public class ConversationRunner : MonoBehaviour
 
     private void Collect(ConversationLine line)
     {
-        if (line.type == BubbleType.Journal)
-        {
-            if (!journal.Contains(line.text)) journal.Add(line.text);
-            journalFrom.TryAdd(line.text, line.speaker);
-        }
-        else if (line.song == null)
-        {
-            Debug.LogWarning($"Song line \"{line.text}\" has no Song asset assigned");
-        }
-        else if (!songs.Contains(line.song))
-        {
-            songs.Add(line.song);
-        }
+        if (line.type == BubbleType.Song && line.song == null) Debug.LogWarning($"Song line \"{line.text}\" has no Song asset assigned");
+        else progress.Take(line);
     }
 }

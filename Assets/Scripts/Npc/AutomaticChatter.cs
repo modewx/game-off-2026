@@ -341,7 +341,7 @@ public class AutomaticChatter : MonoBehaviour
     }
 
     // At the destination of the entry it follows now. An NPC without rules has no entries to walk to.
-    private bool Arrived() => !schedule.followsRules || (state != null && schedule.arrivedOn == state.data.routine);
+    private bool Arrived() => !schedule.followsRules || (state != null && !string.IsNullOrEmpty(state.data.routine) && state.data.arrivedOn == state.data.routine);
 
     public static bool OnScreen(Vector3 position)
     {

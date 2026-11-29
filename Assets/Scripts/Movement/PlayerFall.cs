@@ -6,17 +6,18 @@ public class PlayerFall : MonoBehaviour
     [SerializeField] float minFallDistance = 1.5f;
     [SerializeField] float stunSeconds = 1.2f;
 
-    public float SecondsSinceFall => Time.time - landedAt;
+    // the landing is in PlayerState on the history clock, so rewinding before a fall undoes it
+    public float SecondsSinceFall => runner != null ? Rewind.Now - runner.state.landedAt : float.PositiveInfinity;
 
     private CharacterController controller;
     private CharacterMovement movement;
     private InputMover input;
     private CharacterEffects effects;
+    private ConversationRunner runner;
     private bool grounded;
     private bool airborne;
     private float highest;
-    private float landedAt = float.NegativeInfinity;
-    private float stunLeft;
+    private bool stunned;
 
     void Start()
     {
@@ -24,15 +25,19 @@ public class PlayerFall : MonoBehaviour
         movement = GetComponent<CharacterMovement>();
         input = GetComponent<InputMover>();
         effects = GetComponentInChildren<CharacterEffects>();
+        runner = GetComponent<ConversationRunner>();
     }
 
     void Update()
     {
-        if (stunLeft > 0f)
+        // left alone while scrubbing: toggling controls would drop a key let go meanwhile, and a fall under way doesn't count
+        if (CharacterTime.World == TimeState.Rewinding)
         {
-            stunLeft -= Time.deltaTime;
-            if (stunLeft <= 0f && input != null) input.EnableControls(true);
+            airborne = false;
+            return;
         }
+        bool nowStunned = SecondsSinceFall < stunSeconds;
+        if (nowStunned != stunned) Stun(nowStunned);
 
         bool nowGrounded = controller.isGrounded;
         float y = transform.position.y;
@@ -55,14 +60,20 @@ public class PlayerFall : MonoBehaviour
 
     private void Land()
     {
-        landedAt = Time.time;
-        stunLeft = stunSeconds;
-        if (movement != null)
+        if (runner != null) runner.state.landedAt = Rewind.Now;
+        Stun(true);
+        if (effects != null) effects.Fall(stunSeconds);
+    }
+
+    // also when a rewind ends inside or outside a stun
+    private void Stun(bool on)
+    {
+        stunned = on;
+        if (on && movement != null)
         {
             movement.ApplyMoveDirection(Vector2.zero);
             movement.running = false;
         }
-        if (input != null) input.EnableControls(false);
-        if (effects != null) effects.Fall(stunSeconds);
+        if (input != null) input.EnableControls(!on);
     }
 }

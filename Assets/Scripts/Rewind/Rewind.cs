@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// hold to go back in time: the clock, npc states, waits, triggers, heard conversations, the player's state and everyone's
+// position follow, and play goes on from there.
+// on Main Character, next to its PlayerInput; NpcWorld adds it when the scene has none
+[DefaultExecutionOrder(-100)]
+public class Rewind : MonoBehaviour
+{
+    public static float Now { get; private set; } // history clock: unscaled, stopped while scrubbing or in the song menu
+    public static int Epoch { get; private set; } // bumped when play goes on after a rewind
+
+    [Tooltip("Seconds of history per second held.")]
+    [SerializeField] float speed = 3f;
+    [SerializeField] float sampleSeconds = 0.1f;
+
+    private InputAction m_Action;
+    private float m_NextSample;
+    private int m_Cycle = -1;
+    private readonly Track<float> m_Clock = new();
+    private readonly Track<int> m_Heard = new();
+    private readonly Track<PlayerState> m_Player = new(); // not PlayerProgress: taking a bubble is never undone
+    private readonly Dictionary<Role, Track<InternalStateData>> m_States = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        Now = 0f;
+        Epoch = 0;
+    }
+
+    // read each frame: a release message is lost when PlayerInput switches device mid-hold
+    void Start() => m_Action = TryGetComponent(out PlayerInput input) && input.actions != null ? input.actions.FindAction("Rewind") : null;
+
+    void Update()
+    {
+        if (m_Cycle != NpcWorld.Instance.Cycle) Restart();
+        if (Player.Songs != null && Player.Songs.IsOpen) return;
+        bool rewinding = CharacterTime.World == TimeState.Rewinding;
+        bool held = m_Action != null && m_Action.IsPressed();
+        if (held && (rewinding || CharacterTime.World == TimeState.Running))
+        {
+            if (!rewinding) CharacterTime.SetState(TimeState.Rewinding);
+            Now = Mathf.Max(0f, Now - speed * Time.unscaledDeltaTime);
+            Restore(Now); // nothing ticks while scrubbing, it only shows
+            return;
+        }
+        if (rewinding) Resume();
+        if (Now >= m_NextSample)
+        {
+            Record(Now); // what the last frame left
+            m_NextSample = Now + sampleSeconds;
+        }
+        Now += Time.unscaledDeltaTime;
+    }
+
+    // a new cycle: rewinding stops at its start
+    private void Restart()
+    {
+        m_Cycle = NpcWorld.Instance.Cycle;
+        Now = m_NextSample = 0f;
+        Cut(-1f);
+    }
+
+    private void Resume()
+    {
+        Cut(Now);
+        foreach (CharacterTime character in CharacterTime.All) character.Resume();
+        Epoch++;
+        m_NextSample = Now;
+        NpcWorld.Trace($"rewound to {Now:0.0}s, hour {AdvancingClock.Instance.Hour}");
+        CharacterTime.SetState(TimeState.Running);
+    }
+
+    private void Record(float time)
+    {
+        m_Clock.Record(time, AdvancingClock.Instance.Seconds);
+        m_Heard.Record(time, NpcWorld.Instance.HeardCount);
+        if (Player.Runner != null) m_Player.Record(time, Player.Runner.state);
+        foreach (IRewindable rewindable in NpcWorld.Instance.Rewindables) rewindable.Record(time);
+        foreach ((Role role, InternalState npc) in NpcWorld.Instance.Npcs)
+        {
+            if (npc == null) continue;
+            if (!m_States.TryGetValue(role, out var track)) m_States[role] = track = new Track<InternalStateData>();
+            track.Record(time, npc.data);
+        }
+        foreach (CharacterTime character in CharacterTime.All) character.Record(time);
+    }
+
+    private void Restore(float time)
+    {
+        if (!m_Clock.Empty) AdvancingClock.Instance.Seconds = m_Clock.At(time);
+        if (!m_Heard.Empty) NpcWorld.Instance.ForgetHeardAfter(m_Heard.At(time));
+        if (!m_Player.Empty && Player.Runner != null) Player.Runner.state = m_Player.At(time);
+        foreach (IRewindable rewindable in NpcWorld.Instance.Rewindables) rewindable.Restore(time);
+        foreach ((Role role, Track<InternalStateData> track) in m_States)
+            if (!track.Empty && NpcWorld.Instance.TryGetNpc(role, out InternalState npc) && npc != null) npc.data = track.At(time);
+        foreach (CharacterTime character in CharacterTime.All) character.Restore(time);
+    }
+
+    private void Cut(float time)
+    {
+        m_Clock.Cut(time);
+        m_Heard.Cut(time);
+        m_Player.Cut(time);
+        foreach (IRewindable rewindable in NpcWorld.Instance.Rewindables) rewindable.Cut(time);
+        foreach (Track<InternalStateData> track in m_States.Values) track.Cut(time);
+        foreach (CharacterTime character in CharacterTime.All) character.Cut(time);
+    }
+}

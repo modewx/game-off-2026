@@ -21,6 +21,12 @@ public class AdvancingClock : MonoBehaviour
         }
     }
 
+    public float Seconds
+    {
+        get => accumulatedTime;
+        set => accumulatedTime = value;
+    }
+
     void Awake() => Instance = this;
 
     void Update()

@@ -28,10 +28,12 @@ public partial class ExecuteScheduleAction : StateAction
     private ScheduleEntry m_Entry;
     private Step m_Step;
     private List<Role> m_OtherSpeakers;
+    private int m_Epoch;
 
     protected override Status OnStart()
     {
         m_Step = Step.WaitingForEntry;
+        m_Epoch = Rewind.Epoch;
 
         if (!GameObject.TryGetComponent(out m_Schedule))
         {
@@ -53,6 +55,13 @@ public partial class ExecuteScheduleAction : StateAction
 
     protected override Status OnUpdate()
     {
+        if (CharacterTime.World == TimeState.Rewinding) return Status.Running;
+        if (m_Epoch != Rewind.Epoch)
+        {
+            // rewound: walks the rest of the way from where it was put back
+            m_Epoch = Rewind.Epoch;
+            m_Step = Step.WaitingForEntry;
+        }
         // Only the entry's hours running out while it's still walking there, or waiting for the other speakers, is a missed
         // conversation; a storyline change just replaces the entry. Checked before the next entry is picked, so the missed
         // storyline picks it.
@@ -90,9 +99,11 @@ public partial class ExecuteScheduleAction : StateAction
 
     private bool StartWalking()
     {
+        bool setOff = State == null || State.data.startedOn != State.data.routine;
+        if (State != null) State.data.startedOn = State.data.routine;
         if (!m_UseNavMesh)
         {
-            if (m_Entry.start != null && m_Entry.teleportToStart) GameObject.transform.position = m_Entry.start.transform.position;
+            if (m_Entry.start != null && m_Entry.teleportToStart && setOff) GameObject.transform.position = m_Entry.start.transform.position;
             if (m_Entry.target != null) GameObject.transform.position = m_Entry.target.transform.position;
             m_Step = Step.Walking;
             SetModes(NavigationState.Idle, InteractState.NoInteract);
@@ -104,7 +115,7 @@ public partial class ExecuteScheduleAction : StateAction
             return false;
         }
 
-        if (m_Entry.start != null && m_Entry.teleportToStart && !AtStart()
+        if (m_Entry.start != null && m_Entry.teleportToStart && setOff && !AtStart()
             && !m_Agent.Warp(m_Entry.start.transform.position))
             LogFailure($"Couldn't teleport to {m_Entry.start.name}: it isn't near the NavMesh.");
         m_Step = Step.Walking;
@@ -145,7 +156,10 @@ public partial class ExecuteScheduleAction : StateAction
     }
 
     // Say Autos set to start On Arrival start now (see AutomaticChatter).
-    private void MarkArrived() => m_Schedule.arrivedOn = State != null ? State.data.routine : null;
+    private void MarkArrived()
+    {
+        if (State != null) State.data.arrivedOn = State.data.routine;
+    }
 
     // Also true at the end of a partial path, when the target itself can't be reached.
     private bool PathFinished() =>

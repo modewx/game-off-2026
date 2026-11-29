@@ -41,10 +41,12 @@ public class NpcWorld : MonoBehaviour
     private readonly List<InteractionWait> m_Waits = new();
     private readonly List<PlayerTrigger> m_PlayerTriggers = new();
     private readonly List<TriggeredConversation> m_Triggered = new();
-    private readonly HashSet<object> m_Heard = new(); // Conversation.HeardKey
+    private readonly List<object> m_Heard = new(); // Conversation.HeardKey, in the order heard, so Rewind can trim it
 
     private int m_CycleNumber = -1;
     private bool m_ResetRequested;
+    private bool m_ForgetsDevil, m_ForgetsJournal; // the requested reset's
+    private bool m_ForgotDevil; // the last reset's
     private Vector3 MainCharacterInitialPos = Vector3.zero;
     private GameObject m_mainCharacter;
 
@@ -70,6 +72,7 @@ public class NpcWorld : MonoBehaviour
         m_mainCharacter = GameObject.Find("Main Character");
         Assert.IsTrue(m_mainCharacter != null, "No GameObject named `Main Character` in scene with maincharacter");
         MainCharacterInitialPos = m_mainCharacter.transform.position;
+        if (!m_mainCharacter.TryGetComponent(out Rewind _)) m_mainCharacter.AddComponent<Rewind>();
         Debug.Log($"---- NpcWorld[Awake]: maincharpos {MainCharacterInitialPos}");
         // Deactivated NPCs are left out; one with a graph registers when its Schedule Entries start.
         foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Exclude)) Register(npc);
@@ -118,13 +121,20 @@ public class NpcWorld : MonoBehaviour
     }
 
 
-    public void RequestReset() => m_ResetRequested = true;
+    public void RequestReset(bool forgetsDevil = false, bool forgetsJournal = false)
+    {
+        m_ResetRequested = true;
+        m_ForgetsDevil |= forgetsDevil; // two in one frame: the harder one wins
+        m_ForgetsJournal |= forgetsJournal;
+    }
 
-    public bool Resets(Role role) => !KeepAcrossCycles.Contains(role);
+    // keep across cycles roles too, since a reset that forgot the devil's progress
+    public bool Resets(Role role) => m_ForgotDevil || !KeepAcrossCycles.Contains(role);
 
-    public void ResetCycle()
+    public void ResetCycle(bool forgetsDevil = false, bool forgetsJournal = false)
     {
         m_CycleNumber++;
+        m_ForgotDevil = forgetsDevil;
 
         m_Rules.RemoveAll(r => Resets(r.owner));
       
@@ -140,7 +150,7 @@ public class NpcWorld : MonoBehaviour
         /// not sure of the effects of this
         var keep = new HashSet<object>(m_Rules.Where(r => r.entry.conversation != null).Select(r => r.entry.conversation.HeardKey)
                 .Concat(m_Triggered.Select(t => t.conversation.HeardKey)));
-        m_Heard.IntersectWith(keep);
+        m_Heard.RemoveAll(key => !keep.Contains(key));
         AdvancingClock.Instance.ResetHour();
         // restarting compiles right away and re-registers, so everyone is restored first, from a copy of m_Npcs
         List<InternalState> resets = m_Npcs.Values.Where(npc => Resets(npc.data.characterRole)).ToList();
@@ -157,6 +167,7 @@ public class NpcWorld : MonoBehaviour
         if (hasController) controller.enabled = false;
         m_mainCharacter.transform.position = MainCharacterInitialPos;
         if (hasController) controller.enabled = true;
+        if (Player.Runner != null) Player.Runner.NewCycle(forgetsDevil, forgetsJournal);
     }
 
     private static bool FollowsRules(InternalState npc) => npc.TryGetComponent(out NpcSchedule schedule) && schedule.followsRules;
@@ -166,6 +177,8 @@ public class NpcWorld : MonoBehaviour
     public int Cycle => m_CycleNumber;
 
     public bool TryGetNpc(Role role, out InternalState npc) => m_Npcs.TryGetValue(role, out npc);
+
+    public IReadOnlyDictionary<Role, InternalState> Npcs => m_Npcs;
 
     public bool TryGetFollowed(Role role, out ScheduleEntry entry)
     {
@@ -293,7 +306,7 @@ public class NpcWorld : MonoBehaviour
     {
         if (conversation == null) return;
         object key = conversation.HeardKey;
-        m_Heard.Add(key);
+        if (!m_Heard.Contains(key)) m_Heard.Add(key);
         foreach (InteractionWait wait in m_Waits)
         {
             if (wait.done || wait.heard || wait.conversation == null) continue;
@@ -304,6 +317,15 @@ public class NpcWorld : MonoBehaviour
     }
 
     public bool HasHeard(Conversation conversation) => conversation != null && m_Heard.Contains(conversation.HeardKey);
+
+    // rewind: conversations are only ever added, so going back is trimming to an earlier count
+    public int HeardCount => m_Heard.Count;
+    public void ForgetHeardAfter(int count)
+    {
+        if (count < m_Heard.Count) m_Heard.RemoveRange(count, m_Heard.Count - count);
+    }
+
+    public IEnumerable<IRewindable> Rewindables => m_Waits.Concat<IRewindable>(m_PlayerTriggers).Concat(m_Triggered);
 
     public void ChatterStarted(List<AutomaticLine> lines) => UpdateChatterWaits(lines, finished: false);
 
@@ -328,7 +350,7 @@ public class NpcWorld : MonoBehaviour
 
     void LateUpdate()
     {
-        
+        if (CharacterTime.World == TimeState.Rewinding) return; // the restored state shows, nothing applies
 
         bool running = CharacterTime.World == TimeState.Running;
         foreach (InteractionWait wait in m_Waits)
@@ -336,12 +358,12 @@ public class NpcWorld : MonoBehaviour
             if (wait.done || !wait.active || (wait.conversation != null && !wait.heard) || !ChatterDone(wait, running)) continue;
             End(wait, $"{wait.owner}'s wait for '{wait.Name}' ended, so the Set nodes after it apply", apply: true);
         }
-        m_Waits.RemoveAll(wait => wait.done);
-        if (running) CheckPlayerTriggers();
+        if (running) CheckPlayerTriggers(); // done waits stay: a rewind can make them pending again
 
         if (!m_ResetRequested) return;
-        m_ResetRequested = false;
-        NpcWorld.Instance.ResetCycle();
+        bool devil = m_ForgetsDevil, journal = m_ForgetsJournal;
+        m_ResetRequested = m_ForgetsDevil = m_ForgetsJournal = false;
+        NpcWorld.Instance.ResetCycle(devil, journal);
     }
 
     // In graph order, so a Set can change what a later one checks. Not while time is paused, e.g. in a conversation.
@@ -635,8 +657,8 @@ public class NpcWorld : MonoBehaviour
 
         if (effect.resetsCycle)
         {
-            Trace($"{owner} asks for a cycle reset");
-            RequestReset();
+            Trace($"{owner} asks for a cycle reset" + (effect.forgetsDevil ? ", forgetting the devil" : "") + (effect.forgetsJournal ? ", forgetting the journal" : ""));
+            RequestReset(effect.forgetsDevil, effect.forgetsJournal);
             return;
         }
         Role who = effect.who == Role.Default ? owner : effect.who;
