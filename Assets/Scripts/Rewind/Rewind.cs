@@ -105,13 +105,14 @@ public class Rewind : MonoBehaviour
         }
     }
 
-    // waits, triggers, idle chatter, positions and the conversation: each keeps its own history
+    // waits, triggers, idle chatter, positions, the conversation and the player's effects: each keeps its own history
     private static IEnumerable<IRewindable> Rewindables
     {
         get
         {
             var all = NpcWorld.Instance.Rewindables.Concat(AutomaticChatter.All).Concat(CharacterTime.All);
-            return Player.Runner != null ? all.Append(Player.Runner) : all;
+            if (Player.Runner != null) all = all.Append(Player.Runner);
+            return Player.Effects != null ? all.Append(Player.Effects) : all;
         }
     }
 

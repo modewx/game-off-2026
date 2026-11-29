@@ -46,7 +46,11 @@ public class FireEffectHandler : IEffectHandler
 
     private bool triggeredRun = false;
 
+    private Vector2 runDir; // where it last sent the player running
 
+    private List<GameObject> Fires => fires ??= fireGO != null ? fireGO.GetGameObjectsInImmediateChildren() : new List<GameObject>();
+
+    public bool Exited => exitedFire;
 
     public FireEffectHandler()
     {
@@ -134,6 +138,7 @@ public class FireEffectHandler : IEffectHandler
                 }
                 runTimerSeconds = 0.0f;
                 runDurationSeconds = UnityEngine.Random.Range(runDurationMinSeconds, runDurationMaxSeconds);
+                runDir = moveVec;
                 characterMovement.ApplyMoveDirection(moveVec);
             }
             runTimerSeconds += Time.deltaTime;
@@ -167,10 +172,7 @@ public class FireEffectHandler : IEffectHandler
 
             fires[fireIndices[fireToTurn]].gameObject.SetActive(true);
 
-            float moveSpeedMultFactor = (moveSpeedMultiplyerMax - moveSpeedMultiplyerMin) / ((fires.Count - 1) / 1.0f);
-
-            float speedMult = moveSpeedMultiplyerMin + moveSpeedMultFactor * fireToTurn;
-            characterMovement.SetSpeed(prevMoveSpeed * speedMult);
+            characterMovement.SetSpeed(prevMoveSpeed * SpeedMult(fireToTurn));
             // Debug.Log($"--------- Speed mult {speedMult}");
             // Debug.Log($"-------- firesToTurn {firesToTurn} timer.currentTimerSeconds {totalEffectTimerSeconds} {timer.duration} {totalEffectTimerSeconds / timer.duration}");
 
@@ -194,6 +196,62 @@ public class FireEffectHandler : IEffectHandler
         characterMovement.running = true;
         characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
         // characterObject.GetComponent<
+    }
+
+    private float SpeedMult(int fireToTurn) =>
+        moveSpeedMultiplyerMin + (moveSpeedMultiplyerMax - moveSpeedMultiplyerMin) / ((Fires.Count - 1) / 1.0f) * fireToTurn;
+
+    // rewind: the handler at one time, its random choices included; lit has a bit per fire that's on
+    public struct State : IEquatable<State>
+    {
+        public EffectData data;
+        public float prevMoveSpeed, runTimer, runDuration, total;
+        public bool exited, triggeredRun;
+        public int turnedOn, lit;
+        public List<int> order; // made at Start, never edited after
+        public Vector2 runDir;
+
+        public bool Equals(State o) => data.Equals(o.data) && prevMoveSpeed == o.prevMoveSpeed && runTimer == o.runTimer
+            && runDuration == o.runDuration && total == o.total && exited == o.exited && triggeredRun == o.triggeredRun
+            && turnedOn == o.turnedOn && lit == o.lit && order == o.order && runDir == o.runDir;
+    }
+
+    public State Save()
+    {
+        int lit = 0;
+        for (int i = 0; i < Fires.Count; i++) if (Fires[i].activeSelf) lit |= 1 << i;
+        return new State
+        {
+            data = effectData, prevMoveSpeed = prevMoveSpeed, runTimer = runTimerSeconds, runDuration = runDurationSeconds,
+            total = totalEffectTimerSeconds, exited = exitedFire, triggeredRun = triggeredRun, turnedOn = firesTurnedOn, lit = lit,
+            order = fireIndices, runDir = runDir,
+        };
+    }
+
+    public void Load(State s)
+    {
+        effectData = s.data;
+        prevMoveSpeed = s.prevMoveSpeed;
+        runTimerSeconds = s.runTimer;
+        runDurationSeconds = s.runDuration;
+        totalEffectTimerSeconds = s.total;
+        exitedFire = s.exited;
+        triggeredRun = s.triggeredRun;
+        firesTurnedOn = s.turnedOn;
+        fireIndices = s.order ?? new List<int>();
+        runDir = s.runDir;
+        for (int i = 0; i < Fires.Count; i++) Fires[i].SetActive((s.lit & 1 << i) != 0);
+    }
+
+    // after a rewind: what the fire does to the player in this phase (0 no fire, 1 standing in it, 2 running from it)
+    public void Show(int phase, float baseSpeed)
+    {
+        characterMovement.running = phase == 2;
+        playerInput.EnableControls(phase != 2);
+        characterMovement.SetSpeed(phase == 0 ? baseSpeed
+            : phase == 2 ? prevMoveSpeed * moveSpeedMultiplyerMin
+            : prevMoveSpeed * SpeedMult(Mathf.Max(0, firesTurnedOn - 1)));
+        characterMovement.ApplyMoveDirection(phase == 2 ? runDir : Vector2.zero);
     }
 
     // public float Rev() {}

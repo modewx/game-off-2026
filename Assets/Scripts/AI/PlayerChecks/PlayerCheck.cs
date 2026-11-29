@@ -7,7 +7,7 @@ public abstract class PlayerCheck : ScriptableObject
     // target: the NPC or place the node measures from (its Who or At); null when there's none.
     public abstract float Measure(Transform target);
 
-    // false when what it measures doesn't go back with a rewind (fire, the journal): an On Player on it isn't un-fired
+    // false when what it measures doesn't go back with a rewind (the journal): an On Player on it isn't un-fired
     public virtual bool Rewinds => true;
 }
 
