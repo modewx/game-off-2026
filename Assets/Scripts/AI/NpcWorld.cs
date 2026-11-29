@@ -47,6 +47,7 @@ public class NpcWorld : MonoBehaviour
     private bool m_ResetRequested;
     private bool m_ForgetsDevil, m_ForgetsJournal; // the requested reset's
     private bool m_ForgotDevil; // the last reset's
+    private int m_Epoch;        // the Rewind.Epoch it last saw
     private Vector3 MainCharacterInitialPos = Vector3.zero;
     private GameObject m_mainCharacter;
 
@@ -146,6 +147,7 @@ public class NpcWorld : MonoBehaviour
         m_Waits.RemoveAll(r => Resets(r.owner));
         m_PlayerTriggers.RemoveAll(r => Resets(r.owner));
         m_Triggered.RemoveAll(r => Resets(r.owner));
+        foreach (TriggeredConversation kept in m_Triggered) kept.queued = false; // queued in the old cycle: out of context now
 
         /// not sure of the effects of this
         var keep = new HashSet<object>(m_Rules.Where(r => r.entry.conversation != null).Select(r => r.entry.conversation.HeardKey)
@@ -351,6 +353,19 @@ public class NpcWorld : MonoBehaviour
     void LateUpdate()
     {
         if (CharacterTime.World == TimeState.Rewinding) return; // the restored state shows, nothing applies
+        if (m_Epoch != Rewind.Epoch)
+        {
+            m_Epoch = Rewind.Epoch;
+            KeepUnrewoundTriggers();
+        }
+        // before anything else is checked, so nothing from the old cycle fires into the new one
+        if (m_ResetRequested)
+        {
+            bool devil = m_ForgetsDevil, journal = m_ForgetsJournal;
+            m_ResetRequested = m_ForgetsDevil = m_ForgetsJournal = false;
+            ResetCycle(devil, journal);
+            return;
+        }
 
         bool running = CharacterTime.World == TimeState.Running;
         foreach (InteractionWait wait in m_Waits)
@@ -359,12 +374,20 @@ public class NpcWorld : MonoBehaviour
             End(wait, $"{wait.owner}'s wait for '{wait.Name}' ended, so the Set nodes after it apply", apply: true);
         }
         if (running) CheckPlayerTriggers(); // done waits stay: a rewind can make them pending again
-
-        if (!m_ResetRequested) return;
-        bool devil = m_ForgetsDevil, journal = m_ForgetsJournal;
-        m_ResetRequested = m_ForgetsDevil = m_ForgetsJournal = false;
-        NpcWorld.Instance.ResetCycle(devil, journal);
     }
+
+    // After a rewind, an On Player whose check didn't go back with it (fire, the journal) keeps what it sees now, so only a
+    // new change fires it again: restored to before it fired, it would fire again out of context.
+    private void KeepUnrewoundTriggers()
+    {
+        foreach (PlayerTrigger trigger in m_PlayerTriggers)
+            if (ReadsUnrewound(trigger.conditions)) trigger.held = InHours(trigger.startHour, trigger.endHour) && Holds(trigger.owner, trigger.conditions);
+        foreach (TriggeredConversation triggered in m_Triggered)
+            if (ReadsUnrewound(triggered.conditions)) triggered.held = InHours(triggered.startHour, triggered.endHour) && Holds(triggered.owner, triggered.conditions);
+    }
+
+    private static bool ReadsUnrewound(List<StateCondition> conditions) =>
+        conditions.Exists(c => c.player != null && c.player.check != null && !c.player.check.Rewinds);
 
     // In graph order, so a Set can change what a later one checks. Not while time is paused, e.g. in a conversation.
     private void CheckPlayerTriggers()

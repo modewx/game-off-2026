@@ -8,4 +8,6 @@ public class PlayerEffect : PlayerCheck
     [SerializeField] EffectType effect = EffectType.Fire;
 
     public override float Measure(Transform target) => Player.Effects != null ? Player.Effects.Strength(effect) : 0f;
+
+    public override bool Rewinds => false; // effect timers aren't recorded
 }

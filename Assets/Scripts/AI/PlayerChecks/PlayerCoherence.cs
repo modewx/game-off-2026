@@ -5,4 +5,6 @@ using UnityEngine;
 public class PlayerCoherence : PlayerCheck
 {
     public override float Measure(Transform target) => Player.Songs != null ? Player.Songs.Coherence : 0f;
+
+    public override bool Rewinds => Player.Rewind != null && Player.Rewind.RefillsCoherence;
 }

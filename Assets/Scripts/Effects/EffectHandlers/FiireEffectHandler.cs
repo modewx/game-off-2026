@@ -23,7 +23,7 @@ public class FireEffectHandler : IEffectHandler
 
     public bool autoTriggerRunOnMaxEffect = false;
 
-    public int maxFireCount = 5;
+    public float maxFireCount = 5;
 
     private float prevMoveSpeed;
 
@@ -66,17 +66,15 @@ public class FireEffectHandler : IEffectHandler
 
         exitedFire = false;
 
-        maxFireCount = Math.Min(maxFireCount, fires.Count);
-
 
 
         fires = fireGO.GetGameObjectsInImmediateChildren();
-        //  Debug.Log($"----- Fire ON {fireGO.name}, fires count {maxFireCount}");
+        //  Debug.Log($"----- Fire ON {fireGO.name}, fires count {fires.Count}");
         // var index = UnityEngine.Random.Range(0, fires.Length);
 
-        fireIndices = Enumerable.Range(0, maxFireCount).ToList();
+        fireIndices = Enumerable.Range(0, fires.Count).ToList();
 
-        for (int i = maxFireCount - 1; i > 0; i--)
+        for (int i = fires.Count - 1; i > 0; i--)
         {
             int randomIndex = UnityEngine.Random.Range(0, i + 1);
             (fireIndices[i], fireIndices[randomIndex]) = (fireIndices[randomIndex], fireIndices[i]);
@@ -84,7 +82,7 @@ public class FireEffectHandler : IEffectHandler
         firesTurnedOn = 1;
         fires[fireIndices[0]].gameObject.SetActive(true);
 
-        // Debug.Log($" ----- Turned on {fires[fireIndices[0]].gameObject.name}, len {maxFireCount}");
+        // Debug.Log($" ----- Turned on {fires[fireIndices[0]].gameObject.name}, len {fires.Count}");
         // Debug.Log("")
         // fires[index].gameObject.SetActive(true);
     }
@@ -163,13 +161,13 @@ public class FireEffectHandler : IEffectHandler
         else
         {
 
-            int fireToTurn = Mathf.FloorToInt(Mathf.Lerp(0.0f, (maxFireCount - 1.0f) / 1.0f, (totalEffectTimerSeconds) / timer.duration));
+            int fireToTurn = Mathf.FloorToInt(Mathf.Lerp(0.0f, (fires.Count - 1.0f) / 1.0f, (totalEffectTimerSeconds) / timer.duration));
 
             firesTurnedOn = fireToTurn + 1;
 
             fires[fireIndices[fireToTurn]].gameObject.SetActive(true);
 
-            float moveSpeedMultFactor = (moveSpeedMultiplyerMax - moveSpeedMultiplyerMin) / ((maxFireCount - 1) / 1.0f);
+            float moveSpeedMultFactor = (moveSpeedMultiplyerMax - moveSpeedMultiplyerMin) / ((fires.Count - 1) / 1.0f);
 
             float speedMult = moveSpeedMultiplyerMin + moveSpeedMultFactor * fireToTurn;
             characterMovement.SetSpeed(prevMoveSpeed * speedMult);

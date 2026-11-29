@@ -18,6 +18,8 @@ public class Rewind : MonoBehaviour
     [Tooltip("On: a rewind gives back the coherence lost after the moment it goes back to. Off: lost coherence stays lost, and only rewinding to the cycle's start, which resets the cycle, refills it.")]
     [SerializeField] bool reFillCoherenceOnPartialRewind = false;
 
+    public bool RefillsCoherence => reFillCoherenceOnPartialRewind;
+
     private InputAction m_Action;
     private bool m_WaitForRelease; // a rewind reached the cycle's start and reset it; holding on does nothing more
     private float m_NextSample;
@@ -39,6 +41,9 @@ public class Rewind : MonoBehaviour
 
     void Update()
     {
+        // a destroyed character can still be listed when its OnDisable didn't run; drop it before it's touched
+        CharacterTime.All.RemoveAll(character => character == null);
+        AutomaticChatter.All.RemoveAll(chatter => chatter == null);
         if (m_Cycle != NpcWorld.Instance.Cycle) Restart();
         if (Player.Songs != null && Player.Songs.IsOpen) return;
         bool rewinding = CharacterTime.World == TimeState.Rewinding;

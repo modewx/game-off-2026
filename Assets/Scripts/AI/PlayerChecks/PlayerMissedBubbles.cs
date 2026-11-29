@@ -8,4 +8,6 @@ public class PlayerMissedBubbles : PlayerCheck
     [SerializeField] bool replies;
 
     public override float Measure(Transform target) => Player.Runner != null ? Player.Runner.Missed(replies) : 0f;
+
+    public override bool Rewinds => false; // what was taken stays taken
 }

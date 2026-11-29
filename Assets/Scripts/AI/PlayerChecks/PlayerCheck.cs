@@ -6,6 +6,9 @@ public abstract class PlayerCheck : ScriptableObject
 {
     // target: the NPC or place the node measures from (its Who or At); null when there's none.
     public abstract float Measure(Transform target);
+
+    // false when what it measures doesn't go back with a rewind (fire, the journal): an On Player on it isn't un-fired
+    public virtual bool Rewinds => true;
 }
 
 // The player, found through its ConversationRunner on Main Character.
@@ -15,12 +18,14 @@ public static class Player
     private static EffectApplier s_Effects;
     private static SongMenu s_Songs;
     private static PlayerFall s_Fall;
+    private static Rewind s_Rewind;
 
     public static ConversationRunner Runner => s_Runner != null ? s_Runner : s_Runner = Object.FindAnyObjectByType<ConversationRunner>();
     public static Transform Transform => Runner != null ? Runner.transform : null;
     public static EffectApplier Effects => s_Effects != null ? s_Effects : s_Effects = Runner != null ? Runner.GetComponent<EffectApplier>() : null;
     public static SongMenu Songs => s_Songs != null ? s_Songs : s_Songs = Runner != null ? Runner.GetComponent<SongMenu>() : null;
     public static PlayerFall Fall => s_Fall != null ? s_Fall : s_Fall = Runner != null ? Runner.GetComponent<PlayerFall>() : null;
+    public static Rewind Rewind => s_Rewind != null ? s_Rewind : s_Rewind = Runner != null ? Runner.GetComponent<Rewind>() : null;
 }
 
 // A When Player or On Player: its check's measure, from Who or At, compared to a value.
