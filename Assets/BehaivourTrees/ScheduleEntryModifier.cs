@@ -1,8 +1,9 @@
 using System;
 using Unity.Behavior;
-using UnityEngine;
-using Modifier = Unity.Behavior.Modifier;
 using Unity.Properties;
+using UnityEngine;
+using static Unity.Cinemachine.CinemachinePathBase;
+using Modifier = Unity.Behavior.Modifier;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Schedule Entry", story: "id [Id] requires [RequiredStoryline] starts at [StartLocation] goes to [DestinationLocation]", category: "Flow", id: "e2d7cb83d213e7cc45b14ef00513ebb9")]
@@ -29,6 +30,9 @@ public partial class ScheduleEntryModifier : Modifier
     // On: when this entry begins, the NPC is teleported to its Start Location (its own or the one above), unless it's
     // already there. Each entry decides for itself.
     [SerializeReference] public BlackboardVariable<bool> TeleportToStart;
+    // charater sprite is visible
+    [SerializeReference] public BlackboardVariable<bool> Visible = new(true);
+
 
     private Role m_Owner;
     private string m_RuleId;
@@ -116,7 +120,7 @@ public partial class ScheduleEntryModifier : Modifier
         string storyline = ResolveStoryline();
         var conditions = NodeContext.ConditionsAbove(this);
         if (storyline.Length > 0)
-            conditions.Add(new StateCondition { who = Role.Default, pattern = new StatePattern { storyline = storyline } });
+            conditions.Add(new StateCondition { who = Role.Default, pattern = new StatePattern { storyline = storyline} });
 
         NpcWorld.Instance.AddRule(new Rule
         {
@@ -175,6 +179,7 @@ public partial class ScheduleEntryModifier : Modifier
             start = m_Start,
             teleportToStart = TeleportToStart.ValueOrDefault(), // not inherited
             target = m_Destination,
+            appearance = Visible.ValueOrDefault(true) ? PhysicalAppearance.Visible : PhysicalAppearance.Invisible
         };
 
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
