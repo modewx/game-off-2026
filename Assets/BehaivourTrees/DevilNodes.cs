@@ -26,6 +26,7 @@ public partial class DevilScheduleEntryModifier : ScheduleEntryModifier
     public DevilScheduleEntryModifier()
     {
         TeleportToStart = new(true);
+        Visible = new(false);
         StartLocation = new(MainCharacter());
     }
 

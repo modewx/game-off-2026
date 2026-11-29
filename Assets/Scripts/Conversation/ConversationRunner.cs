@@ -191,8 +191,8 @@ public class ConversationRunner : MonoBehaviour
         var lines = new List<ConversationLine>();
         foreach (var line in conversation.lines)
         {
-            if (!firstTime && !conversation.triggered && line.type == BubbleType.Devil) continue;
-            if (line.type != BubbleType.Devil && line.skippableWithAction != SkipAction.DefaultSkip)
+            if (!firstTime && !conversation.triggered && IsDevil(line)) continue;
+            if (!IsDevil(line) && line.skippableWithAction != SkipAction.DefaultSkip)
                 Debug.LogWarning($"\"{line.text}\" in {conversation.name}: Skippable With Action only works on Devil lines, so it's skipped as usual.", conversation);
             if (line.Applies) lines.Add(TurnOffIfAnswered(line, speakers));
             else NpcWorld.Trace($"Skips \"{line.text}\": the When around its Say doesn't hold");
@@ -214,13 +214,13 @@ public class ConversationRunner : MonoBehaviour
             foreach (var line in group)
             {
                 var anchor = AnchorOf(line, speakers);
-                if (line.type == BubbleType.Devil && anchor.TryGetComponent<CharacterTime>(out var devilTime) && !devils.Contains(devilTime))
+                if (IsDevil(line) && anchor.TryGetComponent<CharacterTime>(out var devilTime) && !devils.Contains(devilTime))
                     devils.Add(devilTime);
                 var turn = turns.Find(t => t.anchor == anchor);
                 if (turn == null) turns.Add(turn = new Turn { anchor = anchor });
                 turn.lines.Add(line);
             }
-            bool devilSpeaks = group.Exists(line => line.type == BubbleType.Devil);
+            bool devilSpeaks = group.Exists(IsDevil);
             bool holds = devilSpeaks; // a CanReply line waits Reply Seconds for the song, then the conversation goes on
             CharacterTime.SetState(devilSpeaks ? TimeState.Frozen : TimeState.Paused, devils.ToArray());
 
@@ -256,7 +256,7 @@ public class ConversationRunner : MonoBehaviour
                     var reply = replyTo.Current;
                     if (DevilAllows(turns, SkipAction.OpenInventory)) Advance(turns, bubbles, shown);
                     HidePrompts();
-                    var devilTurn = turns.Find(t => !t.Waiting && t.Current.type == BubbleType.Devil);
+                    var devilTurn = turns.Find(t => !t.Waiting && IsDevil(t.Current));
                     menu.Open(ListenersOf(listener, speakers), devilTurn?.Current.text);
                     float opened = Time.unscaledTime;
                     while (menu.IsOpen) yield return null;
@@ -319,7 +319,7 @@ public class ConversationRunner : MonoBehaviour
     private static bool DevilAsksAction(List<Turn> turns)
     {
         bool canReply = ReplyTurn(turns) != null;
-        return turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction switch
+        return turns.Exists(t => !t.Waiting && IsDevil(t.Current) && SkipOf(t.Current) switch
         {
             SkipAction.DefaultSkip => false,
             SkipAction.OpenInventory or SkipAction.OnSelectSong => canReply,
@@ -328,7 +328,7 @@ public class ConversationRunner : MonoBehaviour
     }
 
     private static bool DevilAllows(List<Turn> turns, SkipAction action) =>
-        turns.Exists(t => !t.Waiting && t.Current.type == BubbleType.Devil && t.Current.skippableWithAction == action);
+        turns.Exists(t => !t.Waiting && IsDevil(t.Current) && SkipOf(t.Current) == action);
 
     // Shows lines still waiting for their delay, else the next line of each speaker that has more. False when nothing is left.
     private bool Advance(List<Turn> turns, Dictionary<Transform, SpeechBubble> bubbles, List<ConversationLine> shown)
@@ -437,6 +437,13 @@ public class ConversationRunner : MonoBehaviour
     }
 
     private static bool IsAbsorbable(ConversationLine line) => line.type is BubbleType.Journal or BubbleType.Song;
+
+    // said by the Devil, or shown as the Devil's bubble: it holds the step and is skipped with its action
+    private static bool IsDevil(ConversationLine line) => line.speaker == Role.Devil || line.type == BubbleType.Devil;
+
+    // a devil journal or song bubble left at Default Skip is taken with Q, so Space can't skip it uncollected
+    private static SkipAction SkipOf(ConversationLine line) =>
+        line.skippableWithAction == SkipAction.DefaultSkip && IsAbsorbable(line) ? SkipAction.AbsorbBubble : line.skippableWithAction;
 
     private Transform AnchorOf(ConversationLine line, List<NpcSchedule> speakers)
     {

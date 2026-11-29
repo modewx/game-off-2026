@@ -12,6 +12,8 @@ public struct ScheduleEntry
     public GameObject target;
     public Conversation conversation;
     public Song advanceSong; // TODO borrar viejo sistema
+
+    public PhysicalAppearance appearance;
     public bool Covers(int hour)
     {
         return hour >= startHour && hour < endHour;

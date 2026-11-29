@@ -5,10 +5,11 @@ using Unity.Properties;
 
 // The Devil interrupts the conversation right where this node sits: time freezes until Skip With is done.
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Devil Says", story: "Devil says [Line] above [Above] skipped with [SkipWith]", category: "Action", id: "6a05e32a83b74980b1c75c2956b2553c")]
+[NodeDescription(name: "Devil Says", story: "Devil says [Line] as [Type] above [Above] skipped with [SkipWith]", category: "Action", id: "6a05e32a83b74980b1c75c2956b2553c")]
 public partial class DevilSaysAction : StateAction, IUsesConversationInteraction
 {
     [SerializeReference] public BlackboardVariable<string> Line;
+    [SerializeReference] public BlackboardVariable<BubbleType> Type = new(BubbleType.Devil); // Devil, Journal or Basic
     [SerializeReference] public BlackboardVariable<Role> Above; // Default: over the player
     [SerializeReference] public BlackboardVariable<SkipAction> SkipWith = new(SkipAction.DefaultSkip);
 
@@ -37,7 +38,7 @@ public partial class DevilSaysAction : StateAction, IUsesConversationInteraction
         {
             speaker = Role.Devil,
             text = text,
-            type = BubbleType.Devil,
+            type = Type.ValueOrDefault(BubbleType.Devil), // nodes saved before Type have none
             above = Above.ValueOrDefault(),
             skippableWithAction = SkipWith.ValueOrDefault(),
             conditions = SayAction.LineConditions(this, m_Interaction, owner),

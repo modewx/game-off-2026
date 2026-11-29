@@ -43,7 +43,7 @@ public struct ConversationLine
     public int step;
     [Tooltip("Seconds after its step starts before this line appears, for a speaker's first line in the step; its later lines in the step follow in turn. In a step with a Devil line, Space shows it straight away.")]
     public float delaySeconds;
-    [Tooltip("Devil lines only, for now: the action that skips this line instead of Space, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them.")]
+    [Tooltip("Devil lines only, for now: the action that skips this line instead of Space, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them. A Devil journal or song line left at Default Skip waits for Q.")]
     public SkipAction skippableWithAction;
     [Tooltip("Devil lines only: the NPC whose head shows the bubble, e.g. Devil for its own body. Default: over the player.")]
     public Role above;

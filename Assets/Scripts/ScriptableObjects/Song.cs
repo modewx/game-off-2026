@@ -6,7 +6,7 @@ public class Song : ScriptableObject
 {
     [SerializeField] private string id; // saved with the asset, so it's available in builds
     [FormerlySerializedAs("SongTitle")] public string InventoryTitle;
-    [FormerlySerializedAs("SongText"), TextArea(3, 10)] public string InventoryDescription;
+    [FormerlySerializedAs("SongText"), TextArea(3, 10)] public string Lyrics;
 
     // Empty id: the asset's name.
     public string Id => string.IsNullOrWhiteSpace(id) ? name : id.Trim();

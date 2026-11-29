@@ -22,16 +22,34 @@ MonoBehaviour:
     song: {fileID: 0}
     seconds: 0
     step: 0
+    delaySeconds: 0
+    skippableWithAction: 0
+    above: 0
   - speaker: 12
     text: "Mu\xE9vete con WASD o las flechas. Mant\xE9n Shift para correr."
     type: 3
     song: {fileID: 0}
     seconds: 0
     step: 1
+    delaySeconds: 0
+    skippableWithAction: 0
+    above: 0
   - speaker: 12
     text: "Esos dos nobles tienen algo que contar. Ac\xE9rcate a ellos."
     type: 3
     song: {fileID: 0}
     seconds: 0
     step: 2
-  missedStoryline: 
+    delaySeconds: 0
+    skippableWithAction: 0
+    above: 0
+  - speaker: 12
+    text: Test quest bubble
+    type: 1
+    song: {fileID: 0}
+    seconds: 0
+    step: 3
+    delaySeconds: 0
+    skippableWithAction: 1
+    above: 0
+  storylineIfMissed: {fileID: 0}
