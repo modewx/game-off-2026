@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{a04af954-0e3b-46ac-a782-91af13a044fc}">
+		<property name="name">
+			<value>Emotion</value>
+		</property>
+		<relationship name="folder">
+			<destination>{4c72f556-762f-4c33-841e-37b857786384}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{4538ebcc-676b-4712-923d-4523b614645e}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{4538ebcc-676b-4712-923d-4523b614645e}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>4</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>Neutral</value>
+			<value>Happy</value>
+			<value>Sad</value>
+			<value>Angry</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

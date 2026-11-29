@@ -5,7 +5,7 @@
 			<value>Footsteps F</value>
 		</property>
 		<property name="outputFormat">
-			<value>1</value>
+			<value>2</value>
 		</property>
 		<relationship name="folder">
 			<destination>{55856d21-22b5-4ca3-88e8-94df692107b9}</destination>
@@ -166,6 +166,7 @@
 	<object class="MixerBusEffectChain" id="{894241c2-22c4-4891-96df-8ba52e023c0a}">
 		<relationship name="effects">
 			<destination>{0ceadba4-13de-456c-af9e-3e5ab600223c}</destination>
+			<destination>{2b5fe703-e3ea-4b73-95cf-8e47187749ad}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{0420554e-d0a7-45ca-813d-b0d497236ae6}" />
@@ -296,5 +297,19 @@
 	</object>
 	<object class="MixerBusPanner" id="{6c6e9112-8da5-4f99-b18a-0773d991e785}" />
 	<object class="MixerBusFader" id="{0ceadba4-13de-456c-af9e-3e5ab600223c}" />
+	<object class="SpatialiserEffect" id="{2b5fe703-e3ea-4b73-95cf-8e47187749ad}">
+		<property name="extentMode">
+			<value>1</value>
+		</property>
+		<property name="soundSize">
+			<value>9</value>
+		</property>
+		<property name="minimumExtent">
+			<value>30</value>
+		</property>
+		<property name="panBlend">
+			<value>0.504999995</value>
+		</property>
+	</object>
 	<object class="MixerBusFader" id="{cce99e82-28ea-4c32-9252-3e66684e0ddc}" />
 </objects>
