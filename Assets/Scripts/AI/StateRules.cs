@@ -37,6 +37,7 @@ public struct StatePattern
     public NavigationState navigation;
     public DrunkLevel drunk;
     public Activity activity;
+    public PhysicalAppearance physicalAppearance;
     public OptionalBool burning;
     public OptionalBool shifgrethorBroken;
     public string routine;
@@ -95,6 +96,7 @@ public struct StatePattern
         if (navigation != NavigationState.NoValue) state.navigationState = navigation;
         if (drunk != DrunkLevel.NoValue) state.drunk = drunk;
         if (activity != Activity.NoValue) state.activity = activity;
+        if (physicalAppearance != PhysicalAppearance.NoValue) state.physicalAppearance = physicalAppearance;
         if (burning != OptionalBool.NoValue) state.burning = burning == OptionalBool.True;
         if (shifgrethorBroken != OptionalBool.NoValue) state.shifgrethorBroken = shifgrethorBroken == OptionalBool.True;
         if (Has(routine)) state.routine = routine;

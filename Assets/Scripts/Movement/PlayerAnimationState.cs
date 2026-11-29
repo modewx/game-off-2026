@@ -1,4 +1,5 @@
 using UnityEngine;
+using static UnityEngine.EventSystems.StandaloneInputModule;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerAnimationState : MonoBehaviour
@@ -10,12 +11,15 @@ public class PlayerAnimationState : MonoBehaviour
     private EffectApplier effects;
     private InternalState state;
 
+    private bool isPlayer;
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
         movement = GetComponent<CharacterMovement>();
         effects = GetComponent<EffectApplier>();
         state = GetComponentInChildren<InternalState>(true);
+        isPlayer = GetComponent<InputMover>() != null;
     }
 
     void Update()
