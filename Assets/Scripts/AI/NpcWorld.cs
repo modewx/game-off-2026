@@ -161,6 +161,7 @@ public class NpcWorld : MonoBehaviour
         {
             kept.data.arrivedAt -= passed;
             kept.data.waitsUntil -= passed;
+            kept.data.songReaction = SongReaction.None;
         }
         // restarting compiles right away and re-registers, so everyone is restored first, from a copy of m_Npcs
         List<InternalState> resets = m_Npcs.Values.Where(npc => Resets(npc.data.characterRole)).ToList();
@@ -705,7 +706,7 @@ public class NpcWorld : MonoBehaviour
         foreach (Role listener in listeners.Distinct())
         {
             bool reacted = matching.Exists(e => e.owner == listener) || replies.Exists(c => c.owner == listener);
-            if ((reacted || everyoneHears) && m_Npcs.TryGetValue(listener, out InternalState heard)) heard.NotifySongWorked(song);
+            if ((reacted || everyoneHears) && m_Npcs.TryGetValue(listener, out InternalState heard)) heard.NotifySongWorked();
         }
         return matching.Count + replies.Count;
     }

@@ -70,6 +70,13 @@ public enum Activity
     Dancing
 }
 
+public enum SongReaction
+{
+    None,
+    Worked,
+    Failed,
+}
+
 [BlackboardEnum]
 public enum InteractState
 {
@@ -132,6 +139,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public NavigationState navigationState;
     public DrunkLevel drunk;
     public Activity activity;
+    public SongReaction songReaction;
+    public float songReactionAt; // world clock when it was sung to
     public bool burning;
     public InteractState interactState;
     public Role characterRole;
@@ -303,6 +312,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && navigationState == other.navigationState
         && drunk == other.drunk
         && activity == other.activity
+        && songReaction == other.songReaction
+        && songReactionAt == other.songReactionAt
         && physicalAppearance == other.physicalAppearance
         && bodyType == other.bodyType
         && burning == other.burning
@@ -344,6 +355,8 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(bodyType);
         hash.Add(drunk);
         hash.Add(activity);
+        hash.Add(songReaction);
+        hash.Add(songReactionAt);
         hash.Add(burning);
         hash.Add(interactState);
         hash.Add(characterRole);

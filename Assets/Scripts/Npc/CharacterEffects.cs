@@ -92,8 +92,9 @@ public class CharacterEffects : MonoBehaviour
     private Vector3 reactionOffset;
     private Vector3 squashStretch = Vector3.one;
     private Vector3 reactionStretch = Vector3.one;
-    private float shineTime = -1f;
-    private bool songWorked;
+    private SongReaction noticedReaction;
+    private float noticedReactionAt;
+    private bool shining;
     private Vector3 songOffset;
     private Transform cross;
     private float coherenceTime = -1f;
@@ -150,28 +151,24 @@ public class CharacterEffects : MonoBehaviour
         sprites = GetComponentsInChildren<SpriteRenderer>(true);
         spriteColors = System.Array.ConvertAll(sprites, part => part.color);
         if (state == null) return;
-        state.SongWorked += SongWorked;
-        state.SongFailed += SongFailed;
+        noticedReaction = state.data.songReaction;
+        noticedReactionAt = state.data.songReactionAt;
     }
 
-    void OnDestroy()
+    private void NoticeSong()
     {
         if (state == null) return;
-        state.SongWorked -= SongWorked;
-        state.SongFailed -= SongFailed;
-    }
-
-    private void SongWorked(Song song) => SongReaction(true);
-
-    private void SongFailed(Song song) => SongReaction(false);
-
-    private void SongReaction(bool worked)
-    {
+        SongReaction reaction = state.data.songReaction;
+        if (reaction == SongReaction.None || (reaction == noticedReaction && state.data.songReactionAt == noticedReactionAt)) return;
+        noticedReaction = reaction;
+        noticedReactionAt = state.data.songReactionAt;
         headHeight = HeadHeight();
-        shineTime = 0f;
-        songWorked = worked;
-        if (worked) Sfx.PlayAny(songSounds, transform.position);
+        if (reaction == SongReaction.Worked) Sfx.PlayAny(songSounds, transform.position);
     }
+
+    private float SongTime => state != null && state.data.songReaction != SongReaction.None
+        ? AdvancingClock.Instance.Seconds - state.data.songReactionAt
+        : -1f;
 
     public void LoseCoherence(int left, int max)
     {
@@ -206,6 +203,7 @@ public class CharacterEffects : MonoBehaviour
 
     void Update()
     {
+        NoticeSong();
         if (time != null && time.state == TimeState.Frozen) return;
 
         MakeVisible();
@@ -413,9 +411,15 @@ public class CharacterEffects : MonoBehaviour
 
     private float Shine()
     {
-        if (shineTime < 0f) return 1f;
-        shineTime += Time.deltaTime;
-        float progress = Mathf.Clamp01(shineTime / shineSeconds);
+        float shineTime = SongTime;
+        if (shineTime < 0f || shineTime >= shineSeconds)
+        {
+            if (shining) StopShining();
+            return 1f;
+        }
+        shining = true;
+        bool songWorked = state.data.songReaction == SongReaction.Worked;
+        float progress = shineTime / shineSeconds;
         float fade = progress > 0.7f ? (1f - progress) / 0.3f : 1f;
 
         float grow = EaseOutBack(Mathf.Clamp01(shineTime / growSeconds));
@@ -432,7 +436,7 @@ public class CharacterEffects : MonoBehaviour
         float t = Time.time;
         Quaternion facing = Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
         if (shine == null) shine = CreateShine();
-        shine.gameObject.SetActive(songWorked && progress < 1f);
+        shine.gameObject.SetActive(songWorked);
         if (songWorked)
         {
             Vector3 center = Root.position + Vector3.up * headHeight * 0.5f;
@@ -449,7 +453,7 @@ public class CharacterEffects : MonoBehaviour
         }
 
         if (cross == null) cross = CreateCross();
-        cross.gameObject.SetActive(!songWorked && progress < 1f);
+        cross.gameObject.SetActive(!songWorked);
         if (!songWorked)
         {
             float pop = progress < 0.1f ? EaseOutBack(progress / 0.1f) : 1f;
@@ -458,12 +462,17 @@ public class CharacterEffects : MonoBehaviour
             cross.localScale = Vector3.one * crossSize * pop * fade;
         }
 
-        if (progress < 1f) return 1f + (songWorked ? growAmount : -shrinkAmount) * grow;
-        shineTime = -1f;
+        return 1f + (songWorked ? growAmount : -shrinkAmount) * grow;
+    }
+
+    private void StopShining()
+    {
+        shining = false;
         songOffset = Vector3.zero;
+        shine.gameObject.SetActive(false);
+        cross.gameObject.SetActive(false);
         for (int i = 0; i < sprites.Length; i++)
             if (sprites[i] != null) sprites[i].color = spriteColors[i];
-        return 1f;
     }
 
     private void CoherenceLost()

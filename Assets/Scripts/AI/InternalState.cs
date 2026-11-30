@@ -5,13 +5,15 @@ public class InternalState : MonoBehaviour
     [SerializeField]
     public InternalStateData data;
 
-    public event System.Action<Song> SongWorked;
+    public void NotifySongWorked() => ReactToSong(SongReaction.Worked);
 
-    public event System.Action<Song> SongFailed;
+    public void NotifySongFailed() => ReactToSong(SongReaction.Failed);
 
-    public void NotifySongWorked(Song song) => SongWorked?.Invoke(song);
-
-    public void NotifySongFailed(Song song) => SongFailed?.Invoke(song);
+    private void ReactToSong(SongReaction reaction)
+    {
+        data.songReaction = reaction;
+        data.songReactionAt = AdvancingClock.Instance.Seconds;
+    }
 
     private NavigationState m_StateBeforeInteraction;
 

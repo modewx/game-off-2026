@@ -137,7 +137,7 @@ public class SongMenu : MonoBehaviour
         if (failedSong != null)
         {
             foreach (NpcSchedule npc in listeners)
-                if (npc != null && npc.TryGetComponent(out InternalState state)) state.NotifySongFailed(failedSong);
+                if (npc != null && npc.TryGetComponent(out InternalState state)) state.NotifySongFailed();
             failedSong = null;
         }
         if (!paused) return;
