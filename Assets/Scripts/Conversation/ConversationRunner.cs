@@ -462,7 +462,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         turn.index++;
         shown.Add(turn.at[turn.index]);
         turn.shownAt = Rewind.Now;
-        lineShown = true;
+        lineShown |= step > 0 || turn.index > 0; // the first lines come with Conv Start
         if (!IsAbsorbable(turn.Current) && turn.Current.type != BubbleType.CanReply) return;
         SeenBubble seen = seenIn;
         seen.type = turn.Current.type;
