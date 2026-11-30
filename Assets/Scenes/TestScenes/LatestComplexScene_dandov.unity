@@ -486,7 +486,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AdvancingClock
   startHour: 8
+  endHour: 24
   secondsPerHour: 30
+  timeOfDay: 0
 --- !u!23 &84032942 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6470179759156564111, guid: 1e961adac93180c4ebc161bf7e9e3fde, type: 3}
@@ -1842,7 +1844,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: -0.12679751, y: 0.8716916, z: -0.30611634, w: -0.36106643}
-  m_LocalPosition: {x: -0.24675874, y: 3.891767, z: 4.900242}
+  m_LocalPosition: {x: 3.1250298, y: 7.712, z: 8.272031}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2172,8 +2174,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 17, y: 28.8, z: 17}
-  m_Center: {x: 21, y: -3.35, z: 7.25}
+  m_Size: {x: 26, y: 28.8, z: 28}
+  m_Center: {x: 19.5, y: -3.3500004, z: 9.75}
 --- !u!4 &351955157
 Transform:
   m_ObjectHideFlags: 0
@@ -6189,7 +6191,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.467886, y: 5.82, z: 10}
+  m_Size: {x: 10.344485, y: 5.82, z: 10}
   m_Center: {x: 0, y: 0, z: -7}
 --- !u!1 &987624641
 GameObject:
@@ -6250,15 +6252,21 @@ MonoBehaviour:
     cameFrom: 
     startedOn: 
     arrivedOn: 
+    arrivedAt: 0
+    begunOn: 
+    waitsUntil: 0
     variableDeFelicidad: 0
     navigationState: 0
     drunk: 0
     activity: 0
+    songReaction: 0
+    songReactionAt: 0
     burning: 0
     interactState: 1
     characterRole: 5
     physicalRole: 5
     physicalAppearance: 0
+    bodyType: 0
     hour: 0
     storyline: Phase_0_Default
     previousStoryline: 
@@ -6317,6 +6325,8 @@ MonoBehaviour:
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
     appearance: 0
+    waitSeconds: 0
+    missesIfWaiting: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
@@ -6326,6 +6336,8 @@ MonoBehaviour:
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: 3b09b40f7a53cc14b9f2d273c922ca16, type: 2}
     appearance: 0
+    waitSeconds: 0
+    missesIfWaiting: 0
   role: 5
   phase: 0
   automaticPhases:
@@ -6348,6 +6360,7 @@ MonoBehaviour:
     playWhenFirstOnScreen: 0
     mode: 0
     start: 0
+    wait: 0
 --- !u!114 &987624647
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6673,15 +6686,21 @@ MonoBehaviour:
     cameFrom: 
     startedOn: 
     arrivedOn: 
+    arrivedAt: 0
+    begunOn: 
+    waitsUntil: 0
     variableDeFelicidad: 0
     navigationState: 0
     drunk: 0
     activity: 0
+    songReaction: 0
+    songReactionAt: 0
     burning: 0
     interactState: 1
     characterRole: 4
     physicalRole: 4
     physicalAppearance: 0
+    bodyType: 0
     hour: 0
     storyline: Phase_0_Default
     previousStoryline: 
@@ -6740,6 +6759,8 @@ MonoBehaviour:
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
     appearance: 0
+    waitSeconds: 0
+    missesIfWaiting: 0
   - startHour: 10
     endHour: 24
     minPhase: 0
@@ -6749,6 +6770,8 @@ MonoBehaviour:
     conversation: {fileID: 11400000, guid: 59ab97b4020e42a9b5e1c19445e5a71d, type: 2}
     advanceSong: {fileID: 11400000, guid: f1820174c99e85247a3a985dcd23ff9e, type: 2}
     appearance: 0
+    waitSeconds: 0
+    missesIfWaiting: 0
   role: 4
   phase: 0
   automaticPhases:
@@ -6767,6 +6790,7 @@ MonoBehaviour:
     playWhenFirstOnScreen: 0
     mode: 0
     start: 0
+    wait: 0
 --- !u!114 &1044871425
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6951,7 +6975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 886251e9a18ece04ea8e61686c173e1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachinePositionComposer
-  CameraDistance: 4.19
+  CameraDistance: 10.3
   DeadZoneDepth: 0
   Composition:
     ScreenPosition: {x: -0.000000011175871, y: -0.000000033527613}
@@ -7022,7 +7046,7 @@ Transform:
   m_GameObject: {fileID: 1085445671}
   serializedVersion: 2
   m_LocalRotation: {x: -0.12679751, y: 0.8716916, z: -0.30611634, w: -0.36106643}
-  m_LocalPosition: {x: -0.2467588, y: 3.891767, z: 4.900242}
+  m_LocalPosition: {x: 3.1250298, y: 7.712, z: 8.272031}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11141,7 +11165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SongMenu
   coherence: 3
-  failSound: event:/SFX/Characters/Jester/Laugh
+  lyricsPrefab: {fileID: 0}
 --- !u!114 &2126221836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11238,15 +11262,21 @@ MonoBehaviour:
     cameFrom: 
     startedOn: 
     arrivedOn: 
+    arrivedAt: 0
+    begunOn: 
+    waitsUntil: 0
     variableDeFelicidad: 0
     navigationState: 0
     drunk: 0
     activity: 0
+    songReaction: 0
+    songReactionAt: 0
     burning: 0
     interactState: 0
     characterRole: 0
     physicalRole: 0
     physicalAppearance: 0
+    bodyType: 0
     hour: 0
     storyline: 
     previousStoryline: 
