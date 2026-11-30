@@ -59,13 +59,14 @@ public class CharacterEffects : MonoBehaviour
     [SerializeField] Color crossColor = new(0.95f, 0.15f, 0.15f);
     [SerializeField] Color failColor = new(0.6f, 0.5f, 0.75f);
     [Header("Coherence Lost")]
-    [SerializeField] int ringSegments = 12;
-    [SerializeField] float ringRadius = 0.16f;
-    [SerializeField] Vector2 segmentSize = new(0.075f, 0.028f);
+    [SerializeField] float heartSize = 0.12f;
+    [SerializeField] float heartGap = 0.05f;
+    [SerializeField] float emptyHeartScale = 1.3f;
+    [SerializeField] float heartBeatSeconds = 0.3f;
+    [SerializeField] Color heartColor = new(0.85f, 0.05f, 0.12f);
+    [SerializeField] Color emptyHeartColor = new(0.12f, 0.03f, 0.05f, 0.85f);
     [SerializeField] float coherenceSeconds = 1.6f;
     [SerializeField] float coherenceShake = 0.06f;
-    [SerializeField] Color ringCalmColor = Color.white;
-    [SerializeField] Color ringBrokenColor = new(1f, 0.15f, 0.1f);
     [SerializeField] Color hurtColor = new(1f, 0.35f, 0.35f);
     [SerializeField] EventReference coherenceSound;
     [Header("Dancing")]
@@ -77,6 +78,14 @@ public class CharacterEffects : MonoBehaviour
     [SerializeField] float noteSize = 0.16f;
     [SerializeField] float noteRise = 0.4f;
     [SerializeField] Color[] noteColors = { new(1f, 0.45f, 0.7f), new(1f, 0.85f, 0.25f), new(0.4f, 0.85f, 1f) };
+    [Header("Performing")]
+    [SerializeField] float performBeatsPerMinute = 80f;
+    [SerializeField] float performLeanAngle = 6f;
+    [SerializeField] float performBreath = 0.05f;
+    [SerializeField] int performNoteCount = 4;
+    [SerializeField] float performNoteSpread = 0.45f;
+    [SerializeField] float bowSeconds = 0.6f;
+    [SerializeField] float bowDepth = 0.18f;
 
 
     private CharacterTime time;
@@ -88,20 +97,27 @@ public class CharacterEffects : MonoBehaviour
     private readonly List<Transform> bubbles = new();
     private Transform noteGroup;
     private readonly List<Transform> notes = new();
+    private bool performing;
+    private float performTime;
+    private float bowTime = -1f;
+    private float performLean;
+    private Vector3 performStretch = Vector3.one;
+    private Transform performNoteGroup;
+    private readonly List<Transform> performNotes = new();
     private Vector3 reactionOffset;
     private Vector3 squashStretch = Vector3.one;
     private Vector3 reactionStretch = Vector3.one;
-    private float shineTime = -1f;
-    private bool songWorked;
+    private float noticedReactionAt;
+    private float shineTime = float.PositiveInfinity;
+    private bool shining;
     private Vector3 songOffset;
     private Transform cross;
     private float coherenceTime = -1f;
     private float hitStrength;
-    private int keptSegments = -1;
-    private int keptBefore;
+    private int keptHearts;
     private Vector3 coherenceOffset;
-    private Transform ring;
-    private readonly List<Transform> segments = new();
+    private Transform heartRow;
+    private readonly List<HeartSlot> hearts = new();
     private Transform shine;
     private readonly List<Transform> shineItems = new();
     private SpriteRenderer[] sprites;
@@ -122,6 +138,11 @@ public class CharacterEffects : MonoBehaviour
     private StateReaction reaction;
     private float reactionTime = -1f;
     private Transform shownIcon;
+
+    public Color HeartColor => heartColor;
+    public Color EmptyHeartColor => emptyHeartColor;
+    public float EmptyHeartScale => emptyHeartScale;
+    public float HeartBeatSeconds => heartBeatSeconds;
 
     private bool spriteVisible;
 
@@ -145,36 +166,24 @@ public class CharacterEffects : MonoBehaviour
         sprites = GetComponentsInChildren<SpriteRenderer>(true);
         spriteColors = System.Array.ConvertAll(sprites, part => part.color);
         if (state == null) return;
-        state.SongWorked += SongWorked;
-        state.SongFailed += SongFailed;
+        noticedReactionAt = state.data.songReactionAt;
     }
 
-    void OnDestroy()
+    private void NoticeSong()
     {
-        if (state == null) return;
-        state.SongWorked -= SongWorked;
-        state.SongFailed -= SongFailed;
-    }
-
-    private void SongWorked(Song song) => SongReaction(true);
-
-    private void SongFailed(Song song) => SongReaction(false);
-
-    private void SongReaction(bool worked)
-    {
-        headHeight = HeadHeight();
+        if (state == null || state.data.songReaction == SongReaction.None || state.data.songReactionAt == noticedReactionAt) return;
+        noticedReactionAt = state.data.songReactionAt;
         shineTime = 0f;
-        songWorked = worked;
-        if (worked) Sfx.PlayAny(songSounds, transform.position);
+        headHeight = HeadHeight();
+        if (state.data.songReaction == SongReaction.Worked) Sfx.PlayAny(songSounds, transform.position);
     }
 
     public void LoseCoherence(int left, int max)
     {
         if (max <= 0) return;
         Sfx.Play(coherenceSound, transform.position);
-        if (keptSegments < 0) keptSegments = ringSegments;
-        keptBefore = keptSegments;
-        keptSegments = Mathf.RoundToInt(ringSegments * Mathf.Clamp01(left / (float)max));
+        if (heartRow == null) heartRow = CreateHearts(max);
+        keptHearts = left;
         hitStrength = 1f - Mathf.Clamp01(left / (float)max);
         headHeight = HeadHeight();
         coherenceTime = 0f;
@@ -202,7 +211,9 @@ public class CharacterEffects : MonoBehaviour
 
     void Update()
     {
-        if (time != null && time.state == TimeState.Frozen) return;
+        NoticeSong();
+        // a Devil line freezes the jester too, and it still has to sing
+        if (time != null && time.state == TimeState.Frozen && !OnStage) return;
 
         MakeVisible();
         Squash();
@@ -210,11 +221,69 @@ public class CharacterEffects : MonoBehaviour
         Dizzy();
         Drunk();
         Dance();
+        Perform();
         float grow = Shine();
         CoherenceLost();
+        Vector3 stretch = Vector3.Scale(squashStretch, Vector3.Scale(reactionStretch, performStretch));
         transform.localPosition = basePosition + reactionOffset + danceOffset + songOffset + coherenceOffset;
-        transform.localScale = Vector3.Scale(baseScale, Vector3.Scale(squashStretch, reactionStretch)) * grow;
-        if (body != null) body.localRotation = bodyRotation * Quaternion.Euler(0f, 0f, drunkLean + danceLean);
+        transform.localScale = Vector3.Scale(baseScale, stretch) * grow;
+        if (body != null) body.localRotation = bodyRotation * Quaternion.Euler(0f, 0f, drunkLean + danceLean + performLean);
+    }
+
+    public void StartPerforming()
+    {
+        performing = true;
+        performTime = 0f;
+        bowTime = -1f;
+        headHeight = HeadHeight();
+    }
+
+    public void StopPerforming()
+    {
+        performing = false;
+        bowTime = 0f;
+    }
+
+    private bool OnStage => performing || bowTime >= 0f;
+
+    private void Perform()
+    {
+        float beat = performTime * performBeatsPerMinute / 60f;
+        float wave = Mathf.Sin(beat * Mathf.PI);
+        if (performing)
+        {
+            performTime += Time.deltaTime;
+            float breath = performBreath * Mathf.Abs(wave);
+            performLean = performLeanAngle * wave;
+            performStretch = new Vector3(1f - breath * 0.5f, 1f + breath, 1f);
+        }
+        else if (bowTime >= 0f)
+        {
+            bowTime += Time.deltaTime;
+            float bow = bowDepth * Mathf.Sin(Mathf.Clamp01(bowTime / bowSeconds) * Mathf.PI);
+            performLean = 0f;
+            performStretch = new Vector3(1f + bow * 0.5f, 1f - bow, 1f);
+            if (bowTime >= bowSeconds) bowTime = -1f;
+        }
+
+        if (performing && performNoteGroup == null) performNoteGroup = CreateNotes("Song Notes", performNoteCount, performNotes);
+        if (performNoteGroup == null) return;
+        performNoteGroup.gameObject.SetActive(performing);
+        if (!performing) return;
+
+        Camera camera = Camera.main;
+        Quaternion facing = camera != null ? camera.transform.rotation : Quaternion.identity;
+        Vector3 right = camera != null ? camera.transform.right : Vector3.right;
+        for (int i = 0; i < performNotes.Count; i++)
+        {
+            float life = Mathf.Repeat(beat * 0.5f + i / (float)performNotes.Count, 1f);
+            float side = i % 2 == 0 ? 1f : -1f;
+            Transform note = performNotes[i];
+            note.position = Root.position + Vector3.up * (headHeight * 0.8f + noteRise * 0.5f * life) + right * side * performNoteSpread * life;
+            note.rotation = facing * Quaternion.Euler(0f, 0f, -side * 25f * life);
+            note.localScale = Vector3.one * noteSize * (life < 0.15f ? EaseOutBack(life / 0.15f) : 1f);
+            SetAlpha(note, life > 0.6f ? (1f - life) / 0.4f : 1f);
+        }
     }
 
     //private void MakeVisible()
@@ -330,9 +399,7 @@ public class CharacterEffects : MonoBehaviour
         switch (kind)
         {
             case ReactionIcon.Heart:
-                NewRect(icon, new Vector2(0.55f, 0.55f), new Vector2(-0.2f, 0.12f), 45f);
-                NewRect(icon, new Vector2(0.55f, 0.55f), new Vector2(0.2f, 0.12f), 45f);
-                NewRect(icon, new Vector2(0.68f, 0.68f), new Vector2(0f, -0.14f), 45f);
+                NewHeart(icon);
                 break;
             case ReactionIcon.Tear:
                 NewDiamond(icon, Color.white, 0.5f, 1f, 11);
@@ -354,11 +421,23 @@ public class CharacterEffects : MonoBehaviour
         return icon;
     }
 
-    private static void NewRect(Transform parent, Vector2 size, Vector2 position, float angle)
+    private static SpriteRenderer[] NewHeart(Transform parent, int order = 11)
     {
-        Transform part = NewSquare(parent, Color.white, 1f, angle, 11);
+        var parts = new SpriteRenderer[HeartShape.Parts.Length];
+        for (int i = 0; i < parts.Length; i++)
+        {
+            var (size, position) = HeartShape.Parts[i];
+            parts[i] = NewRect(parent, size, position, HeartShape.Angle, order).GetComponent<SpriteRenderer>();
+        }
+        return parts;
+    }
+
+    private static Transform NewRect(Transform parent, Vector2 size, Vector2 position, float angle, int order = 11)
+    {
+        Transform part = NewSquare(parent, Color.white, 1f, angle, order);
         part.localScale = new Vector3(size.x, size.y, 1f);
         part.localPosition = position;
+        return part;
     }
 
     private void Drunk()
@@ -399,8 +478,15 @@ public class CharacterEffects : MonoBehaviour
 
     private float Shine()
     {
-        if (shineTime < 0f) return 1f;
+        bool reacting = state != null && state.data.songReaction != SongReaction.None && shineTime < shineSeconds;
+        if (!reacting)
+        {
+            if (shining) StopShining();
+            return 1f;
+        }
+        shining = true;
         shineTime += Time.deltaTime;
+        bool songWorked = state.data.songReaction == SongReaction.Worked;
         float progress = Mathf.Clamp01(shineTime / shineSeconds);
         float fade = progress > 0.7f ? (1f - progress) / 0.3f : 1f;
 
@@ -418,7 +504,7 @@ public class CharacterEffects : MonoBehaviour
         float t = Time.time;
         Quaternion facing = Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
         if (shine == null) shine = CreateShine();
-        shine.gameObject.SetActive(songWorked && progress < 1f);
+        shine.gameObject.SetActive(songWorked);
         if (songWorked)
         {
             Vector3 center = Root.position + Vector3.up * headHeight * 0.5f;
@@ -435,7 +521,7 @@ public class CharacterEffects : MonoBehaviour
         }
 
         if (cross == null) cross = CreateCross();
-        cross.gameObject.SetActive(!songWorked && progress < 1f);
+        cross.gameObject.SetActive(!songWorked);
         if (!songWorked)
         {
             float pop = progress < 0.1f ? EaseOutBack(progress / 0.1f) : 1f;
@@ -444,12 +530,17 @@ public class CharacterEffects : MonoBehaviour
             cross.localScale = Vector3.one * crossSize * pop * fade;
         }
 
-        if (progress < 1f) return 1f + (songWorked ? growAmount : -shrinkAmount) * grow;
-        shineTime = -1f;
+        return 1f + (songWorked ? growAmount : -shrinkAmount) * grow;
+    }
+
+    private void StopShining()
+    {
+        shining = false;
         songOffset = Vector3.zero;
+        shine.gameObject.SetActive(false);
+        cross.gameObject.SetActive(false);
         for (int i = 0; i < sprites.Length; i++)
             if (sprites[i] != null) sprites[i].color = spriteColors[i];
-        return 1f;
     }
 
     private void CoherenceLost()
@@ -466,39 +557,30 @@ public class CharacterEffects : MonoBehaviour
         for (int i = 0; i < sprites.Length; i++)
             if (sprites[i] != null) sprites[i].color = Color.Lerp(spriteColors[i], hurtColor * spriteColors[i].a, hurt);
 
-        if (ring == null) ring = CreateRing();
-        ring.gameObject.SetActive(progress < 1f);
+        heartRow.gameObject.SetActive(progress < 1f);
         Camera camera = Camera.main;
-        ring.position = Root.position + Vector3.up * (headHeight + headGap + ringRadius);
-        ring.rotation = camera != null ? camera.transform.rotation : Quaternion.identity;
-        ring.localScale = Vector3.one;
+        heartRow.position = Root.position + Vector3.up * (headHeight + headGap + heartSize);
+        heartRow.rotation = camera != null ? camera.transform.rotation : Quaternion.identity;
+        heartRow.localScale = Vector3.one * pop;
 
-        Color color = Color.Lerp(ringCalmColor, ringBrokenColor, hitStrength);
         float jitter = 0.012f * hitStrength;
-        for (int i = 0; i < segments.Count; i++)
+        for (int i = 0; i < hearts.Count; i++)
         {
-            Transform segment = segments[i];
-            bool kept = i < keptSegments;
-            bool falling = !kept && i < keptBefore;
-            segment.gameObject.SetActive(kept || falling);
-            if (!kept && !falling) continue;
+            HeartSlot heart = hearts[i];
+            bool kept = i < keptHearts;
+            bool breaking = i == keptHearts;
 
-            float angle = Mathf.PI * 0.5f - i * Mathf.PI * 2f / segments.Count;
-            Vector3 outward = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
-            Vector3 spot = outward * ringRadius;
-            float alpha = fade;
+            Vector3 spot = Vector3.right * (i - (hearts.Count - 1) * 0.5f) * (heartSize + heartGap);
             if (kept) spot += new Vector3(Mathf.Sin(coherenceTime * 50f + i), Mathf.Cos(coherenceTime * 43f + i * 2f), 0f) * jitter;
-            else
-            {
-                float t = coherenceTime;
-                spot += outward * 0.25f * t + Vector3.down * 1.2f * t * t;
-                alpha *= Mathf.Clamp01(1f - t / (duration * 0.6f));
-            }
-            segment.localPosition = spot;
-            segment.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f + (kept ? 0f : coherenceTime * 360f));
-            segment.localScale = new Vector3(segmentSize.x, segmentSize.y, 1f) * pop;
-            var renderer = segment.GetComponent<SpriteRenderer>();
-            renderer.color = new Color(color.r, color.g, color.b, alpha);
+            heart.root.localPosition = spot;
+            heart.root.localScale = Vector3.one * heartSize;
+            Tint(heart.emptyParts, emptyHeartColor, fade);
+
+            heart.fill.gameObject.SetActive(kept || breaking);
+            if (!kept && !breaking) continue;
+
+            var (flash, alpha) = HeartShape.Pose(heart.fill, heart.fillParts, breaking ? coherenceTime : 0f, heartBeatSeconds, duration * 0.5f);
+            Tint(heart.fillParts, Color.Lerp(heartColor, Color.white, flash), fade * alpha);
         }
 
         if (progress < 1f) return;
@@ -508,13 +590,39 @@ public class CharacterEffects : MonoBehaviour
             if (sprites[i] != null) sprites[i].color = spriteColors[i];
     }
 
-    private Transform CreateRing()
+    private struct HeartSlot
     {
-        Transform group = new GameObject("Coherence").transform;
-        group.SetParent(Root, false);
-        for (int i = 0; i < ringSegments; i++)
-            segments.Add(ProceduralSprites.Shape(group, ProceduralSprites.Square, Color.white, segmentSize, Vector2.zero, 0f, 15));
-        return group;
+        public Transform root;
+        public Transform fill;
+        public SpriteRenderer[] fillParts;
+        public SpriteRenderer[] emptyParts;
+    }
+
+    private Transform CreateHearts(int count)
+    {
+        Transform row = NewChild("Coherence", Root);
+        for (int i = 0; i < count; i++)
+        {
+            Transform root = NewChild("Heart", row);
+            Transform empty = NewChild("Empty", root);
+            empty.localScale = Vector3.one * emptyHeartScale;
+            Transform fill = NewChild("Fill", root);
+            hearts.Add(new HeartSlot { root = root, fill = fill, emptyParts = NewHeart(empty, 14), fillParts = NewHeart(fill, 15) });
+        }
+        return row;
+    }
+
+    private static void Tint(SpriteRenderer[] parts, Color color, float alpha)
+    {
+        color.a *= alpha;
+        foreach (var part in parts) part.color = color;
+    }
+
+    private static Transform NewChild(string name, Transform parent)
+    {
+        Transform child = new GameObject(name).transform;
+        child.SetParent(parent, false);
+        return child;
     }
 
     private Transform CreateCross()
@@ -543,7 +651,7 @@ public class CharacterEffects : MonoBehaviour
         danceOffset = dancing ? new Vector3(danceSway * wave, danceHop * Mathf.Abs(wave), 0f) : Vector3.zero;
         danceLean = dancing ? danceLeanAngle * wave : 0f;
 
-        if (dancing && noteGroup == null) noteGroup = CreateNotes();
+        if (dancing && noteGroup == null) noteGroup = CreateNotes("Notes", noteCount, notes);
         if (noteGroup == null) return;
         noteGroup.gameObject.SetActive(dancing);
         if (!dancing) return;
@@ -559,32 +667,34 @@ public class CharacterEffects : MonoBehaviour
             note.position = Root.position + Vector3.up * (headHeight * 0.7f + rise * noteRise) + right * side;
             note.rotation = facing * Quaternion.Euler(0f, 0f, 15f * Mathf.Sin(beat * Mathf.PI + i));
             note.localScale = Vector3.one * noteSize * (rise < 0.15f ? EaseOutBack(rise / 0.15f) : 1f);
-            float alpha = rise > 0.7f ? (1f - rise) / 0.3f : 1f;
-            foreach (var part in note.GetComponentsInChildren<SpriteRenderer>())
-            {
-                Color color = part.color;
-                color.a = alpha;
-                part.color = color;
-            }
+            SetAlpha(note, rise > 0.7f ? (1f - rise) / 0.3f : 1f);
         }
     }
 
-    private Transform CreateNotes()
+    private Transform CreateNotes(string name, int count, List<Transform> into)
     {
-        Transform group = new GameObject("Notes").transform;
-        group.SetParent(Root, false);
-        for (int i = 0; i < noteCount; i++)
+        Transform group = NewChild(name, Root);
+        for (int i = 0; i < count; i++)
         {
-            Transform note = new GameObject("Note").transform;
-            note.SetParent(group, false);
+            Transform note = NewChild("Note", group);
             NewRect(note, new Vector2(0.42f, 0.32f), new Vector2(0f, 0f), 20f);
             NewRect(note, new Vector2(0.08f, 0.75f), new Vector2(0.18f, 0.36f), 0f);
             NewRect(note, new Vector2(0.3f, 0.1f), new Vector2(0.3f, 0.66f), -30f);
             Color color = noteColors.Length > 0 ? noteColors[i % noteColors.Length] : Color.white;
             foreach (var part in note.GetComponentsInChildren<SpriteRenderer>()) part.color = color;
-            notes.Add(note);
+            into.Add(note);
         }
         return group;
+    }
+
+    private static void SetAlpha(Transform item, float alpha)
+    {
+        foreach (var part in item.GetComponentsInChildren<SpriteRenderer>())
+        {
+            Color color = part.color;
+            color.a = alpha;
+            part.color = color;
+        }
     }
 
     private Transform NewBubble()

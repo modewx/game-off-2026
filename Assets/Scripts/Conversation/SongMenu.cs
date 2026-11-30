@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -6,6 +7,8 @@ using UnityEngine.InputSystem;
 public class SongMenu : MonoBehaviour
 {
     [SerializeField] int coherence = 3; // to start with; what's left is in PlayerState, so a rewind gives it back
+    [Tooltip("Shown above the jester while it sings. Empty: songs take effect at once, with no performance.")]
+    [SerializeField] SongLyrics lyricsPrefab;
 
     private ConversationRunner runner;
     private readonly List<NpcSchedule> listeners = new();
@@ -15,10 +18,12 @@ public class SongMenu : MonoBehaviour
     private int startCoherence;
     private CharacterEffects playerEffects;
     private SongMenuView view;
+    private SongLyrics lyrics;
     private readonly HashSet<(Role, Song)> sung = new(); // only for NPCs without an InternalState
 
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
+    public bool Singing { get; private set; }
     public int Coherence => runner != null ? runner.state.coherence : coherence;
     public int StartCoherence => coherence;
 
@@ -28,11 +33,15 @@ public class SongMenu : MonoBehaviour
         startCoherence = runner.state.coherence = coherence;
         playerEffects = GetComponentInChildren<CharacterEffects>();
         view = SongMenuView.Create(runner.BubblePrefab);
+        if (playerEffects != null) CoherenceHud.Create(this, playerEffects);
+        if (lyricsPrefab == null) return;
+        lyrics = Instantiate(lyricsPrefab);
+        lyrics.gameObject.SetActive(false);
     }
 
     public void OnInteract(InputValue value)
     {
-        if (value.isPressed && IsOpen && !lost) Close();
+        if (value.isPressed && IsOpen && !lost && !Singing) Close();
     }
 
     public void OnPause(InputValue value)
@@ -62,11 +71,11 @@ public class SongMenu : MonoBehaviour
         var journal = runner.progress.journal.ConvertAll(note => new SongMenuView.Entry { text = note.title, from = NameOf(note.from), icon = PortraitOf(note.from) });
         var options = runner.progress.songs.ConvertAll(song => new SongMenuView.SongOption
         {
-            title = song.name,
+            title = song.Title,
             reason = canSing && IsInvalid(song) ? "invalidated" : canSing && AlreadySung(song) ? "already sung" : null,
             pickable = canSing,
         });
-        view.Show(devilLine, journal, options, Coherence, startCoherence, index => Choose(runner.progress.songs[index]));
+        view.Show(devilLine, journal, options, index => Choose(runner.progress.songs[index]));
     }
 
     private static string NameOf(Role role) => role == Role.Default ? null : Regex.Replace(role.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
@@ -89,7 +98,28 @@ public class SongMenu : MonoBehaviour
 
     private void Choose(Song song)
     {
-        if (listeners.Count == 0 || IsInvalid(song) || AlreadySung(song)) return;
+        if (Singing || listeners.Count == 0 || IsInvalid(song) || AlreadySung(song)) return;
+        StartCoroutine(Sing(song));
+    }
+
+    // The menu stays open while the jester sings, so the conversation waits and the listeners react afterwards.
+    private IEnumerator Sing(Song song)
+    {
+        Singing = true;
+        view.Hide();
+        if (lyrics != null)
+        {
+            lyrics.Play(song, runner.BubblePrefab.HeadOf(transform));
+            if (playerEffects != null) playerEffects.StartPerforming();
+            yield return new WaitWhile(() => lyrics.Playing);
+            if (playerEffects != null) playerEffects.StopPerforming();
+        }
+        Singing = false;
+        TakeEffect(song);
+    }
+
+    private void TakeEffect(Song song)
+    {
         if (Advances(song))
         {
             failedSong = null;
@@ -136,7 +166,7 @@ public class SongMenu : MonoBehaviour
         if (failedSong != null)
         {
             foreach (NpcSchedule npc in listeners)
-                if (npc != null && npc.TryGetComponent(out InternalState state)) state.NotifySongFailed(failedSong);
+                if (npc != null && npc.TryGetComponent(out InternalState state)) state.NotifySongFailed();
             failedSong = null;
         }
         if (!paused) return;

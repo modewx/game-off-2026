@@ -210,7 +210,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
                 || conversation.lines.Exists(line => line.speaker == npc.role || (line.above != Role.Default && line.above == npc.role));
             if (!speaks) continue;
             // The Devil follows the player, not the conversation, so it joins from anywhere.
-            if (npc.role == Role.Devil || Vector3.Distance(npc.transform.position, host.transform.position) <= listenRadius) speakers.Add(npc);
+            if (npc.role == Role.Devil || Vector3.Distance(npc.transform.position, host.transform.position) <= NpcWorld.MeetingRadius) speakers.Add(npc);
         }
         return speakers;
     }
@@ -222,7 +222,20 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         if (npc.TryGetComponent<InternalState>(out var state) && state.data.interactState != InteractState.ReadyToInteract) return null;
         Conversation conversation = entry.conversation;
         if (conversation.oneShot && NpcWorld.Instance.HasHeard(conversation)) return null;
+        if (!SpeakersInPlace(conversation, npc)) return null;
         return conversation.requirements == null || NpcWorld.Instance.Holds(npc.role, conversation.requirements) ? conversation : null;
+    }
+
+    // A host that arrives first is ready while the others still walk, and Q would start the conversation without them.
+    private static bool SpeakersInPlace(Conversation conversation, NpcSchedule host)
+    {
+        foreach (Role role in NpcWorld.OtherSpeakers(conversation, host.role))
+        {
+            if (!NpcWorld.Instance.TryGetNpc(role, out InternalState other) || other == null) continue;
+            if (other.data.interactState != InteractState.ReadyToInteract) return false;
+            if (Vector3.Distance(other.transform.position, host.transform.position) > NpcWorld.MeetingRadius) return false;
+        }
+        return true;
     }
 
     // The next run of lines with the same step; false once the conversation is over.
@@ -443,9 +456,15 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         line.type == BubbleType.CanReply ? replySeconds : line.seconds > 0f ? line.seconds : listeningTo.secondsSpeaking;
 
     // Each speaker's showing line, typed out for its age on the history clock, so a rewind takes the letters away. Its bar
-    // fills over the line's seconds; a Devil step waits for the player, so it has none.
+    // fills over the line's seconds; a Devil step waits for the player, so it has none. Hidden while the jester sings,
+    // since the history clock stops then and a new line would sit there empty.
     private void ShowBubbles()
     {
+        if (menu.Singing)
+        {
+            foreach (var bubble in bubbles.Values) bubble.gameObject.SetActive(false);
+            return;
+        }
         bool devilSpeaks = DevilSpeaks;
         foreach (var (anchor, bubble) in bubbles)
             if (!turns.Exists(t => t.anchor == anchor && !t.Waiting)) bubble.gameObject.SetActive(false);
