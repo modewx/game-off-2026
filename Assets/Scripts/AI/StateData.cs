@@ -117,6 +117,9 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public string cameFrom;  // the rule followed before it
     public string startedOn; // the rule Execute Schedule last set off on, so after a rewind it isn't sent back to the start
     public string arrivedOn; // the rule whose destination it last got to
+    public float arrivedAt;  // world clock when it got there
+    public string begunOn;   // the rule whose Waits ended, so its entry began
+    public float waitsUntil; // world clock when the Waits of the rule it follows end
     public EmotionalState variableDeFelicidad;
     public NavigationState navigationState;
     public DrunkLevel drunk;
@@ -163,6 +166,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         cameFrom ??= string.Empty;
         startedOn ??= string.Empty;
         arrivedOn ??= string.Empty;
+        begunOn ??= string.Empty;
         if (string.IsNullOrEmpty(storyline)) storyline = DefaultStoryline;
         if (variableDeFelicidad == EmotionalState.NoValue) variableDeFelicidad = EmotionalState.Neutral;
         if (navigationState == NavigationState.NoValue) navigationState = NavigationState.Idle;
@@ -283,6 +287,9 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && Text(cameFrom) == Text(other.cameFrom)
         && Text(startedOn) == Text(other.startedOn)
         && Text(arrivedOn) == Text(other.arrivedOn)
+        && arrivedAt == other.arrivedAt
+        && Text(begunOn) == Text(other.begunOn)
+        && waitsUntil == other.waitsUntil
         && variableDeFelicidad == other.variableDeFelicidad
         && navigationState == other.navigationState
         && drunk == other.drunk
@@ -318,6 +325,9 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(Text(cameFrom));
         hash.Add(Text(startedOn));
         hash.Add(Text(arrivedOn));
+        hash.Add(arrivedAt);
+        hash.Add(Text(begunOn));
+        hash.Add(waitsUntil);
         hash.Add(variableDeFelicidad);
         hash.Add(navigationState);
         hash.Add(physicalAppearance);

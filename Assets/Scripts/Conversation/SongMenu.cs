@@ -1,13 +1,11 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using FMODUnity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class SongMenu : MonoBehaviour
 {
     [SerializeField] int coherence = 3; // to start with; what's left is in PlayerState, so a rewind gives it back
-    [SerializeField] string failSound = "event:/SFX/Characters/Jester/Laugh";
 
     private ConversationRunner runner;
     private readonly List<NpcSchedule> listeners = new();
@@ -103,7 +101,6 @@ public class SongMenu : MonoBehaviour
         failedSong = song;
         runner.state.coherence--;
         lost = Coherence <= 0;
-        if (!string.IsNullOrEmpty(failSound)) RuntimeManager.PlayOneShot(failSound, transform.position);
         if (playerEffects != null) playerEffects.LoseCoherence(Coherence, startCoherence);
         if (lost) ShowMessage("You got caught.");
         else Close();

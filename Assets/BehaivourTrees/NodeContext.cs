@@ -72,6 +72,20 @@ public static class NodeContext
         return found;
     }
 
+    // the Waits between a node and the nearest stopAt above it (or the top): their seconds, and if one asks for the missed storyline
+    public static (float seconds, bool misses) WaitAbove(Node node, params Type[] stopAt)
+    {
+        float seconds = 0f;
+        bool misses = false;
+        for (Node current = ParentOf(node); current != null && !Array.Exists(stopAt, type => type.IsInstanceOfType(current)); current = ParentOf(current))
+        {
+            if (current is not WaitModifier wait) continue;
+            seconds += Math.Max(0f, wait.Seconds.ValueOrDefault());
+            misses |= wait.IfWaitingWhenHourChangesSetMissedStoryline.ValueOrDefault();
+        }
+        return (seconds, misses);
+    }
+
     // Calls give on every T below `from`. Stops at nested nodes of from's own type: they hand down their own.
     public static void HandDown<T>(Node from, Action<T> give) where T : class
     {

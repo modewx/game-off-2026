@@ -43,7 +43,7 @@ public struct ConversationLine
     public float seconds;
     [Tooltip("Lines next to each other with the same step show together. A line added with + gets the next step.")]
     public int step;
-    [Tooltip("Seconds after its step starts before this line appears, for a speaker's first line in the step; its later lines in the step follow in turn. In a step with a Devil line, Space shows it straight away.")]
+    [Tooltip("Seconds after its step starts before this line appears, for a speaker's first line in the step; its later lines in the step follow in turn. Space doesn't skip it. A Wait above a Say adds to it.")]
     public float delaySeconds;
     [Tooltip("Devil lines only, for now: the action that skips this line instead of Space, e.g. Absorb Bubble on a line telling the player to press Q. In a step with a Devil line, Q and E only work when its showing Devil line asks for them. A Devil journal or song line left at Default Skip waits for Q.")]
     public SkipAction skippableWithAction;
@@ -70,6 +70,9 @@ public class Conversation : ScriptableObject
     [NonSerialized] public List<StateCondition> requirements;
     // Under On Player: played when it fires, not offered by its NPC; its Devil lines show every time it plays.
     [NonSerialized] public bool triggered;
+    // the Waits above its Conversation Interaction: offered that long after its NPC arrives, or its On Player fires
+    [NonSerialized] public float waitSeconds;
+    [NonSerialized] public bool missesIfWaiting; // its entry's hours ending first sets Storyline If Missed
     // The Conversation Object its Conversation Interaction copied it from, if any.
     [NonSerialized] public Conversation source;
 

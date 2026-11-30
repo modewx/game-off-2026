@@ -63,9 +63,12 @@ public partial class SetStateAction : StateAction
         OnPlayerModifier onPlayer = onSong == null ? NodeContext.FindAbove<OnPlayerModifier>(node) : null;
         ConversationInteractionModifier interaction = waitForInteraction ? NodeContext.FindAbove<ConversationInteractionModifier>(node) : null;
         if (onPlayer != null && interaction != null && NodeContext.AllAbove<Node>(interaction).Contains(onPlayer)) onPlayer = null;
+        bool delayed = onSong == null && onPlayer == null && interaction != null;
+        float wait = NodeContext.WaitAbove(node, typeof(ConversationInteractionModifier), typeof(OnSongModifier), typeof(OnPlayerModifier)).seconds;
+        if (wait > 0f && !delayed) Debug.LogWarning($"The Wait above {node.GetType().Name} does nothing: it only holds back a Set under a Conversation Interaction.");
         if (onSong == null && onPlayer == null)
         {
-            if (interaction != null) interaction.AddDelayedEffect(new DelayedEffect { conditions = conditions, effect = effect });
+            if (delayed) interaction.AddDelayedEffect(new DelayedEffect { conditions = conditions, effect = effect, seconds = wait });
             else if (NpcWorld.Instance.Holds(owner, conditions)) NpcWorld.Instance.Apply(owner, effect);
             return;
         }

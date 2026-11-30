@@ -40,6 +40,7 @@ public struct StatePattern
     public PhysicalAppearance physicalAppearance;
     public OptionalBool burning;
     public OptionalBool shifgrethorBroken;
+    public OptionalBool readyToInteract;
     public string routine;
     public string cameFrom;
     public string storyline;
@@ -56,7 +57,7 @@ public struct StatePattern
         (emotion != EmotionalState.NoValue ? 1 : 0) + (shifgrethorBroken != OptionalBool.NoValue ? 1 : 0)
         + (navigation != NavigationState.NoValue ? 1 : 0) + (drunk != DrunkLevel.NoValue ? 1 : 0)
         + (activity != Activity.NoValue ? 1 : 0) + (burning != OptionalBool.NoValue ? 1 : 0)
-        + (Has(routine) ? 1 : 0) + (Has(cameFrom) ? 1 : 0) + (HasStoryline ? 1 : 0) + (HasPreviousStoryline ? 1 : 0)
+        + (readyToInteract != OptionalBool.NoValue ? 1 : 0) + (Has(routine) ? 1 : 0) + (Has(cameFrom) ? 1 : 0) + (HasStoryline ? 1 : 0) + (HasPreviousStoryline ? 1 : 0)
         + (HasFact ? 1 : 0);
 
     public InternalStateData ApplyTo(InternalStateData state)
@@ -99,6 +100,8 @@ public struct StatePattern
         if (physicalAppearance != PhysicalAppearance.NoValue) state.physicalAppearance = physicalAppearance;
         if (burning != OptionalBool.NoValue) state.burning = burning == OptionalBool.True;
         if (shifgrethorBroken != OptionalBool.NoValue) state.shifgrethorBroken = shifgrethorBroken == OptionalBool.True;
+        if (readyToInteract != OptionalBool.NoValue)
+            state.interactState = readyToInteract == OptionalBool.True ? InteractState.ReadyToInteract : InteractState.NoInteract;
         if (Has(routine)) state.routine = routine;
         if (Has(cameFrom)) state.cameFrom = cameFrom;
         if (HasStoryline && state.storyline != storyline)
@@ -119,6 +122,7 @@ public struct StatePattern
         if (activity != Activity.NoValue) parts.Add($"Activity = {activity}");
         if (burning != OptionalBool.NoValue) parts.Add($"Burning = {burning}");
         if (shifgrethorBroken != OptionalBool.NoValue) parts.Add($"ShifgrethorBroken = {shifgrethorBroken}");
+        if (readyToInteract != OptionalBool.NoValue) parts.Add($"ReadyToInteract = {readyToInteract}");
         if (Has(routine)) parts.Add($"Routine = {routine}");
         if (Has(cameFrom)) parts.Add($"CameFrom = {cameFrom}");
         if (HasStoryline) parts.Add($"Storyline = {storyline}");
@@ -218,10 +222,11 @@ public class TriggeredConversation : IRewindable
     public Conversation conversation;
     public bool held;
     public bool queued;
-    private readonly Track<(bool, bool)> m_History = new();
+    public float queuedAt; // world clock: the Waits above its Conversation Interaction count from here
+    private readonly Track<(bool, bool, float)> m_History = new();
 
-    public void Record(float time) => m_History.Record(time, (held, queued));
-    public void Restore(float time) => (held, queued) = m_History.Empty ? (held, queued) : m_History.At(time);
+    public void Record(float time) => m_History.Record(time, (held, queued, queuedAt));
+    public void Restore(float time) => (held, queued, queuedAt) = m_History.Empty ? (held, queued, queuedAt) : m_History.At(time);
     public void Cut(float time) => m_History.Cut(time);
 }
 
@@ -268,6 +273,7 @@ public class DelayedEffect
 {
     public List<StateCondition> conditions;
     public StateEffect effect;
+    public float seconds; // the Waits above its Set: after the one before it
 }
 
 // A Say Auto under a Conversation Interaction whose lines end (Loop Times above 0) and whose Wait Timeout isn't 0.
@@ -295,14 +301,17 @@ public class InteractionWait : IRewindable
     public bool heard;
     public bool done;
     public float idleSeconds; // how long only Say Autos that haven't started have been left
+    public float doneAt;      // world clock when it was done: its Sets' Waits count from here
+    public int applied;       // its effects applied or dropped, in order
     private readonly Track<WaitState> m_History = new();
 
     public bool HoursEnded(int hour) => hour == AdvancingClock.DayOver || hour >= endHour;
     public string Name => conversation != null ? NpcWorld.Label(conversation) : $"{entryId}'s Say Auto";
+    public bool Pending => !done || applied < effects.Count;
 
     public void Record(float time) => m_History.Record(time, new WaitState
     {
-        active = active, heard = heard, done = done, idleSeconds = idleSeconds,
+        active = active, heard = heard, done = done, idleSeconds = idleSeconds, doneAt = doneAt, applied = applied,
         started = Bits(c => c.started), finished = Bits(c => c.finished), skipped = Bits(c => c.skipped),
     });
 
@@ -310,7 +319,7 @@ public class InteractionWait : IRewindable
     {
         if (m_History.Empty) return;
         WaitState s = m_History.At(time);
-        (active, heard, done, idleSeconds) = (s.active, s.heard, s.done, s.idleSeconds);
+        (active, heard, done, idleSeconds, doneAt, applied) = (s.active, s.heard, s.done, s.idleSeconds, s.doneAt, s.applied);
         for (int i = 0; i < chatter.Count; i++)
         {
             chatter[i].started = (s.started & 1 << i) != 0;
@@ -333,9 +342,10 @@ public class InteractionWait : IRewindable
 public struct WaitState : IEquatable<WaitState>
 {
     public bool active, heard, done;
-    public float idleSeconds;
-    public int started, finished, skipped;
+    public float idleSeconds, doneAt;
+    public int applied, started, finished, skipped;
 
     public bool Equals(WaitState o) => active == o.active && heard == o.heard && done == o.done && idleSeconds == o.idleSeconds
+                                        && doneAt == o.doneAt && applied == o.applied
                                         && started == o.started && finished == o.finished && skipped == o.skipped;
 }

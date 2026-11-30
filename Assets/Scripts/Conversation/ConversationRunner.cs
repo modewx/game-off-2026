@@ -186,6 +186,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
                 triggered.queued = false;
                 continue;
             }
+            if (AdvancingClock.Instance.Seconds < triggered.queuedAt + conversation.waitSeconds) continue;
             if (!NpcWorld.Instance.TryGetNpc(triggered.owner, out InternalState npc) || !npc.TryGetComponent(out NpcSchedule host)) continue;
             if (!OverPlayer(conversation) && !AutomaticChatter.OnScreen(host.transform.position)) continue;
             triggered.queued = false;
@@ -417,12 +418,12 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         turns.Exists(t => !t.Waiting && IsDevil(t.Current) && SkipOf(t.Current) == action);
 
     // Shows lines still waiting for their delay, else the next line of each speaker that has more. False when nothing is left.
+    // a line still waiting for its Delay Seconds isn't skipped: the step stays until it shows
     private bool Advance()
     {
-        var ready = turns.FindAll(t => t.Waiting);
-        if (ready.Count == 0) ready = turns.FindAll(t => t.HasMore);
+        var ready = turns.FindAll(t => !t.Waiting && t.HasMore);
         ready.ForEach(ShowNext);
-        return ready.Count > 0;
+        return ready.Count > 0 || turns.Exists(t => t.Waiting);
     }
 
     private void ShowNext(Turn turn)

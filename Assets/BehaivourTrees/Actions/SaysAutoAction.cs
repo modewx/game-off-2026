@@ -39,7 +39,7 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
     // Insert After last while the NPC follows the entry it's on once the song's effects apply.
     [SerializeReference] public BlackboardVariable<AutoSayMode> Mode = new(AutoSayMode.Default);
     // Under a Conversation Interaction: how long the Set nodes there wait for it once the conversation is heard.
-    // -1: until its last line. 0: they don't wait for it. Above 0: at most that many seconds.
+    // -1: until its last line. 0: they don't wait for it. Above 0: at most that many seconds, after the Waits above it.
     [SerializeReference] public BlackboardVariable<float> WaitTimeout = new(-1f);
 
     private ConversationInteractionModifier m_ConversationInteraction;
@@ -86,6 +86,7 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
             playWhenFirstOnScreen = PlayWhenFirstOnScreen.ValueOrDefault(),
             mode = mode,
             start = start,
+            wait = NodeContext.WaitAbove(this, typeof(ScheduleEntryModifier), typeof(OnSongModifier), typeof(OnPlayerModifier)).seconds,
         };
 
         global::Role speaker = Role.ValueOrDefault();
@@ -116,7 +117,7 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
         NpcWorld.Instance.AddChatter(chatter);
         float timeout = WaitTimeout.ValueOrDefault(-1f);
         if (m_ConversationInteraction != null && !chatter.FlagOnly && phase.loopTimes > 0 && timeout != 0f)
-            m_ConversationInteraction.AddChatterWait(new ChatterWait { chatter = chatter, timeout = timeout });
+            m_ConversationInteraction.AddChatterWait(new ChatterWait { chatter = chatter, timeout = timeout > 0f ? timeout + phase.wait : timeout });
         return Status.Success;
     }
 }

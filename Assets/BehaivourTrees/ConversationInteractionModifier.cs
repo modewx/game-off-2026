@@ -33,6 +33,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     private AutomaticConversation m_AutoChatter;
     private bool m_LastLineCanReply;
     [NonSerialized] private List<List<ConditionModifier>> m_LineWhens; // the Whens around each line, in line order
+    [NonSerialized] private Node m_LastFrom; // the Say that added the last line
 
     public void SetScheduleEntry(ScheduleEntryModifier entry) => m_ScheduleEntry = entry;
     public ScheduleEntryModifier GetScheduleEntry() => m_ScheduleEntry;
@@ -49,6 +50,9 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     {
         var lines = m_Conversation.lines;
         line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + 1;
+        // the Waits above a Say hold back its first line
+        if (from != m_LastFrom) line.delaySeconds += NodeContext.WaitAbove(from, typeof(ConversationInteractionModifier)).seconds;
+        m_LastFrom = from;
         lines.Add(line);
         m_LineWhens.Add(NodeContext.WhensBetween(from, this));
     }
@@ -73,9 +77,11 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
             LogFailure("A Schedule Entry holds one conversation, so only the last Conversation Interaction under it is used.", isError: true);
 
         m_LastLineCanReply = false;
+        m_LastFrom = null;
         Conversation start = ConversationObject.ValueOrDefault();
         m_Conversation = start != null ? Object.Instantiate(start) : ScriptableObject.CreateInstance<Conversation>();
         m_Conversation.source = start;
+        (m_Conversation.waitSeconds, m_Conversation.missesIfWaiting) = NodeContext.WaitAbove(this, typeof(ScheduleEntryModifier), typeof(OnPlayerModifier));
         m_LineWhens = m_Conversation.lines.ConvertAll(_ => new List<ConditionModifier>());
         string id = ConversationId.ValueOrDefault();
         if (!string.IsNullOrWhiteSpace(id)) m_Conversation.id = id.Trim();

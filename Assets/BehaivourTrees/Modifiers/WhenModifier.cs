@@ -17,7 +17,9 @@ public partial class WhenModifier : ConditionModifier
     [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
     [SerializeReference] public BlackboardVariable<Activity> Activity;
     [SerializeReference] public BlackboardVariable<OptionalBool> Burning;
-   
+    // e.g. False for chatter while a Wait holds back its Conversation Interaction
+    [SerializeReference] public BlackboardVariable<OptionalBool> ReadyToInteract;
+
 
     // exact id of schedule entry, not used
     // [SerializeReference] public BlackboardVariable<string> Routine;
@@ -46,6 +48,7 @@ public partial class WhenModifier : ConditionModifier
             drunk = Drunk.ValueOrDefault(),
             activity = Activity.ValueOrDefault(),
             burning = Burning.ValueOrDefault(),
+            readyToInteract = ReadyToInteract.ValueOrDefault(),
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
             //routine = Routine.ValueOrDefault()?.Trim(),
             cameFrom = CameFrom.ValueOrDefault()?.Trim(),

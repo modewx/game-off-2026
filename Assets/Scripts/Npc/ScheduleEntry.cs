@@ -14,6 +14,9 @@ public struct ScheduleEntry
     public Song advanceSong; // TODO borrar viejo sistema
 
     public PhysicalAppearance appearance;
+    public float waitSeconds;    // the Waits above its Schedule Entry: it begins that long after it's picked
+    public bool missesIfWaiting; // its hours ending first sets Storyline If Missed
+
     public bool Covers(int hour)
     {
         return hour >= startHour && hour < endHour;

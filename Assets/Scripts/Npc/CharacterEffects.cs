@@ -51,7 +51,7 @@ public class CharacterEffects : MonoBehaviour
     [SerializeField] float shineRadius = 0.35f;
     [SerializeField] Color shineColor = new(1f, 0.85f, 0.3f);
     [SerializeField] Color flashColor = new(1f, 0.95f, 0.7f);
-    [SerializeField] string[] songSounds = { "event:/SFX/Characters/Jester/Laugh", "event:/SFX/Characters/Jester/Shapeshift" };
+    [SerializeField] EventReference[] songSounds;
     [Header("Song Failed")]
     [SerializeField] float shrinkAmount = 0.15f;
     [SerializeField] float failShake = 0.05f;
@@ -67,6 +67,7 @@ public class CharacterEffects : MonoBehaviour
     [SerializeField] Color ringCalmColor = Color.white;
     [SerializeField] Color ringBrokenColor = new(1f, 0.15f, 0.1f);
     [SerializeField] Color hurtColor = new(1f, 0.35f, 0.35f);
+    [SerializeField] EventReference coherenceSound;
     [Header("Dancing")]
     [SerializeField] float danceBeatsPerMinute = 120f;
     [SerializeField] float danceHop = 0.08f;
@@ -155,21 +156,22 @@ public class CharacterEffects : MonoBehaviour
         state.SongFailed -= SongFailed;
     }
 
-    private void SongWorked(Song song) => SongReaction(true, songSounds);
+    private void SongWorked(Song song) => SongReaction(true);
 
-    private void SongFailed(Song song) => SongReaction(false, System.Array.Empty<string>());
+    private void SongFailed(Song song) => SongReaction(false);
 
-    private void SongReaction(bool worked, string[] sounds)
+    private void SongReaction(bool worked)
     {
         headHeight = HeadHeight();
         shineTime = 0f;
         songWorked = worked;
-        if (sounds.Length > 0) RuntimeManager.PlayOneShot(sounds[Random.Range(0, sounds.Length)], transform.position);
+        if (worked) Sfx.PlayAny(songSounds, transform.position);
     }
 
     public void LoseCoherence(int left, int max)
     {
         if (max <= 0) return;
+        Sfx.Play(coherenceSound, transform.position);
         if (keptSegments < 0) keptSegments = ringSegments;
         keptBefore = keptSegments;
         keptSegments = Mathf.RoundToInt(ringSegments * Mathf.Clamp01(left / (float)max));

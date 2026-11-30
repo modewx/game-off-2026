@@ -69,7 +69,7 @@ public class NpcWorld : MonoBehaviour
     {
         s_Instance = this;
         m_CycleNumber = 0;
-        UseGlobalRuleGraph();
+        // UseGlobalRuleGraph();
         m_mainCharacter = GameObject.Find("Main Character");
         Assert.IsTrue(m_mainCharacter != null, "No GameObject named `Main Character` in scene with maincharacter");
         MainCharacterInitialPos = m_mainCharacter.transform.position;
@@ -153,7 +153,15 @@ public class NpcWorld : MonoBehaviour
         var keep = new HashSet<object>(m_Rules.Where(r => r.entry.conversation != null).Select(r => r.entry.conversation.HeardKey)
                 .Concat(m_Triggered.Select(t => t.conversation.HeardKey)));
         m_Heard.RemoveAll(key => !keep.Contains(key));
+        // the clock starts again, so what's kept keeps its remaining Waits
+        float passed = Clock;
         AdvancingClock.Instance.ResetHour();
+        foreach (InteractionWait kept in m_Waits) kept.doneAt -= passed;
+        foreach (InternalState kept in m_Npcs.Values.Where(npc => !Resets(npc.data.characterRole)))
+        {
+            kept.data.arrivedAt -= passed;
+            kept.data.waitsUntil -= passed;
+        }
         // restarting compiles right away and re-registers, so everyone is restored first, from a copy of m_Npcs
         List<InternalState> resets = m_Npcs.Values.Where(npc => Resets(npc.data.characterRole)).ToList();
         foreach (InternalState npc in resets) npc.data = m_InitialConditions[npc].state.Clone();
@@ -292,11 +300,18 @@ public class NpcWorld : MonoBehaviour
 
     public void AddWait(InteractionWait wait) => m_Waits.Add(wait);
 
-    // In graph order, each checking its Whens now, so one can change what a later one checks.
-    public void ApplyDelayed(InteractionWait wait)
+    // In graph order, each checking its Whens now, so one can change what a later one checks. A Wait above a Set holds it
+    // that long after the one before it, unless all.
+    public void ApplyDelayed(InteractionWait wait, bool all = true)
     {
-        foreach (DelayedEffect delayed in wait.effects)
+        float at = wait.doneAt;
+        for (int i = 0; i < wait.effects.Count; i++)
         {
+            DelayedEffect delayed = wait.effects[i];
+            at += delayed.seconds;
+            if (i < wait.applied) continue;
+            if (!all && Clock < at) return;
+            wait.applied = i + 1;
             if (Holds(wait.owner, delayed.conditions)) Apply(wait.owner, delayed.effect);
             else Trace($"{wait.owner} skips '{delayed.effect.pattern}' after '{wait.Name}': its When doesn't hold");
         }
@@ -371,6 +386,7 @@ public class NpcWorld : MonoBehaviour
         bool running = CharacterTime.World == TimeState.Running;
         foreach (InteractionWait wait in m_Waits)
         {
+            if (wait.done) ApplyDelayed(wait, all: false);
             if (wait.done || !wait.active || (wait.conversation != null && !wait.heard) || !ChatterDone(wait, running)) continue;
             End(wait, $"{wait.owner}'s wait for '{wait.Name}' ended, so the Set nodes after it apply", apply: true);
         }
@@ -410,6 +426,7 @@ public class NpcWorld : MonoBehaviour
             if (holds && !triggered.held && !triggered.queued && !(conversation.oneShot && HasHeard(conversation)))
             {
                 triggered.queued = true;
+                triggered.queuedAt = Clock;
                 Trace($"{triggered.owner}'s On Player {triggered.conditions[triggered.conditions.Count - 1]} now holds, so '{Label(conversation)}' is queued");
             }
             triggered.held = holds;
@@ -469,10 +486,10 @@ public class NpcWorld : MonoBehaviour
     {
         foreach (InteractionWait wait in m_Waits)
         {
-            if (wait.done || wait.owner != role || !wait.HoursEnded(hour)) continue;
-            if (!wait.active) wait.done = true;
+            if (!wait.Pending || wait.owner != role || !wait.HoursEnded(hour)) continue;
+            if (!wait.active) End(wait, null, apply: false);
             else if (wait.conversation == null || wait.heard)
-                End(wait, $"{role}'s hours for '{wait.Name}' ended, so the Set nodes after it apply without waiting for its Say Auto", apply: true);
+                End(wait, $"{role}'s hours for '{wait.Name}' ended, so the Set nodes after it apply without waiting for its Say Autos or Waits", apply: true, all: true);
             else End(wait, $"{role}'s hours for '{wait.Name}' ended before the player heard it, so the Set nodes after it are dropped", apply: false);
         }
     }
@@ -482,16 +499,18 @@ public class NpcWorld : MonoBehaviour
     {
         foreach (InteractionWait wait in m_Waits)
         {
-            if (!wait.done && wait.active && wait.owner == role && which(wait))
+            if (wait.Pending && wait.active && wait.owner == role && which(wait))
                 End(wait, $"The Set nodes after {role}'s '{wait.Name}' are cancelled: {why}", apply: false);
         }
     }
 
-    private void End(InteractionWait wait, string why, bool apply)
+    private void End(InteractionWait wait, string why, bool apply, bool all = false)
     {
+        if (!wait.done) wait.doneAt = Clock;
         wait.done = true;
-        Trace(why);
-        if (apply) ApplyDelayed(wait);
+        if (why != null) Trace(why);
+        if (apply) ApplyDelayed(wait, all);
+        else wait.applied = wait.effects.Count;
     }
 
     private bool Follows(InteractionWait wait) => m_Npcs.TryGetValue(wait.owner, out InternalState npc) && npc.data.routine == wait.entryId;
@@ -525,6 +544,8 @@ public class NpcWorld : MonoBehaviour
         if (!m_Npcs.TryGetValue(role, out InternalState npc)) return false;
 
         EndWaits(role, hour);
+        if (m_Followed.TryGetValue(role, out Rule waited) && MissedWhileWaiting(npc, waited, hour))
+            Miss(role, waited.entry.conversation, "its Wait hadn't ended");
         Rule best = Best(role, hour, checkMeetings: true);
         if (!m_Followed.TryGetValue(role, out Rule followed) || followed != best)
         {
@@ -541,15 +562,43 @@ public class NpcWorld : MonoBehaviour
             npc.data.routine = best.id;
             // Not ready for the new entry's conversation until Execute Schedule gets it there.
             npc.data.interactState = InteractState.NoInteract;
-
-            if (best.entry.appearance != PhysicalAppearance.NoValue) npc.data.physicalAppearance = best.entry.appearance;
+            npc.data.begunOn = string.Empty;
+            npc.data.waitsUntil = Clock + best.entry.waitSeconds;
         }
         foreach (InteractionWait wait in m_Waits)
         {
             if (wait.owner == role && wait.entryId == best.id) wait.active = true;
         }
+        // matched, but its entry begins once the Waits above it end
+        if (npc.data.begunOn != best.id)
+        {
+            if (Clock < npc.data.waitsUntil) return false;
+            npc.data.begunOn = best.id;
+            if (best.entry.waitSeconds > 0f) Trace($"{role}'s Wait before '{best.id}' ended");
+            if (best.entry.appearance != PhysicalAppearance.NoValue) npc.data.physicalAppearance = best.entry.appearance;
+        }
         entry = best.entry;
         return true;
+    }
+
+    private static float Clock => AdvancingClock.Instance.Seconds;
+
+    private bool MissedWhileWaiting(InternalState npc, Rule followed, int hour)
+    {
+        // TODO(human)
+        return false;
+    }
+
+    // sets Storyline If Missed on the NPC and the conversation's other speakers, if it's set and nobody heard it after all
+    public void Miss(Role role, Conversation conversation, string why)
+    {
+        if (conversation == null || HasHeard(conversation)) return;
+        StorylineAsset missed = conversation.storylineIfMissed;
+        Trace($"{role} missed \"{Label(conversation)}\": {why}" + (missed != null ? $", so it's set to {missed.Id}" : "; it has no Storyline If Missed"));
+        if (missed == null) return;
+        var effect = new StateEffect { who = Role.Default, pattern = new StatePattern { storyline = missed.Id } };
+        Apply(role, effect);
+        foreach (Role other in OtherSpeakers(conversation, role)) Apply(other, effect);
     }
 
 
