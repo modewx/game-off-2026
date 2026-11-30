@@ -5,28 +5,38 @@ using System.Linq;
 using Unity.Behavior;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using static RuleGraphBuilder;
 
-// Builds the whole story rule graph into SimpleBranchingGraph_Bern: the court's schedules and talks (Court), the Devil's
-// chapter scenes and the Red Baron intro (Devil). The design is in the "King Logic Pass" sheet, Implementation Plan tab.
+// Builds the story's rule graphs, one per character, into Assets/RuleGraphs/Story: the court's schedules and talks
+// (Court), the Devil's chapter scenes, hints and the Red Baron intro (Devil). Tools > Rules > Set Up Story Scene puts
+// each graph on its character. The design is in the "King Logic Pass" sheet, Implementation Plan tab.
 //
 // Dialogue and songs come from Assets/Data/Story/StoryLines.json (exported from the sheet's "Writing Script" tab). Lines are picked
 // here by their script ID, so a text change only needs a new export and a rebuild. A line added after "CB06-Q3" with the
 // id "CB06-Q3a" is picked up with it.
 //
 // State: the Devil's storyline is the chapter. Everything that changes within a day is a Fact on a character (a reset
-// cycle clears it) or When Heard. Rebuilding replaces any hand edits in the graph asset.
+// cycle clears it) or When Heard. Rebuilding replaces any hand edits in the graph assets.
 internal static partial class StoryGraphBuilder
 {
-    private const string k_Graph = "Assets/RuleGraphs/SimpleBranchingGraph_Bern.asset";
+    private const string k_Graphs = "Assets/RuleGraphs/Story";
     private const string k_Data = "Assets/Data/Story/StoryLines.json";
     private const string k_Facts = "Assets/Data/Facts";
-    private const string k_DistanceCheck = "Assets/Data/PlayerChecks/Player Distance.asset";
+    private const string k_Checks = "Assets/Data/PlayerChecks";
     internal const string ScenePath = "Assets/Scenes/StoryComplexScene.unity";
 
     private const Role King = Role.King, Queen = Role.Queen, Knight = Role.Knight, Princess = Role.Princess, Priest = Role.Priest,
         Commander = Role.Commander, Chancellor = Role.Chancellor, Treasurer = Role.Treasurer, Duchess = Role.Duchess,
         Inquisitor = Role.Inquisitor, Baron = Role.RedBaron, Devil = Role.Devil;
+
+    // The characters with a graph of their own.
+    internal static readonly Role[] Cast =
+    {
+        King, Queen, Knight, Princess, Priest, Commander, Chancellor, Treasurer, Duchess, Inquisitor, Baron, Devil,
+    };
+
+    internal static string GraphPath(Role role) => $"{k_Graphs}/Story_{role}.asset";
 
     // The scene's clock, set by Set Up Story Scene. The day is five phases of an hour: Phase 1 is 17-18, ... Phase 5 is
     // 21-22. The day is over at 22, when it starts again.
@@ -42,19 +52,22 @@ internal static partial class StoryGraphBuilder
         if (!Load()) return;
         s_Placed.Clear();
         s_Talks.Clear();
-        Spec root = Root();
+        Dictionary<Role, Spec> roots = Roots();
 
-        BehaviorAuthoringGraph graph = RuleGraphBuilder.Rebuild(k_Graph, root);
-        ScheduleEntryIdSync.Apply(graph);
-        graph.SetAssetDirty();
-        graph.BuildRuntimeGraph();
-        AssetDatabase.SaveAssetIfDirty(graph);
+        foreach (Role role in Cast)
+        {
+            BehaviorAuthoringGraph graph = RuleGraphBuilder.Rebuild(GraphPath(role), roots[role]);
+            ScheduleEntryIdSync.Apply(graph);
+            graph.SetAssetDirty();
+            graph.BuildRuntimeGraph();
+            AssetDatabase.SaveAssetIfDirty(graph);
+        }
 
         CheckScene();
         string unused = string.Join(", ", s_Lines.Keys.Where(id => !s_Used.Contains(id)));
-        Debug.Log($"[Story] Story graph rebuilt at {k_Graph}: {s_Placed.Count} schedule entries, {s_Talks.Count} talks, " +
-                  $"{s_Used.Count}/{s_Lines.Count} script lines used." +
-                  (unused.Length > 0 ? $" Unused lines: {unused}" : ""), graph);
+        Debug.Log($"[Story] Story graphs rebuilt in {k_Graphs}: {Cast.Length} graphs, {s_Placed.Count} schedule entries, " +
+                  $"{s_Talks.Count} talks, {s_Used.Count}/{s_Lines.Count} script lines used." +
+                  (unused.Length > 0 ? $" Unused lines: {unused}" : ""));
     }
 
     // ---------------------------------------------------------------- data and assets
@@ -67,7 +80,8 @@ internal static partial class StoryGraphBuilder
     private static readonly List<string> s_Order = new();
     private static readonly HashSet<string> s_Used = new();
     private static readonly Dictionary<string, Song> s_Songs = new(); // by title, as the script names them
-    private static PlayerCheck s_Distance;
+    private static PlayerCheck s_Distance, s_Coherence, s_Missed;
+    private static readonly Dictionary<Song, PlayerCheck> s_HasSong = new();
     private static NpcNavMeshSettings s_NavSettings;
 
     private static Song Girlfriend, Approved, NoMoney, ChurchMoney, Forgiveness, KingKnows, OnYourSide;
@@ -79,7 +93,7 @@ internal static partial class StoryGraphBuilder
     private static FactAsset Boasting;                                                // Duchess
     private static FactAsset WineStep, Distracted, ToPriest;                          // Commander ([A] is Distracted)
     private static FactAsset Confessing, HoldBack, Confessed, SentHome;               // Queen ([C] is Confessed)
-    private static FactAsset BaronRevealed, IntroDone, PriestSolved;                  // Devil
+    private static FactAsset BaronRevealed, IntroDone, PriestSolved, PlotKnown;       // Devil
 
     private static bool Load()
     {
@@ -116,13 +130,18 @@ internal static partial class StoryGraphBuilder
                      & TrySong("He's on your side", out OnYourSide);
         if (!songs) return false;
 
-        s_Distance = AssetDatabase.LoadAssetAtPath<PlayerCheck>(k_DistanceCheck);
+        s_Distance = Check("Player Distance");
+        s_Coherence = Check("Player Coherence");
+        s_Missed = Check("Missed Bubbles");
         s_NavSettings = AssetFiles.Find<NpcNavMeshSettings>(_ => true);
-        if (s_Distance == null || s_NavSettings == null)
+        if (s_Distance == null || s_Coherence == null || s_Missed == null || s_NavSettings == null)
         {
-            Debug.LogError($"[Story] Missing {k_DistanceCheck} or an NPC Nav Mesh Settings asset.");
+            Debug.LogError($"[Story] Missing a Player Distance, Player Coherence or Missed Bubbles check in {k_Checks}, " +
+                           "or an NPC Nav Mesh Settings asset.");
             return false;
         }
+        s_HasSong.Clear();
+        foreach (Song song in s_Songs.Values) s_HasSong[song] = HasSong(song);
 
         Chapter = new[] { "Story_Ch0_Tutorial", "Story_Ch1_ClergyBlues", "Story_Ch2_RoyalAffair", "Story_Ch3_CommunistKing", "Story_Ch4_Won" }
             .Select(StorylineAssets.FindOrCreate).ToArray();
@@ -146,8 +165,25 @@ internal static partial class StoryGraphBuilder
         BaronRevealed = Fact("Story_BaronRevealed", FactType.Bool);
         IntroDone = Fact("Story_IntroDone", FactType.Bool);
         PriestSolved = Fact("Story_PriestSolved", FactType.Bool);
+        PlotKnown = Fact("Story_PlotKnown", FactType.Bool);
         AssetDatabase.SaveAssets();
         return true;
+    }
+
+    private static PlayerCheck Check(string name) => AssetDatabase.LoadAssetAtPath<PlayerCheck>($"{k_Checks}/{name}.asset");
+
+    // The check asset that says whether the player has taken this song, created if missing.
+    private static PlayerCheck HasSong(Song song)
+    {
+        string name = $"Has Song {song.Id}";
+        PlayerCheck check = Check(name);
+        if (check != null) return check;
+        check = ScriptableObject.CreateInstance<PlayerHasSong>();
+        AssetFiles.Create(check, k_Checks, name);
+        var serialized = new SerializedObject(check);
+        serialized.FindProperty("song").objectReferenceValue = song;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        return check;
     }
 
     private static bool TrySong(string title, out Song song)
@@ -186,23 +222,29 @@ internal static partial class StoryGraphBuilder
     private static readonly List<(Role Host, int From, int To, string Destination, string Talk, Role[] Others)> s_Talks = new();
     private static readonly List<(int From, int To, Role Role, Spec Spec)> s_Rules = new(); // outside Schedule Entries
 
-    // Hour blocks in the order first used, each with its For Roles: ties between equally specific entries go to the one
-    // added first, so more important entries are added first.
-    private static Spec Root()
+    // Each character's graph: its hour blocks, in the order the whole story first used those hours, then Execute
+    // Schedule. Ties between equally specific entries go to the one added first, so more important entries are added
+    // first. For Role keeps a graph put on the wrong character from doing anything.
+    private static Dictionary<Role, Spec> Roots()
     {
         s_Rules.Clear();
         Court();
         DevilStory();
 
         var blocks = s_Placed.Select(p => (p.From, p.To, p.Role, p.Spec)).Concat(s_Rules)
-            .GroupBy(item => (item.From, item.To))
-            .Select(hours => Node<HourModifier>(Fields(("From", hours.Key.From), ("To", hours.Key.To)),
-                hours.GroupBy(item => item.Role)
-                    .Select(role => Node<ForRoleModifier>(Fields(("Role", role.Key)), role.Select(item => item.Spec).ToArray()))
-                    .ToArray()));
-        return Node<SequenceComposite>(blocks.Append(Node<RepeaterModifier>(
-            Node<ExecuteScheduleAction>(Fields(("UseNavmeshAgentRadiusToDetermineArrive", true), ("NavMeshSettings", s_NavSettings)))))
-            .ToArray());
+            .GroupBy(item => (item.From, item.To)).ToList();
+        foreach (Role extra in blocks.SelectMany(hours => hours.Select(item => item.Role)).Distinct().Except(Cast))
+            Debug.LogError($"[Story] {extra} has rules but no graph: add it to Cast.");
+
+        return Cast.ToDictionary(role => role, role =>
+        {
+            IEnumerable<Spec> own = blocks.Where(hours => hours.Any(item => item.Role == role))
+                .Select(hours => Node<HourModifier>(Fields(("From", hours.Key.From), ("To", hours.Key.To)),
+                    Node<ForRoleModifier>(Fields(("Role", role)),
+                        hours.Where(item => item.Role == role).Select(item => item.Spec).ToArray())));
+            return Node<SequenceComposite>(own.Append(Node<RepeaterModifier>(Node<ExecuteScheduleAction>(
+                Fields(("UseNavmeshAgentRadiusToDetermineArrive", true), ("NavMeshSettings", s_NavSettings))))).ToArray());
+        });
     }
 
     // ---------------------------------------------------------------- conditions
@@ -228,6 +270,13 @@ internal static partial class StoryGraphBuilder
         Node<WhenHeardModifier>(Fields(("Who", who), ("Negate", negate), ("Song", song), ("Compare", NumberCompare.AtLeast), ("Times", 1)), child);
 
     private static Condition NotHeard(Role who, Song song) => Heard(who, song, true);
+
+    private static Condition WhenPlayer(PlayerCheck check, NumberCompare compare, float value) => child =>
+        Node<WhenPlayerModifier>(Fields(("Check", check), ("Compare", compare), ("Value", value)), child);
+
+    // Whether the player has taken the song, on this day or any before it.
+    private static Condition Has(Song song) => WhenPlayer(s_HasSong[song], NumberCompare.AtLeast, 1f);
+    private static Condition Lacks(Song song) => WhenPlayer(s_HasSong[song], NumberCompare.Below, 1f);
 
     private static Condition InChapter(int chapter) => child =>
         Node<WhenModifier>(Fields(("Who", Devil), ("StorylineIs", Chapter[chapter])), child);
@@ -263,6 +312,7 @@ internal static partial class StoryGraphBuilder
             fields.Add(("TeleportToStart", true));
         }
         body = body.Where(node => node != null).ToArray();
+        CheckSetOrder(id, when, body);
         Spec[] children = body.Length == 0 ? Array.Empty<Spec>()
             : new[] { body.Length == 1 ? body[0] : Node<SequenceComposite>(body) };
         s_Placed.Add(new Placed
@@ -270,6 +320,26 @@ internal static partial class StoryGraphBuilder
             From = from, To = to, Role = role, Id = id, Destination = destination ?? start,
             Spec = Under(when, Node<ScheduleEntryModifier>(fields.ToArray(), children)),
         });
+    }
+
+    // The Sets under a conversation apply one after another, each only while the Whens above the entry still hold. So one
+    // that changes a Fact those check has to come last, or the Sets after it are skipped.
+    private static void CheckSetOrder(string id, Condition[] when, Spec[] body)
+    {
+        object Field(Spec spec, string name) => spec.Fields.FirstOrDefault(field => field.Name == name).Value;
+        IEnumerable<Spec> Below(Spec spec) => spec == null ? Enumerable.Empty<Spec>() : spec.Children.SelectMany(Below).Prepend(spec);
+
+        var checkedFacts = new HashSet<(object, object)>(Below(Under(when, null))
+            .Where(spec => Field(spec, "Fact") != null).Select(spec => (Field(spec, "Who"), Field(spec, "Fact"))));
+        foreach (Spec talk in body.SelectMany(Below).Where(spec => spec.Type == typeof(ConversationInteractionModifier)))
+        {
+            bool changed = false;
+            foreach (Spec set in talk.Children.Where(child => child?.Type == typeof(SetStateAction)))
+            {
+                if (changed) Debug.LogError($"[Story] {id}: a Set follows one that changes a Fact the entry checks, so it would be skipped.");
+                changed |= checkedFacts.Contains((Field(set, "Who"), Field(set, "Fact")));
+            }
+        }
     }
 
     // Fact cues and Devil scenes: rules that aren't tied to a Schedule Entry.
@@ -495,8 +565,22 @@ internal static partial class StoryGraphBuilder
 
     // ---------------------------------------------------------------- checks
 
-    // Warns about a clock that doesn't match the schedules, and about talks whose partners have no entry close enough in
-    // the open scene, so they could never be offered.
+    // A destination cut off from the rest of the floor makes its character stop short, e.g. on the gallery above it.
+    private static void CheckWalkable(Dictionary<string, Vector3> spots)
+    {
+        if (!NavMesh.SamplePosition(spots[CarpetCenter], out NavMeshHit hall, 1.5f, NavMesh.AllAreas)) return;
+        var path = new NavMeshPath();
+        foreach (string destination in s_Placed.Where(p => p.Role != Devil && p.Destination != null).Select(p => p.Destination).Distinct())
+        {
+            bool reached = NavMesh.SamplePosition(spots[destination], out NavMeshHit there, 0.5f, NavMesh.AllAreas)
+                           && NavMesh.CalculatePath(hall.position, there.position, NavMesh.AllAreas, path)
+                           && path.status == NavMeshPathStatus.PathComplete;
+            if (!reached) Debug.LogError($"[Story] Nobody can walk to \"{destination}\": it's off the NavMesh or cut off from the hall.");
+        }
+    }
+
+    // Warns about a clock that doesn't match the schedules, about characters off their graph or unreachable spots, and
+    // about talks whose partners have no entry close enough in the open scene, so they could never be offered.
     private static void CheckScene()
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != ScenePath)
@@ -517,7 +601,14 @@ internal static partial class StoryGraphBuilder
                 Debug.LogError($"[Story] The scene has no navpoint \"{destination}\". Run Tools > Rules > Set Up Story Scene.");
                 missing++;
             }
+        foreach (NpcSchedule npc in UnityEngine.Object.FindObjectsByType<NpcSchedule>(FindObjectsInactive.Exclude))
+        {
+            if (!Cast.Contains(npc.role) || !npc.TryGetComponent(out BehaviorGraphAgent agent)) continue;
+            if (agent.Graph == null || AssetDatabase.GetAssetPath(agent.Graph) != GraphPath(npc.role))
+                Debug.LogWarning($"[Story] {npc.name} doesn't run {GraphPath(npc.role)}. Run Tools > Rules > Set Up Story Scene.", npc);
+        }
         if (missing > 0) return;
+        CheckWalkable(spots);
         foreach (var talk in s_Talks)
         foreach (Role other in talk.Others)
         {

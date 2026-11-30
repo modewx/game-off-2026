@@ -12,12 +12,12 @@ internal static partial class StoryGraphBuilder
         TreasurerSpot = "P1_Chancellor_AtTreasurerSpot", KingsRoom = "Bern_Main_KingsRoom",
         NorthTableLeft = "Bern_Main_NorthTable_Left", NorthTableRight = "Bern_Main_NorthTable_Right",
         SouthTable = "Bern_Main_SouthTable_Right", Gallery = "Bern_Gallery_Middle_Right",
-        GalleryLeft = "Bern_Gallery_Middle_Left", Bathroom = "Bern_Gallery_Bathroom_Right",
+        Bathroom = "Bern_Gallery_Bathroom_Right",
         CarpetNorth = "Bern_Main_Carpet_North", CarpetCenter = "Bern_Main_Carpet_Center",
         TablesLeft = "Bern_Main_BetweenTables_Left", TablesRight = "Bern_Main_BetweenTables_Right",
         UnderGallery = "Bern_Main_UnderGallery_NorthDoor_Left", Statue = "Bern_Main_NorthStatue_Left",
-        SouthDoor = "Bern_Main_SouthDoor_Left", SouthEntrance = "Bern_Main_SouthEntrance_Center",
-        DevilSpot = "Story_Devil_Intro", PlayerSpot = "Main Character";
+        SouthDoor = "Bern_Main_SouthDoor_Left",
+        DevilSpot = "Story_Devil_Intro", PlayerSpot = "Main Character", KnightAlone = "Story_Knight_Alone";
 
     // The partner spots beside a navpoint, for talks.
     private static string Beside(string spot) => spot + "_B";
@@ -59,18 +59,16 @@ internal static partial class StoryGraphBuilder
         TalkEntry(Knight, P1, to, "Kn_Bath" + suffix, "T05", Beside(Bathroom), If(chapter, FactIs(Knight, Confession, 2)),
             Hush("T05-H1", "T05-H3"), null,
             new[] { "T05-Q1", "T05-Q2", "T05-Q3", "T05-Q4", "T05-Q5", "T05-Q6", "T05-Q7", "T05-Q8" },
-            new[] { Set(Knight, Confession, 3), State(Knight, EmotionalState.Sad) });
-        Entry(Knight, P1, to, "Kn_Cry" + suffix, GalleryLeft, If(chapter, AtLeast(Knight, Confession, 3)),
-            Auto(Role.Default, Spoken("T05-A1"), 1), Feels(EmotionalState.Sad));
-        Entry(Knight, P1, to, "Kn_TellOff" + suffix, Third(SouthTable), If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)),
-            Scene(Knight, P1, to, Third(SouthTable), "T08", new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-5" }, 0f,
-                Set(Knight, ToldOff), State(Knight, EmotionalState.Sad)));
+            new[] { State(Knight, EmotionalState.Sad), Set(Knight, Confession, 3) });
+        // On his own near the gossip, after telling the Father (said on the way out) that he'll go cry.
+        Entry(Knight, P1, to, "Kn_Cry" + suffix, KnightAlone, If(chapter, AtLeast(Knight, Confession, 3)),
+            Auto(Role.Default, Spoken("T05-A1"), 1, starts: ChatterStart.Whenever), Feels(EmotionalState.Sad));
 
         // Princess
         if (tutorial) Entry(Princess, P1, to, "Prn_Flirt" + suffix, Beside(SouthTable), If(chapter), Hush("T02-H2"));
         else
             Entry(Princess, P1, to, "Prn_Flirt", Beside(SouthTable), If(chapter, FactIs(Knight, Confession, 0)),
-                Timer("Prn_Flirt", 22f, new[] { "T02-H2" }, Set(Knight, Confession, 1)));
+                Timer("Prn_Flirt", 12f, new[] { "T02-H2" }, Set(Knight, Confession, 1)));
         TalkEntry(Princess, P1, to, "Prn_Gossip" + suffix, "T06", Beside(SouthTable),
             tutorial ? If(chapter, AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend))
                 : If(chapter, NotChapter(3), AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend)),
@@ -79,7 +77,10 @@ internal static partial class StoryGraphBuilder
                 OnSong(Girlfriend, All(Replies("T06-R1", "T06-R2"), State(Princess, EmotionalState.Angry))),
                 Herring(KingKnows, "RH08"),
             });
-        Entry(Princess, P1, to, "Prn_TellOff" + suffix, Beside(SouthTable), If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)));
+        // Once the song lands she leaves the Duchess and goes over to him.
+        Entry(Princess, P1, to, "Prn_TellOff" + suffix, Beside(KnightAlone), If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)),
+            Scene(Princess, P1, to, Beside(KnightAlone), "T08", new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-5" }, 0f,
+                State(Knight, EmotionalState.Sad), Set(Knight, ToldOff)));
 
         // Duchess
         Entry(Duchess, P1, to, "D_Start" + suffix, Third(SouthTable),
@@ -91,16 +92,16 @@ internal static partial class StoryGraphBuilder
         {
             Entry(Duchess, P1, to, "D_Gossip", Third(SouthTable),
                 If(chapter, NotChapter(3), AtLeast(Knight, Confession, 3), No(Duchess, Boasting)),
-                Timer("D_Gossip", 10f, new[] { "T06-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
+                Timer("D_Gossip", 3f, new[] { "T06-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
             Entry(Duchess, P1, to, "D_Gossip3", Third(SouthTable),
                 If(InChapter(3), AtLeast(Knight, Confession, 3), No(Duchess, Boasting)),
-                Timer("D_Gossip3", 10f, new[] { "CK01-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
+                Timer("D_Gossip3", 8f, new[] { "CK01-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
         }
 
         // Priest: called away to the bathroom
         Entry(Priest, P1, to, "Pr_Bath" + suffix, Bathroom, If(chapter, FactIs(Knight, Confession, 2)),
             tutorial ? Hush("T05-H2")
-                : Timer("Pr_Bath", 10f, new[] { "T05-H2" }, Set(Knight, Confession, 3), State(Knight, EmotionalState.Sad)));
+                : Timer("Pr_Bath", 6f, new[] { "T05-H2" }, State(Knight, EmotionalState.Sad), Set(Knight, Confession, 3)));
 
         // From chapter 3 the gossip is about the Inquisitor.
         if (!tutorial)
@@ -173,8 +174,8 @@ internal static partial class StoryGraphBuilder
             new[] { "RA04-X1", "RA04-X2", "RA04-X3" }, autoStarts: true);
         Entry(Queen, P3, P4, "Q_Confess", ByKing, If(Yes(Queen, Confessing), No(Queen, Confessed)),
             Scene(Queen, P3, P4, null, "RA05", new[] { "RA05-1", "RA05-2", "RA05-3", "RA05-4", "RA05-5", "RA05-6", "RA05-7", "RA05-8" }, 0f,
-                Set(Queen, Confessed), State(King, EmotionalState.Happy, DrunkLevel.Sober), State(Queen, EmotionalState.Happy),
-                State(Knight, EmotionalState.Happy)));
+                State(King, EmotionalState.Happy, DrunkLevel.Sober), State(Queen, EmotionalState.Happy),
+                State(Knight, EmotionalState.Happy), Set(Queen, Confessed)));
         Entry(Queen, P3, P4, "Q_After", ByKing, If(Yes(Queen, Confessed)));
 
         Entry(Queen, P4, P5, "Q_Solo", CarpetCenter, null, Auto(Role.Default, Spoken("RA08-1"), 1), Dances(EmotionalState.Sad));
@@ -200,9 +201,9 @@ internal static partial class StoryGraphBuilder
         Entry(Knight, P3, P4, "Kn_After", Beside(ByKing), If(Yes(Queen, Confessed)));
         Entry(Knight, P3, P4, "Kn_Rest", Beside(ByKing), If(FactIs(Knight, RestStep, 1), No(Commander, Distracted)),
             Scene(Knight, P3, P4, null, "RA07", new[] { "RA07-1", "RA07-2", "RA07-3", "RA07-4" }, 0f,
-                Set(Knight, RestStep, 2), Set(King, KingRests)));
+                Set(King, KingRests), Set(Knight, RestStep, 2)));
         Entry(Knight, P3, P4, "Kn_RestSober", Beside(ByKing), If(FactIs(Knight, RestStep, 1), Yes(Commander, Distracted)),
-            Scene(Knight, P3, P4, null, "RA06", new[] { "RA06-1", "RA06-2" }, 0f, Set(Knight, RestStep, 2), Set(King, KingRests)));
+            Scene(Knight, P3, P4, null, "RA06", new[] { "RA06-1", "RA06-2" }, 0f, Set(King, KingRests), Set(Knight, RestStep, 2)));
         Entry(Knight, P3, P4, "Kn_ToRoom", KingsRoom, If(FactIs(Knight, RestStep, 2)));
 
         Hidden(Knight, P4, P5, "Kn_Guard", KingsRoom, null);
@@ -270,7 +271,7 @@ internal static partial class StoryGraphBuilder
     {
         Entry(Commander, P1, P2, "C_Wait", ByKing, null, Starts(EmotionalState.Happy));
         Entry(Commander, P1, P2, "C_Aud", BelowStairs, If(FactIs(King, AudienceStep, 3)),
-            Timer("C_Aud", 24f, new[] { "CB04-H1" }, Set(King, AudienceStep, 4)));
+            Timer("C_Aud", 12f, new[] { "CB04-H1" }, Set(King, AudienceStep, 4)));
 
         // Boasting at the table, interrupted by calls for wine. Each wait only fires once a day, so the rounds are unrolled.
         for (int round = 0; round < WineRounds; round++)
@@ -278,7 +279,7 @@ internal static partial class StoryGraphBuilder
             bool even = round % 2 == 0;
             Entry(Commander, P1, P4, $"C_Table_{round}", Beside(NorthTableLeft),
                 If(AtLeast(King, AudienceStep, 4), FactIs(Commander, WineStep, 2 * round), No(Commander, Distracted)),
-                Timer($"C_Table_{round}", 12f, new[] { "CB06-H1", "CB09-H1", "CB06-H3" },
+                Timer($"C_Table_{round}", 15f, new[] { "CB06-H1", "CB09-H1", "CB06-H3" },
                     new[] { Get(even ? "CB05-2" : "CB05-6").text }, Set(Commander, WineStep, 2 * round + 1)));
             Entry(Commander, P1, P4, $"C_Run_{round}", ByKing,
                 If(FactIs(Commander, WineStep, 2 * round + 1), No(Commander, Distracted)),
@@ -309,7 +310,7 @@ internal static partial class StoryGraphBuilder
 
         Entry(Priest, P1, P2, "Pr_Wait", BelowStairs, null);
         Entry(Priest, P1, P2, "Pr_Aud", BelowStairs, If(FactIs(King, AudienceStep, 1)),
-            Timer("Pr_Aud", 12f, new[] { "CB01-H1" }, Set(King, AudienceStep, 2)));
+            Timer("Pr_Aud", 8f, new[] { "CB01-H1" }, Set(King, AudienceStep, 2)));
         Entry(Priest, P1, P2, "Pr_Sulk", Gallery, If(AtLeast(King, AudienceStep, 2)), Hush("CB02-H1", "CB02-H2"), Sad(),
             Talk(Priest, P1, P2, Gallery, "CB02", open, false, sulk));
         Entry(Priest, P2, P5, "Pr_SulkDay", Gallery, null, Hush("CB02-H1", "CB02-H2"), Sad(),
@@ -327,7 +328,7 @@ internal static partial class StoryGraphBuilder
     {
         Entry(Chancellor, P1, P2, "Ch_Wait", Waiting, null);
         Entry(Chancellor, P1, P2, "Ch_Aud", BelowStairs, If(FactIs(King, AudienceStep, 2)),
-            Timer("Ch_Aud", 14f, new[] { "CB03-H2" }, Set(King, AudienceStep, 3)));
+            Timer("Ch_Aud", 10f, new[] { "CB03-H2" }, Set(King, AudienceStep, 3)));
         Entry(Chancellor, P1, P2, "Ch_Plan", Beside(TreasurerSpot), If(AtLeast(King, AudienceStep, 3)), Hush("CB07-H1"),
             Feels(EmotionalState.Happy));
 
@@ -367,8 +368,9 @@ internal static partial class StoryGraphBuilder
             Complaint(), Feels(EmotionalState.Angry));
 
         Vents(P3, P4, "_P3", TreasurerSpot);
-        TalkEntry(Treasurer, P3, P4, "T_P3", "CB10_P3", TreasurerSpot, null, Hush("CB10-H1"), FromChapter(1),
-            new[] { "CB10-Q5", "CB10-Q6" }, Complaint());
+        // "He'd approve anything you slurred nicely" only fits while the King is still drinking.
+        TalkEntry(Treasurer, P3, P4, "T_P3", "CB10_P3", TreasurerSpot, null, Hush("CB10-H1"),
+            FromChapter(1).Append(No(Commander, Distracted)).ToArray(), new[] { "CB10-Q5", "CB10-Q6" }, Complaint());
 
         Vents(P4, P5, "_P4", TablesRight);
         TalkEntry(Treasurer, P4, P5, "T_Dance", "CB10B", TablesRight, null, Hush("CB10B-H1"), FromChapter(1),
@@ -380,7 +382,8 @@ internal static partial class StoryGraphBuilder
     private static void InquisitorDay()
     {
         Entry(Inquisitor, P1, P4, "I_Statue", Statue, null, Hush("CK03-H1", "CK03-H2"),
-            Talk(Inquisitor, P1, P4, Statue, "CK03", If(InChapter(3)), false, new[] { "CK03-Q1", "CK03-Q2", "CK03-Q3", "CK03-Q4" }));
+            Talk(Inquisitor, P1, P4, Statue, "CK03", If(InChapter(3)), false, new[] { "CK03-Q1", "CK03-Q2", "CK03-Q3", "CK03-Q4" },
+                Set(Devil, PlotKnown)));
 
         // At the King's door during the dance. After a while the Knight answers it, unless he is out dancing.
         Spec Muttering(string last) => Auto(Role.Default, TimerLines(57f, new[] { "CK05-H1" }, new[] { Get(last).text }), 1);

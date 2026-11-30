@@ -86,8 +86,8 @@ internal static class RuleGraphsSetup
     private static void MoveToFolder(Object asset)
     {
         string path = AssetDatabase.GetAssetPath(asset);
+        if (path.StartsWith(k_Folder + "/")) return; // a graph in a subfolder stays there
         string target = $"{k_Folder}/{Path.GetFileName(path)}";
-        if (path == target) return;
 
         string error = AssetDatabase.MoveAsset(path, target);
         if (!string.IsNullOrEmpty(error)) Debug.LogError($"Couldn't move {path}: {error}", asset);
