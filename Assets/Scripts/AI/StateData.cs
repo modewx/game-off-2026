@@ -140,7 +140,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public DrunkLevel drunk;
     public Activity activity;
     public SongReaction songReaction;
-    public float songReactionAt; // world clock when it was sung to
+    public float songReactionAt; // Time.time it was sung to, which tells one song from the next
     public bool burning;
     public InteractState interactState;
     public Role characterRole;

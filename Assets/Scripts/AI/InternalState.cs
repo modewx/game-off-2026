@@ -12,7 +12,7 @@ public class InternalState : MonoBehaviour
     private void ReactToSong(SongReaction reaction)
     {
         data.songReaction = reaction;
-        data.songReactionAt = AdvancingClock.Instance.Seconds;
+        data.songReactionAt = Time.time;
     }
 
     private NavigationState m_StateBeforeInteraction;

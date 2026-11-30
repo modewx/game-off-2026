@@ -27,7 +27,8 @@ public class PlayerAnimationState : MonoBehaviour
         if (state == null) return;
         Vector3 velocity = controller.velocity;
         velocity.y = 0f;
-        bool moving = velocity.sqrMagnitude > walkingSpeed * walkingSpeed;
+        // the controller keeps its last Move's velocity, and nothing moves it while time stands still
+        bool moving = CharacterTime.World == TimeState.Running && velocity.sqrMagnitude > walkingSpeed * walkingSpeed;
         bool running = moving && movement != null && movement.running;
         state.data.navigationState = running ? NavigationState.Running : moving ? NavigationState.Walking : NavigationState.Idle;
         state.data.burning = effects != null && effects.Strength(EffectType.Fire) > 0f;
