@@ -84,6 +84,34 @@ PrefabInstance:
       propertyPath: step.Guid.Data4
       value: -1290516491
       objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.data[0].sound.Path
+      value: event:/SFX/Characters/Jester/Footsteps J
+      objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.data[0].when.bodyType
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.data[0].sound.Guid.Data1
+      value: -740899511
+      objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.data[0].sound.Guid.Data2
+      value: 1196041451
+      objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.data[0].sound.Guid.Data3
+      value: -1216979814
+      objectReference: {fileID: 0}
+    - target: {fileID: 5392006088885881506, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: steps.Array.data[0].sound.Guid.Data4
+      value: -1290516491
+      objectReference: {fileID: 0}
     - target: {fileID: 5445375390090709752, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
       propertyPath: m_Sprite
       value: 

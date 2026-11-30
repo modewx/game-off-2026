@@ -9,11 +9,12 @@ public static class Sfx
 
     private const string Direction = "Direction";
 
-    public static void Play(EventReference sound, Vector3 at)
+    // label null: the parameter keeps its initial value from FMOD
+    public static void Play(EventReference sound, Vector3 at, string parameter = null, string label = null)
     {
         if (sound.IsNull || CharacterTime.World == TimeState.Rewinding) return;
-        RuntimeManager.PlayOneShot(sound, at);
-        Log.Add(new PlayedSound { sound = sound, at = at, time = Rewind.Now });
+        var played = new PlayedSound { sound = sound, at = at, parameter = parameter, label = label, time = Rewind.Now };
+        if (Start(played, reversed: false)) Log.Add(played);
     }
 
     public static void PlayAny(EventReference[] sounds, Vector3 at)
@@ -22,15 +23,20 @@ public static class Sfx
     }
 
     // only events with a Direction parameter (Forward/Reverse) have reversed instruments
-    public static void PlayReversed(EventReference sound, Vector3 at)
+    public static void PlayReversed(PlayedSound played) => Start(played, reversed: true);
+
+    private static bool Start(PlayedSound played, bool reversed)
     {
-        if (RuntimeManager.StudioSystem.getEventByID(sound.Guid, out var description) != FMOD.RESULT.OK
-            || description.getParameterDescriptionByName(Direction, out _) != FMOD.RESULT.OK) return;
+        bool found = RuntimeManager.StudioSystem.getEventByID(played.sound.Guid, out var description) == FMOD.RESULT.OK;
+        if (!found) Debug.LogWarning($"[FMOD] Event not found: {played.sound}");
+        if (!found || reversed && description.getParameterDescriptionByName(Direction, out _) != FMOD.RESULT.OK) return false;
         description.createInstance(out var instance);
-        instance.set3DAttributes(at.To3DAttributes());
-        instance.setParameterByNameWithLabel(Direction, "Reverse");
+        instance.set3DAttributes(played.at.To3DAttributes());
+        if (played.label != null) instance.setParameterByNameWithLabel(played.parameter, played.label);
+        if (reversed) instance.setParameterByNameWithLabel(Direction, "Reverse");
         instance.start();
         instance.release();
+        return true;
     }
 }
 
@@ -38,6 +44,7 @@ public struct PlayedSound
 {
     public EventReference sound;
     public Vector3 at;
+    public string parameter, label;
     public float time; // Rewind.Now
 }
 

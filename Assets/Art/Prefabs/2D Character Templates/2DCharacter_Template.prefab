@@ -954,13 +954,79 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c96f4cbf2380b1f44979b8897cec6301, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterFootsteps
-  step:
-    Guid:
-      Data1: 212370795
-      Data2: 1076838830
-      Data3: -487744114
-      Data4: 1728386846
-    Path: event:/SFX/Characters/Male/Footsteps M
+  steps:
+  - when:
+      emotion: 0
+      navigation: 0
+      drunk: 0
+      activity: 0
+      physicalAppearance: 0
+      bodyType: 1
+      burning: 0
+      shifgrethorBroken: 0
+      readyToInteract: 0
+      routine: 
+      cameFrom: 
+      storyline: 
+      previousStoryline: 
+      fact: {fileID: 0}
+      factCompare: 0
+      factValue: 0
+    sound:
+      Guid:
+        Data1: -1283414144
+        Data2: 1194957276
+        Data3: -1005564019
+        Data4: 1080563057
+      Path: event:/SFX/Characters/Female/Footsteps F
+  - when:
+      emotion: 0
+      navigation: 0
+      drunk: 0
+      activity: 0
+      physicalAppearance: 0
+      bodyType: 2
+      burning: 0
+      shifgrethorBroken: 0
+      readyToInteract: 0
+      routine: 
+      cameFrom: 
+      storyline: 
+      previousStoryline: 
+      fact: {fileID: 0}
+      factCompare: 0
+      factValue: 0
+    sound:
+      Guid:
+        Data1: 212370795
+        Data2: 1076838830
+        Data3: -487744114
+        Data4: 1728386846
+      Path: event:/SFX/Characters/Male/Footsteps M
+  - when:
+      emotion: 0
+      navigation: 0
+      drunk: 0
+      activity: 0
+      physicalAppearance: 0
+      bodyType: 0
+      burning: 0
+      shifgrethorBroken: 0
+      readyToInteract: 0
+      routine: 
+      cameFrom: 
+      storyline: 
+      previousStoryline: 
+      fact: {fileID: 0}
+      factCompare: 0
+      factValue: 0
+    sound:
+      Guid:
+        Data1: 212370795
+        Data2: 1076838830
+        Data3: -487744114
+        Data4: 1728386846
+      Path: event:/SFX/Characters/Male/Footsteps M
   walkState: Chara_Walk
   contacts:
   - 0.125
@@ -1812,6 +1878,9 @@ MonoBehaviour:
     cameFrom: 
     startedOn: 
     arrivedOn: 
+    arrivedAt: 0
+    begunOn: 
+    waitsUntil: 0
     variableDeFelicidad: 0
     navigationState: 0
     drunk: 0
@@ -1821,6 +1890,7 @@ MonoBehaviour:
     characterRole: 0
     physicalRole: 0
     physicalAppearance: 0
+    bodyType: 0
     hour: 0
     storyline: 
     previousStoryline: 

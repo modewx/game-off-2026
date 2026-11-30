@@ -135,7 +135,7 @@ MonoBehaviour:
   - rid: 3783851132119941351
   - rid: 3783851132623782039
   - rid: 3783851133869752785
-  m_VersionTimestamp: 639315156886839963
+  m_VersionTimestamp: 639315769164203938
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 4939600990422405117}
   m_RuntimeGraph: {fileID: 8523516407661332442}
@@ -420,7 +420,15 @@ MonoBehaviour:
       Type:
         m_SerializableType: Activity, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
+    - Name: BodyType
+      Type:
+        m_SerializableType: BodyType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
     - Name: Burning
+      Type:
+        m_SerializableType: OptionalBool, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: ReadyToInteract
       Type:
         m_SerializableType: OptionalBool, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
@@ -532,6 +540,10 @@ MonoBehaviour:
       Type:
         m_SerializableType: Activity, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
+    - Name: BodyType
+      Type:
+        m_SerializableType: BodyType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
     - Name: ShifgrethorBroken
       Type:
         m_SerializableType: OptionalBool, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
@@ -615,6 +627,8 @@ MonoBehaviour:
       SignatureHash: d4b2debe6e13f7a447c2ce270de1b54f
     - EnumTypeId: AutoSayMode, Assembly-CSharp
       SignatureHash: c6d1951cc26475f04cfdfbcf3a3ed36b
+    - EnumTypeId: BodyType, Assembly-CSharp
+      SignatureHash: 9b043b14e60a22fe3d16d2df95a5d498
     - EnumTypeId: BubbleType, Assembly-CSharp
       SignatureHash: add87b2b6bb28f1e87c0101d87702770
     - EnumTypeId: ChatterStart, Assembly-CSharp
@@ -659,6 +673,7 @@ MonoBehaviour:
         - rid: 3783851129808880147
         - rid: 3783851129808880148
         - rid: 3783851129808880149
+        - rid: 4518708697129287835
         - rid: 3783851129808880150
         - rid: 3783851129808880151
         - rid: 3783851129808880152
@@ -1014,6 +1029,7 @@ MonoBehaviour:
         - rid: 3783851130240369275
         - rid: 3783851130240369276
         - rid: 3783851130240369277
+        - rid: 4518708697129287836
         - rid: 3783851130240369278
         - rid: 3783851130240369279
         - rid: 3783851130240369280
@@ -1419,6 +1435,7 @@ MonoBehaviour:
         - rid: 3783851130248233093
         - rid: 3783851130248233094
         - rid: 3783851130248233095
+        - rid: 4518708697129287837
         - rid: 3783851130248233096
         - rid: 3783851130248233097
         - rid: 3783851130248233098
@@ -1626,6 +1643,7 @@ MonoBehaviour:
         - rid: 3783851130248233783
         - rid: 3783851130248233784
         - rid: 3783851130248233785
+        - rid: 4518708697129287838
         - rid: 3783851130248233786
         - rid: 3783851130248233787
         - rid: 3783851130248233788
@@ -2941,6 +2959,78 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 
+    - rid: 4518708697129287835
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: BodyType
+        Type:
+          m_SerializableType: BodyType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708697129287839
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708697129287836
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: BodyType
+        Type:
+          m_SerializableType: BodyType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708697129287840
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708697129287837
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: BodyType
+        Type:
+          m_SerializableType: BodyType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708697129287841
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708697129287838
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: BodyType
+        Type:
+          m_SerializableType: BodyType, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4518708697129287842
+        LinkedVariable:
+          rid: -2
+    - rid: 4518708697129287839
+      type: {class: 'BlackboardVariable`1[[BodyType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708697129287840
+      type: {class: 'BlackboardVariable`1[[BodyType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708697129287841
+      type: {class: 'BlackboardVariable`1[[BodyType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4518708697129287842
+      type: {class: 'BlackboardVariable`1[[BodyType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
     - rid: 8217073160776843860
       type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -22480,7 +22570,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830575
@@ -22520,8 +22614,12 @@ MonoBehaviour:
           rid: 4518708681339830587
         Activity:
           rid: 4518708681339830588
+        BodyType:
+          rid: -2
         Burning:
           rid: 4518708681339830589
+        ReadyToInteract:
+          rid: -2
         StorylineIs:
           rid: 4518708681339830590
         PreviousStorylineIs:
@@ -22597,7 +22695,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830606
@@ -22637,7 +22739,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830612
@@ -23228,7 +23334,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830735
@@ -23268,7 +23378,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830741
@@ -23379,6 +23493,8 @@ MonoBehaviour:
           rid: 4518708681339830754
         Activity:
           rid: 4518708681339830755
+        BodyType:
+          rid: -2
         ShifgrethorBroken:
           rid: 4518708681339830756
         ToStoryline:
@@ -23465,6 +23581,8 @@ MonoBehaviour:
           rid: 4518708681339830778
         Activity:
           rid: 4518708681339830779
+        BodyType:
+          rid: -2
         ShifgrethorBroken:
           rid: 4518708681339830780
         ToStoryline:
@@ -23527,8 +23645,12 @@ MonoBehaviour:
           rid: 4518708681339830799
         Activity:
           rid: 4518708681339830800
+        BodyType:
+          rid: -2
         Burning:
           rid: 4518708681339830801
+        ReadyToInteract:
+          rid: -2
         StorylineIs:
           rid: 4518708681339830802
         PreviousStorylineIs:
@@ -23603,7 +23725,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830821
@@ -23643,8 +23769,12 @@ MonoBehaviour:
           rid: 4518708681339830829
         Activity:
           rid: 4518708681339830830
+        BodyType:
+          rid: -2
         Burning:
           rid: 4518708681339830831
+        ReadyToInteract:
+          rid: -2
         StorylineIs:
           rid: 4518708681339830832
         PreviousStorylineIs:
@@ -24163,7 +24293,11 @@ MonoBehaviour:
           rid: -2
         Activity:
           rid: -2
+        BodyType:
+          rid: -2
         Burning:
+          rid: -2
+        ReadyToInteract:
           rid: -2
         StorylineIs:
           rid: 4518708681339830955
@@ -24255,6 +24389,8 @@ MonoBehaviour:
           rid: 4518708681339830975
         Activity:
           rid: 4518708681339830976
+        BodyType:
+          rid: -2
         ShifgrethorBroken:
           rid: 4518708681339830977
         ToStoryline:
@@ -24283,6 +24419,8 @@ MonoBehaviour:
           rid: 4518708681339830984
         Activity:
           rid: 4518708681339830985
+        BodyType:
+          rid: -2
         ShifgrethorBroken:
           rid: 4518708681339830986
         ToStoryline:
@@ -24378,7 +24516,7 @@ MonoBehaviour:
         - rid: 4518708681362636857
         Root:
           rid: 4518708681362636858
-        m_VersionTimestamp: 639315156886839963
+        m_VersionTimestamp: 639315769164203938
     - rid: 8217073160776843864
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
