@@ -33,9 +33,10 @@
     }
   });
 
-  // TODO(human): return true when this keydown/keyup event is the fullscreen toggle key ("`").
+  // The physical key left of 1, on any layout (` on US, º on Spanish, ^ on German keyboards): event.key would miss it
+  // where ` is a dead key. With Ctrl, Alt or Cmd held it goes to the game as usual.
   function isFullscreenKey(event) {
-    return false;
+    return event.code === "Backquote" && !event.ctrlKey && !event.altKey && !event.metaKey;
   }
 
   // Capture phase on window, registered before the Unity loader runs: the toggle key never reaches the game.
