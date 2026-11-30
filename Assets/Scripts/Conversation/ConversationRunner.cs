@@ -42,6 +42,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
     private float stepStart;              // on Rewind.Now, like every line timer here: the song menu stops it
     private bool took;                    // a song or journal bubble was taken in this step
     private ConversationLine? reply;      // the CanReply line the song menu is open for
+    private bool lineShown;               // one line sound per frame, however many speakers show a line
     private readonly Dictionary<Transform, SpeechBubble> bubbles = new();
     private readonly Dictionary<SpeechBubble, float> bubbleShownAt = new(); // which line each bubble shows, by when it began
     private readonly Track<TalkState> m_Talks = new();
@@ -71,6 +72,8 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         {
             bool rewinding = CharacterTime.World == TimeState.Rewinding;
             if (!rewinding) Tick();
+            if (lineShown) Sfx.Play(PlayerSounds.Get.convNextLine, transform.position);
+            lineShown = false;
             if (Listening) // the tick may have ended it
             {
                 ShowBubbles();
@@ -156,6 +159,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         listeningTo = conversation;
         next = 0;
         NextStep();
+        Sfx.Play(PlayerSounds.Get.convStart, transform.position);
         return true;
     }
 
@@ -388,6 +392,8 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         {
             var taking = shown.FindAll(i => IsAbsorbable(lines[i]));
             taking.ForEach(i => Collect(lines[i]));
+            if (taking.Exists(i => lines[i].type == BubbleType.Song)) Sfx.Play(PlayerSounds.Get.absorbPerformance, transform.position);
+            if (taking.Exists(i => lines[i].type == BubbleType.Journal)) Sfx.Play(PlayerSounds.Get.absorbJournal, transform.position);
             shown.RemoveAll(i => IsAbsorbable(lines[i]));
             took |= taking.Count > 0;
             if (!Advance())
@@ -456,6 +462,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         turn.index++;
         shown.Add(turn.at[turn.index]);
         turn.shownAt = Rewind.Now;
+        lineShown = true;
         if (!IsAbsorbable(turn.Current) && turn.Current.type != BubbleType.CanReply) return;
         SeenBubble seen = seenIn;
         seen.type = turn.Current.type;

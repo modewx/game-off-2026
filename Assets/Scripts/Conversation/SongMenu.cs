@@ -131,6 +131,7 @@ public class SongMenu : MonoBehaviour
         failedSong = song;
         runner.state.coherence--;
         lost = Coherence <= 0;
+        Sfx.Play(lost ? PlayerSounds.Get.finalCoherenceLoss : PlayerSounds.Get.coherenceLoss, transform.position);
         if (playerEffects != null) playerEffects.LoseCoherence(Coherence, startCoherence);
         if (!lost) Close();
         else

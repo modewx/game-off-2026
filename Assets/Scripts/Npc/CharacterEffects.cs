@@ -68,7 +68,6 @@ public class CharacterEffects : MonoBehaviour
     [SerializeField] float coherenceSeconds = 1.6f;
     [SerializeField] float coherenceShake = 0.06f;
     [SerializeField] Color hurtColor = new(1f, 0.35f, 0.35f);
-    [SerializeField] EventReference coherenceSound;
     [Header("Dancing")]
     [SerializeField] float danceBeatsPerMinute = 120f;
     [SerializeField] float danceHop = 0.08f;
@@ -208,7 +207,6 @@ public class CharacterEffects : MonoBehaviour
     public void LoseCoherence(int left, int max)
     {
         if (max <= 0) return;
-        Sfx.Play(coherenceSound, transform.position);
         if (heartRow == null) heartRow = CreateHearts(max);
         keptHearts = left;
         hitStrength = 1f - Mathf.Clamp01(left / (float)max);

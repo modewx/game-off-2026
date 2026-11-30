@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 445d710f291e4e74a8c6ef3e286e92fe, type: 3}
+  m_Name: PlayerSounds
+  m_EditorClassIdentifier:
+  convStart:
+    Guid:
+      Data1: -625090627
+      Data2: 1081133138
+      Data3: -522078837
+      Data4: 399669195
+    Path: event:/SFX/Player Interactions/Conv Start
+  convNextLine:
+    Guid:
+      Data1: -1185383371
+      Data2: 1241499297
+      Data3: -1759034467
+      Data4: 1458514144
+    Path: event:/SFX/Player Interactions/Conv Next Line
+  absorbPerformance:
+    Guid:
+      Data1: 831704134
+      Data2: 1299515054
+      Data3: -840110675
+      Data4: 924201312
+    Path: event:/SFX/Player Interactions/Absorb Performance
+  absorbJournal:
+    Guid:
+      Data1: -202753204
+      Data2: 1288578384
+      Data3: 1015214008
+      Data4: -1401380954
+    Path: event:/SFX/Player Interactions/Absorb Journal
+  coherenceLoss:
+    Guid:
+      Data1: -1972390919
+      Data2: 1156335570
+      Data3: -2021783898
+      Data4: 408912345
+    Path: event:/SFX/Player Interactions/Coherence Loss
+  finalCoherenceLoss:
+    Guid:
+      Data1: -1798374958
+      Data2: 1091321614
+      Data3: -158331457
+      Data4: 933498868
+    Path: event:/SFX/Player Interactions/Final Coherence Loss
+  pauseTime:
+    Guid:
+      Data1: 194863849
+      Data2: 1162016884
+      Data3: 448049837
+      Data4: -231587949
+    Path: event:/SFX/Player Interactions/Pause Time
+  unpauseTime:
+    Guid:
+      Data1: 1838126239
+      Data2: 1277973888
+      Data3: 2081828769
+      Data4: -1336674781
+    Path: event:/SFX/Player Interactions/Unpause Time
+  fastForward:
+    Guid:
+      Data1: -763765769
+      Data2: 1282608980
+      Data3: 1667852956
+      Data4: -187905015
+    Path: event:/SFX/Player Interactions/Fast Forward
