@@ -41,7 +41,7 @@ public class EffectApplier : MonoBehaviour, IRewindable
         fireParent = transform.Find("Fires")?.gameObject;
         movement = GetComponent<CharacterMovement>();
         baseSpeed = movement != null ? movement.moveSpeed : 0f;
-        fire = new FireEffectHandler() { fireGO = fireParent, characterMovement = movement, playerInput = GetComponent<InputMover>() };
+        fire = new FireEffectHandler() { fireGO = fireParent, characterMovement = movement, playerInput = GetComponent<InputMover>(), fall = GetComponent<PlayerFall>() };
         effectHandlers = new Dictionary<EffectType, IEffectHandler>()
         {
             {EffectType.Fire, fire}
@@ -50,7 +50,8 @@ public class EffectApplier : MonoBehaviour, IRewindable
 
     void Update()
     {
-        if (CharacterTime.World == TimeState.Rewinding) return; // the restored values show
+        // rewinding: the restored values show; paused or frozen (a conversation, the song menu): it waits with the world
+        if (CharacterTime.World != TimeState.Running) return;
         if (m_Epoch != Rewind.Epoch)
         {
             m_Epoch = Rewind.Epoch;
