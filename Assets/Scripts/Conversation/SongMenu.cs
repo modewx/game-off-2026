@@ -24,6 +24,7 @@ public class SongMenu : MonoBehaviour
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
     public bool Singing { get; private set; }
+    public bool PauseMenuOpen => paused;
     public int Coherence => runner != null ? runner.state.coherence : coherence;
     public int StartCoherence => coherence;
 
@@ -68,6 +69,7 @@ public class SongMenu : MonoBehaviour
         IsOpen = true;
 
         bool canSing = listeners.Count > 0;
+        if (canSing) Sfx.Play(PlayerSounds.Get.openPerfMenu, transform.position);
         var journal = runner.progress.journal.ConvertAll(note => new SongMenuView.Entry { text = note.title, from = NameOf(note.from), icon = PortraitOf(note.from) });
         var options = runner.progress.songs.ConvertAll(song => new SongMenuView.SongOption
         {
@@ -99,6 +101,7 @@ public class SongMenu : MonoBehaviour
     private void Choose(Song song)
     {
         if (Singing || listeners.Count == 0 || IsInvalid(song) || AlreadySung(song)) return;
+        Sfx.Play(PlayerSounds.Get.selectPerf, transform.position);
         StartCoroutine(Sing(song));
     }
 
@@ -182,6 +185,7 @@ public class SongMenu : MonoBehaviour
 
     private void Close()
     {
+        if (listeners.Count > 0) Sfx.Play(PlayerSounds.Get.closePerfMenu, transform.position);
         view.Hide();
         IsOpen = false;
         if (failedSong != null)
