@@ -286,6 +286,8 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         foreach (var turn in turns)
             if (turn.lines.Exists(IsDevil) && turn.anchor.TryGetComponent<CharacterTime>(out var devilTime) && !devils.Contains(devilTime))
                 devils.Add(devilTime);
+        if (NpcWorld.Instance.TryGetNpc(Role.Devil, out var devil) && devil.TryGetComponent<CharacterTime>(out var npcTime))
+            devils.Add(npcTime);
         CharacterTime.SetState(TimeState.Frozen, devils.ToArray());
         return true;
     }

@@ -86,7 +86,23 @@ public class CharacterEffects : MonoBehaviour
     [SerializeField] float performNoteSpread = 0.45f;
     [SerializeField] float bowSeconds = 0.6f;
     [SerializeField] float bowDepth = 0.18f;
-
+    [Header("Smoke")]
+    [SerializeField] Color smokeColor = new(0.5f, 0.25f, 0.7f);
+    [SerializeField] int smokePuffs = 12;
+    [SerializeField] float smokePuffSize = 0.32f;
+    [SerializeField] float smokeSpread = 0.35f;
+    [SerializeField] float smokeRise = 0.7f;
+    [SerializeField] float revealDelay = 0.15f;
+    [SerializeField] float smokeLingerSeconds = 0.5f;
+    [SerializeField] float smokeSinkSeconds = 0.8f;
+    [SerializeField] int feetPuffs = 16;
+    [SerializeField] int risingPuffs = 12;
+    [SerializeField] float feetPuffSize = 0.22f;
+    [SerializeField] float feetSmokeRadius = 0.3f;
+    [SerializeField] float feetSwirlSpeed = 0.6f;
+    [SerializeField] float feetFlowSpeed = 0.35f;
+    [SerializeField, Range(0f, 1.5f)] float feetRise = 1.1f;
+    [SerializeField] float vanishSmokeSeconds = 0.9f;
 
     private CharacterTime time;
     private InternalState state;
@@ -138,6 +154,15 @@ public class CharacterEffects : MonoBehaviour
     private StateReaction reaction;
     private float reactionTime = -1f;
     private Transform shownIcon;
+    private bool wasVisible;
+    private bool vanishing;
+    private float smokeTime = -1f;
+    private float smokeSeed;
+    private Vector3 smokeAnchor;
+    private Transform smokeGroup;
+    private readonly List<SpriteRenderer> smokeCloud = new();
+    private readonly List<SpriteRenderer> smokeFeet = new();
+    private readonly List<SpriteRenderer> smokeRising = new();
 
     public Color HeartColor => heartColor;
     public Color EmptyHeartColor => emptyHeartColor;
@@ -167,6 +192,8 @@ public class CharacterEffects : MonoBehaviour
         spriteColors = System.Array.ConvertAll(sprites, part => part.color);
         if (state == null) return;
         noticedReactionAt = state.data.songReactionAt;
+        wasVisible = state.data.physicalAppearance != PhysicalAppearance.Invisible;
+        if (wasVisible && state.data.characterRole == Role.Devil) smokeTime = 0f;
     }
 
     private void NoticeSong()
@@ -216,6 +243,7 @@ public class CharacterEffects : MonoBehaviour
         if (time != null && time.state == TimeState.Frozen && !OnStage) return;
 
         MakeVisible();
+        Smoke();
         Squash();
         Reaction();
         Dizzy();
@@ -305,7 +333,119 @@ public class CharacterEffects : MonoBehaviour
     {
         if (state == null || body == null) return;
         bool visible = state.data.physicalAppearance != PhysicalAppearance.Invisible;
-        if (body.gameObject.activeSelf != visible) body.gameObject.SetActive(visible);
+        if (visible != wasVisible)
+        {
+            wasVisible = visible;
+            vanishing = !visible;
+            smokeTime = 0f;
+            smokeSeed = Random.value * Mathf.PI * 2f;
+        }
+        if (visible) smokeAnchor = Root.position;
+        bool shown = visible && !(smokeTime >= 0f && smokeTime < revealDelay);
+        if (body.gameObject.activeSelf != shown) body.gameObject.SetActive(shown);
+    }
+
+    private void Smoke()
+    {
+        if (smokeTime < 0f) return;
+        smokeTime += Time.deltaTime;
+        if (smokeGroup == null) smokeGroup = CreateSmoke();
+        bool gone = vanishing && smokeTime >= vanishSmokeSeconds;
+        smokeGroup.gameObject.SetActive(!gone);
+        if (gone)
+        {
+            smokeTime = -1f;
+            return;
+        }
+
+        float progress = vanishing ? smokeTime / vanishSmokeSeconds : 0f;
+        float popSeconds = vanishing ? 0.12f : 0.25f;
+        float shrink = 1f - Mathf.SmoothStep(0f, 1f, (progress - 0.2f) / 0.8f);
+        float expand = vanishing ? 0.8f * progress : 0.2f * Mathf.Clamp01(smokeTime / smokeLingerSeconds);
+        float rise = smokeRise * progress;
+        float fade = progress > 0.7f ? (1f - progress) / 0.3f : 1f;
+        float sink = vanishing ? 0f : Mathf.SmoothStep(0f, 1f, (smokeTime - smokeLingerSeconds) / smokeSinkSeconds);
+
+        Camera camera = Camera.main;
+        Quaternion facing = camera != null ? camera.transform.rotation : Quaternion.identity;
+        Vector3 right = camera != null ? camera.transform.right : Vector3.right;
+        Vector3 up = camera != null ? camera.transform.up : Vector3.up;
+        Vector3 forward = camera != null ? camera.transform.forward : Vector3.forward;
+        Vector3 sprite = body != null ? body.position : transform.position;
+        float depth = Vector3.Dot(smokeAnchor + sprite - Root.position, forward);
+
+        (Vector3 offset, float size, float alpha, float spin, bool behind) Feet(int k, bool rising)
+        {
+            float flow = smokeTime * feetFlowSpeed * (rising ? 0.75f : 1f) * (0.7f + 0.6f * Hash(k, -1)) + Hash(k, -2) + smokeSeed;
+            int cycle = Mathf.FloorToInt(flow);
+            float life = flow - cycle;
+            float Roll(int n) => Hash(k, cycle * 8 + n);
+
+            float lift = rising ? 0.6f + 0.4f * Roll(0) : Roll(0) * Roll(0);
+            float height = feetPuffSize * 0.3f + lift * feetRise * headHeight * (rising ? life : life * (2f - life));
+            float angle = Roll(1) * Mathf.PI * 2f + (Roll(2) * 2f - 1f) * feetSwirlSpeed * 2f * life;
+            float drift = (0.3f + 0.9f * Roll(4)) * life * (rising ? 0.4f : 1f);
+            float radius = feetSmokeRadius * (0.3f + 0.5f * Roll(3) + drift) * (1f - 0.5f * lift);
+            Vector3 wander = new Vector3(Mathf.PerlinNoise(k * 3.7f, smokeTime * 0.6f) - 0.5f, 0f, Mathf.PerlinNoise(smokeTime * 0.6f, k * 5.3f) - 0.5f);
+            Vector3 around = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius + wander * feetSmokeRadius * 0.8f;
+
+            float growth = rising ? 1.6f * (0.8f + 0.6f * life) : (0.7f + 0.6f * life) * (1f - 0.4f * lift * life);
+            float size = feetPuffSize * (0.6f + 0.6f * Roll(5)) * growth;
+            float fadeOut = Mathf.Clamp01((1f - life) / (rising ? 0.6f : 0.45f));
+            float alpha = Mathf.Clamp01(life / 0.15f) * fadeOut * (rising ? 1f : 1f - 0.3f * lift);
+            float spin = Roll(6) * 360f + (Roll(7) * 2f - 1f) * 120f * life;
+            return (around + Vector3.up * height, size, alpha, spin, Vector3.Dot(around, forward) > 0f);
+        }
+
+        void Place(SpriteRenderer puff, int k, Vector3 offset, float size, float alpha, float spin, bool behind)
+        {
+            Vector3 position = smokeAnchor + offset;
+            float gap = (behind ? 0.03f : -0.03f) - k * 0.0005f;
+            position += forward * (depth + gap - Vector3.Dot(position, forward));
+            puff.transform.SetPositionAndRotation(position, facing * Quaternion.Euler(0f, 0f, spin));
+            puff.transform.localScale = Vector3.one * size;
+            Color color = Color.Lerp(smokeColor, Color.black, 0.3f * Mathf.Repeat(k * 0.618f, 1f));
+            color.a *= alpha;
+            puff.color = color;
+        }
+
+        for (int i = 0; i < smokeCloud.Count; i++)
+        {
+            float distance = Mathf.Sqrt((i + 0.5f) / smokeCloud.Count);
+            float angle = smokeSeed + i * 2.39996f;
+            float pop = EaseOutBack(Mathf.Clamp01((smokeTime - distance * 0.08f) / popSeconds));
+            float spread = smokeSpread * distance * (0.4f + 0.6f * pop + expand);
+            Vector3 cloud = Vector3.up * (headHeight * 0.5f + rise * (0.5f + distance))
+                          + (right * Mathf.Cos(angle) + up * Mathf.Sin(angle) * 1.3f) * spread;
+            float cloudSize = smokePuffSize * (1.2f - 0.5f * distance) * pop * shrink;
+            float cloudSpin = Hash(i, -3) * 360f + smokeTime * (Hash(i, -4) * 2f - 1f) * 40f;
+            var feet = Feet(i, false);
+            Place(smokeCloud[i], i, Vector3.Lerp(cloud, feet.offset, sink), Mathf.Lerp(cloudSize, feet.size, sink),
+                  vanishing ? fade : Mathf.Lerp(1f, feet.alpha, sink), Mathf.Lerp(cloudSpin, feet.spin, sink), sink > 0.5f && feet.behind);
+        }
+        for (int j = 0; j < smokeFeet.Count + smokeRising.Count; j++)
+        {
+            bool rising = j >= smokeFeet.Count;
+            int k = smokeCloud.Count + j;
+            var feet = Feet(k, rising);
+            Place(rising ? smokeRising[j - smokeFeet.Count] : smokeFeet[j], k, feet.offset + Vector3.up * rise, feet.size * (1f + progress),
+                  feet.alpha * (vanishing ? fade : sink), feet.spin, feet.behind);
+        }
+    }
+
+    private static float Hash(int a, int b)
+    {
+        uint h = (uint)a * 374761393u + (uint)b * 668265263u;
+        h = (h ^ (h >> 13)) * 1274126177u;
+        return (h ^ (h >> 16)) / 4294967296f;
+    }
+
+    private Transform CreateSmoke()
+    {
+        Transform group = NewChild("Smoke", Root);
+        for (int i = 0; i < smokePuffs + feetPuffs + risingPuffs; i++)
+            (i < smokePuffs ? smokeCloud : i < smokePuffs + feetPuffs ? smokeFeet : smokeRising).Add(ProceduralSprites.Shape(group, ProceduralSprites.Smoke, smokeColor, Vector2.one, Vector2.zero, 0f, 0).GetComponent<SpriteRenderer>());
+        return group;
     }
 
     private void Squash()

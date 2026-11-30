@@ -7,6 +7,7 @@ public static class ProceduralSprites
     private static UnityEngine.Sprite bubble;
     private static UnityEngine.Sprite panel;
     private static UnityEngine.Sprite outline;
+    private static UnityEngine.Sprite smoke;
 
     public static UnityEngine.Sprite Square
     {
@@ -27,6 +28,8 @@ public static class ProceduralSprites
         float shine = Mathf.Clamp01(1f - Vector2.Distance(p, new Vector2(-0.35f, 0.35f)) / 0.2f);
         return Mathf.Max(ring, fill, shine);
     });
+
+    public static UnityEngine.Sprite Smoke => smoke != null ? smoke : smoke = CreateSmoke();
 
     public static UnityEngine.Sprite Panel => panel != null ? panel : panel = Rounded(d => Mathf.Clamp01(0.5f - d));
 
@@ -63,6 +66,26 @@ public static class ProceduralSprites
         texture.SetPixels32(pixels);
         texture.Apply();
         return UnityEngine.Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, Vector4.one * (radius + 4f));
+    }
+
+    private static UnityEngine.Sprite CreateSmoke()
+    {
+        const int size = 64;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            Vector2 p = new Vector2(x + 0.5f, y + 0.5f) / size * 2f - Vector2.one;
+            float noise = 0.6f * Mathf.PerlinNoise(p.x * 2.2f + 3.1f, p.y * 2.2f + 7.4f) + 0.4f * Mathf.PerlinNoise(p.x * 5.5f + 11.3f, p.y * 5.5f + 2.6f);
+            float alpha = Mathf.SmoothStep(0f, 1f, (0.7f - p.magnitude + (noise - 0.5f) * 0.6f) * 2.5f);
+            float light = Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(0.55f + (p.y - p.x) * 0.4f + (noise - 0.5f) * 1.1f));
+            byte shade = (byte)(light * 255f);
+            pixels[y * size + x] = new Color32(shade, shade, shade, (byte)(alpha * 255f));
+        }
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        return UnityEngine.Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f, size * 0.75f);
     }
 
     private static UnityEngine.Sprite Circle(System.Func<float, Vector2, float> alphaAt)
