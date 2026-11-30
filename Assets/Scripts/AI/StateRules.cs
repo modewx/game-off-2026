@@ -38,6 +38,7 @@ public struct StatePattern
     public DrunkLevel drunk;
     public Activity activity;
     public PhysicalAppearance physicalAppearance;
+    public BodyType bodyType;
     public OptionalBool burning;
     public OptionalBool shifgrethorBroken;
     public OptionalBool readyToInteract;
@@ -56,7 +57,7 @@ public struct StatePattern
     public int Count =>
         (emotion != EmotionalState.NoValue ? 1 : 0) + (shifgrethorBroken != OptionalBool.NoValue ? 1 : 0)
         + (navigation != NavigationState.NoValue ? 1 : 0) + (drunk != DrunkLevel.NoValue ? 1 : 0)
-        + (activity != Activity.NoValue ? 1 : 0) + (burning != OptionalBool.NoValue ? 1 : 0)
+        + (activity != Activity.NoValue ? 1 : 0) + (bodyType != BodyType.NoValue ? 1 : 0) + (burning != OptionalBool.NoValue ? 1 : 0)
         + (readyToInteract != OptionalBool.NoValue ? 1 : 0) + (Has(routine) ? 1 : 0) + (Has(cameFrom) ? 1 : 0) + (HasStoryline ? 1 : 0) + (HasPreviousStoryline ? 1 : 0)
         + (HasFact ? 1 : 0);
 
@@ -98,6 +99,7 @@ public struct StatePattern
         if (drunk != DrunkLevel.NoValue) state.drunk = drunk;
         if (activity != Activity.NoValue) state.activity = activity;
         if (physicalAppearance != PhysicalAppearance.NoValue) state.physicalAppearance = physicalAppearance;
+        if (bodyType != BodyType.NoValue) state.bodyType = bodyType;
         if (burning != OptionalBool.NoValue) state.burning = burning == OptionalBool.True;
         if (shifgrethorBroken != OptionalBool.NoValue) state.shifgrethorBroken = shifgrethorBroken == OptionalBool.True;
         if (readyToInteract != OptionalBool.NoValue)
@@ -120,6 +122,7 @@ public struct StatePattern
         if (navigation != NavigationState.NoValue) parts.Add($"Navigation = {navigation}");
         if (drunk != DrunkLevel.NoValue) parts.Add($"Drunk = {drunk}");
         if (activity != Activity.NoValue) parts.Add($"Activity = {activity}");
+        if (bodyType != BodyType.NoValue) parts.Add($"BodyType = {bodyType}");
         if (burning != OptionalBool.NoValue) parts.Add($"Burning = {burning}");
         if (shifgrethorBroken != OptionalBool.NoValue) parts.Add($"ShifgrethorBroken = {shifgrethorBroken}");
         if (readyToInteract != OptionalBool.NoValue) parts.Add($"ReadyToInteract = {readyToInteract}");

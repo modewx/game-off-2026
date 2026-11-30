@@ -85,6 +85,14 @@ public enum PhysicalAppearance
     Invisible,
 }
 
+[BlackboardEnum]
+public enum BodyType
+{
+    NoValue,
+    Female,
+    Male,
+}
+
 [Serializable]
 public struct Fact
 {
@@ -130,6 +138,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
     public Role physicalRole;
 
     public PhysicalAppearance physicalAppearance;
+    public BodyType bodyType;
 
     public int hour;
     public const string DefaultStoryline = "Phase_0_Default"; // every NPC starts here
@@ -295,6 +304,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         && drunk == other.drunk
         && activity == other.activity
         && physicalAppearance == other.physicalAppearance
+        && bodyType == other.bodyType
         && burning == other.burning
         && interactState == other.interactState
         && characterRole == other.characterRole
@@ -331,6 +341,7 @@ public struct InternalStateData : IEquatable<InternalStateData>
         hash.Add(variableDeFelicidad);
         hash.Add(navigationState);
         hash.Add(physicalAppearance);
+        hash.Add(bodyType);
         hash.Add(drunk);
         hash.Add(activity);
         hash.Add(burning);

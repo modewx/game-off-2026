@@ -16,6 +16,7 @@ public partial class WhenModifier : ConditionModifier
     [SerializeReference] public BlackboardVariable<NavigationState> Navigation;
     [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
     [SerializeReference] public BlackboardVariable<Activity> Activity;
+    [SerializeReference] public BlackboardVariable<BodyType> BodyType;
     [SerializeReference] public BlackboardVariable<OptionalBool> Burning;
     // e.g. False for chatter while a Wait holds back its Conversation Interaction
     [SerializeReference] public BlackboardVariable<OptionalBool> ReadyToInteract;
@@ -47,6 +48,7 @@ public partial class WhenModifier : ConditionModifier
             navigation = Navigation.ValueOrDefault(),
             drunk = Drunk.ValueOrDefault(),
             activity = Activity.ValueOrDefault(),
+            bodyType = BodyType.ValueOrDefault(),
             burning = Burning.ValueOrDefault(),
             readyToInteract = ReadyToInteract.ValueOrDefault(),
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),

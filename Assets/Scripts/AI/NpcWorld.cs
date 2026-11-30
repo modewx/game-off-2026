@@ -583,11 +583,10 @@ public class NpcWorld : MonoBehaviour
 
     private static float Clock => AdvancingClock.Instance.Seconds;
 
-    private bool MissedWhileWaiting(InternalState npc, Rule followed, int hour)
-    {
-        // TODO(human)
-        return false;
-    }
+    // its entry's hours ended while the Waits above it still held it back, and one asks for the missed storyline
+    private static bool MissedWhileWaiting(InternalState npc, Rule followed, int hour) =>
+        followed != null && followed.entry.missesIfWaiting && npc.data.routine == followed.id
+        && npc.data.begunOn != followed.id && !followed.entry.Covers(hour);
 
     // sets Storyline If Missed on the NPC and the conversation's other speakers, if it's set and nobody heard it after all
     public void Miss(Role role, Conversation conversation, string why)

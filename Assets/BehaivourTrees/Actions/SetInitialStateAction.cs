@@ -13,6 +13,7 @@ public partial class SetInitialStateAction : Action, IUsesScheduleEntry
     [SerializeReference] public BlackboardVariable<EmotionalState> Emotion;
     [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
     [SerializeReference] public BlackboardVariable<Activity> Activity;
+    [SerializeReference] public BlackboardVariable<BodyType> BodyType;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<StorylineAsset> ToStoryline;
 
@@ -34,6 +35,7 @@ public partial class SetInitialStateAction : Action, IUsesScheduleEntry
             emotion = Emotion.ValueOrDefault(),
             drunk = Drunk.ValueOrDefault(),
             activity = Activity.ValueOrDefault(),
+            bodyType = BodyType.ValueOrDefault(),
             shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
             storyline = ToStoryline.StorylineId(),
         };

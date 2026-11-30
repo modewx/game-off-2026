@@ -15,6 +15,7 @@ public partial class StateIsCondition : Condition
     [SerializeReference] public BlackboardVariable<NavigationState> Navigation;
     [SerializeReference] public BlackboardVariable<DrunkLevel> Drunk;
     [SerializeReference] public BlackboardVariable<Activity> Activity;
+    [SerializeReference] public BlackboardVariable<BodyType> BodyType;
     [SerializeReference] public BlackboardVariable<OptionalBool> Burning;
     [SerializeReference] public BlackboardVariable<OptionalBool> ShifgrethorBroken;
     [SerializeReference] public BlackboardVariable<string> Routine;
@@ -35,6 +36,7 @@ public partial class StateIsCondition : Condition
                 navigation = Navigation.ValueOrDefault(),
                 drunk = Drunk.ValueOrDefault(),
                 activity = Activity.ValueOrDefault(),
+                bodyType = BodyType.ValueOrDefault(),
                 burning = Burning.ValueOrDefault(),
                 shifgrethorBroken = ShifgrethorBroken.ValueOrDefault(),
                 routine = Routine.ValueOrDefault()?.Trim(),

@@ -343,17 +343,26 @@
 	<object class="MixerBusPanner" id="{f74f1499-e378-4c7e-9bfa-e0ca9702d892}" />
 	<object class="MixerBusFader" id="{83e8b32f-4213-4512-a8b0-007bf881372d}" />
 	<object class="SpatialiserEffect" id="{32965007-d21a-4317-94ce-994ee954c54a}">
+		<property name="distanceRolloffType">
+			<value>3</value>
+		</property>
+		<property name="minimumDistance">
+			<value>0.150000006</value>
+		</property>
+		<property name="maximumDistance">
+			<value>3.20000005</value>
+		</property>
+		<property name="overrideRange">
+			<value>true</value>
+		</property>
 		<property name="extentMode">
 			<value>1</value>
 		</property>
 		<property name="soundSize">
-			<value>10</value>
+			<value>0.5</value>
 		</property>
 		<property name="minimumExtent">
-			<value>18</value>
-		</property>
-		<property name="panBlend">
-			<value>0.504999995</value>
+			<value>30</value>
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{7cad0075-9e0f-4a83-9011-ef09b0b1d645}" />
