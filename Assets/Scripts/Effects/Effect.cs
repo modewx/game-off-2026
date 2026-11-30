@@ -45,6 +45,7 @@ public class Effect : MonoBehaviour
 
     void OnTriggerEnter(Collider collision)
     {
+        if (transform.IsChildOf(collision.transform)) return; // a fire the player carries isn't one they stepped in
         effectSettings.id = this.gameObject.name;
         var effectApplier = collision.gameObject.GetComponentInChildren<EffectApplier>();
         // effect.ApplyEffectStart(new )
@@ -54,6 +55,7 @@ public class Effect : MonoBehaviour
 
     void OnTriggerExit(Collider collision)
     {
+        if (transform.IsChildOf(collision.transform)) return;
         effectSettings.id = this.gameObject.name;
         var effectApplier = collision.gameObject.GetComponentInChildren<EffectApplier>();
         // effect.ApplyEffectStart(new )
