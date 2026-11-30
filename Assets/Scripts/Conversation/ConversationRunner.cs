@@ -27,7 +27,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
     [Tooltip("What the player took from song and journal bubbles. Rewinds and reset cycles keep it.")]
     public PlayerProgress progress = new();
     [Tooltip("Song, journal and CanReply bubbles the player saw, while their host's schedule entry lasts.")]
-    public PlayerState state;
+    public PlayerState state = new() { caughtResetSeconds = 4f };
     private SeenBubble seenIn; // the conversation playing: its host, the host's rule and the cycle
 
     private readonly HashSet<object> heard = new(); // Conversation.HeardKey: every NPC's copy of a conversation counts
@@ -300,6 +300,16 @@ public class ConversationRunner : MonoBehaviour, IRewindable
             if (npc.TryGetComponent(out InternalState talking)) talking.EndInteraction();
         CharacterTime.SetState(TimeState.Running);
         NpcWorld.Instance.ConversationFinished(finished);
+    }
+
+    // Drops the conversation being listened to without counting it as heard, e.g. when the cycle is about to reset under it.
+    public void Abandon()
+    {
+        if (!Listening) return;
+        Leave();
+        foreach (var npc in speakers)
+            if (npc.TryGetComponent(out InternalState talking)) talking.EndInteraction();
+        CharacterTime.SetState(TimeState.Running);
     }
 
     // the bubbles and prompts go and the speakers chatter again; also when a rewind lands before the conversation

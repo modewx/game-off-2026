@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Behavior;
 using Unity.Behavior.GraphFramework;
@@ -36,9 +37,16 @@ internal static class RuleGraphBuilder
 
         StartNodeModel start = graph.Nodes.OfType<StartNodeModel>().First();
         start.TryDefaultOutputPortModel(out PortModel startOutput);
-        Build(graph, root, startOutput, 1, start.Position.x);
+        var assigned = new List<(BehaviorGraphNodeModel Node, string Field)>();
+        Build(graph, root, startOutput, 1, start.Position.x, assigned);
 
         RuleGraphsSetup.UseRuleBlackboard(graph); // links Execute Schedule's Bubble, rebuilds and saves
+        // Unity Behavior silently removes a field whose value doesn't fit it, so what was set is checked afterwards.
+        foreach ((BehaviorGraphNodeModel node, string field) in assigned)
+        {
+            if (!node.Fields.Any(f => f.FieldName == field && f.LocalValue?.ObjectValue != null))
+                Debug.LogError($"{graph.name}: {node.NodeType.Type.Name} lost its {field} field when the graph was rebuilt.", graph);
+        }
         AssetDatabase.SaveAssets();
         Selection.activeObject = graph;
         return graph;
@@ -59,18 +67,24 @@ internal static class RuleGraphBuilder
     }
 
     // Places each node above its first child and keeps siblings left to right, which is the order Behavior runs them in.
-    private static float Build(BehaviorAuthoringGraph graph, Spec spec, PortModel parentOutput, int depth, float x)
+    private static float Build(BehaviorAuthoringGraph graph, Spec spec, PortModel parentOutput, int depth, float x,
+        List<(BehaviorGraphNodeModel, string)> assigned)
     {
         NodeInfo info = Unity.Behavior.NodeRegistry.GetInfo(spec.Type);
         var node = (BehaviorGraphNodeModel)graph.CreateNode(info.ModelType, new Vector2(x, depth * k_RowHeight), parentOutput, new object[] { info });
         foreach ((string name, object value) in spec.Fields)
         {
-            if (value != null) node.SetField(name, value);
+            if (value == null) continue;
+            // A check asset is a subclass of its field's type. SetField would store it under its own type, which the
+            // field doesn't accept.
+            if (value is PlayerCheck check) node.GetOrCreateField(name, typeof(PlayerCheck)).LocalValue.ObjectValue = check;
+            else node.SetField(name, value);
+            assigned.Add((node, name));
         }
 
         if (spec.Children.Length == 0) return x + k_ColumnWidth;
         node.TryDefaultOutputPortModel(out PortModel output);
-        foreach (Spec child in spec.Children) x = Build(graph, child, output, depth + 1, x);
+        foreach (Spec child in spec.Children) x = Build(graph, child, output, depth + 1, x, assigned);
         return x;
     }
 }

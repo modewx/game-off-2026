@@ -91,7 +91,8 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         m_Conversation.triggered = m_OnPlayer != null;
         if (m_OnPlayer != null)
         {
-            // Not tied to an entry: the Set nodes below wait only for the player to hear it, until the day ends.
+            // Not tied to an entry or hours: the Set nodes below wait only for the player to hear it. A reset cycle drops
+            // them, unless the NPC keeps its state across cycles.
             m_Wait = new InteractionWait
             {
                 owner = GameObject.TryGetComponent(out NpcSchedule schedule) ? schedule.role : Role.Default,

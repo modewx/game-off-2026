@@ -434,10 +434,13 @@ public class NpcWorld : MonoBehaviour
         }
     }
 
+    // Once the day is over, only an Hour that starts at the day's end or later holds, e.g. one that resets the cycle then.
     private static bool InHours(int startHour, int endHour)
     {
-        int hour = AdvancingClock.Instance.Hour;
-        return hour != AdvancingClock.DayOver && hour >= startHour && hour < endHour;
+        AdvancingClock clock = AdvancingClock.Instance;
+        int hour = clock.Hour;
+        if (hour == AdvancingClock.DayOver) return startHour >= clock.EndHour;
+        return hour >= startHour && hour < endHour;
     }
 
     // its name, else its Conversation Id: one made from a Conversation Interaction with no Conversation Object has no name.

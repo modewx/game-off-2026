@@ -308,7 +308,8 @@ public class InteractionWait : IRewindable
     public int applied;       // its effects applied or dropped, in order
     private readonly Track<WaitState> m_History = new();
 
-    public bool HoursEnded(int hour) => hour == AdvancingClock.DayOver || hour >= endHour;
+    // One not tied to hours (an On Player's conversation) doesn't end with the day: a kept NPC would lose its Sets for good.
+    public bool HoursEnded(int hour) => endHour != int.MaxValue && (hour == AdvancingClock.DayOver || hour >= endHour);
     public string Name => conversation != null ? NpcWorld.Label(conversation) : $"{entryId}'s Say Auto";
     public bool Pending => !done || applied < effects.Count;
 

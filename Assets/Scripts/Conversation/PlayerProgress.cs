@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 // What the player took from song and journal bubbles. Rewinding and reset cycles keep it; only a hard reset will clear it,
 // and then its bubbles show as song and journal bubbles again.
@@ -46,6 +47,8 @@ public struct PlayerState : IEquatable<PlayerState>
     public List<SeenBubble> seen; // song, journal and CanReply bubbles shown in conversations
     public int coherence;         // wrong songs the song menu still allows
     public float landedAt;        // Rewind.Now of the last fall, -infinity: none this cycle
+    [Tooltip("Seconds \"You got caught\" stays up before the cycle resets, keeping songs, journal and the Devil's progress. 0 or less: 4.")]
+    public float caughtResetSeconds;
 
     public PlayerState Saw(SeenBubble bubble)
     {

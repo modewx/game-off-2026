@@ -1,0 +1,531 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Behavior;
+using UnityEditor;
+using UnityEngine;
+using static RuleGraphBuilder;
+
+// Builds the whole story rule graph into SimpleBranchingGraph_Bern: the court's schedules and talks (Court), the Devil's
+// chapter scenes and the Red Baron intro (Devil). The design is in the "King Logic Pass" sheet, Implementation Plan tab.
+//
+// Dialogue and songs come from Assets/Data/Story/StoryLines.json (exported from the sheet's "Writing Script" tab). Lines are picked
+// here by their script ID, so a text change only needs a new export and a rebuild. A line added after "CB06-Q3" with the
+// id "CB06-Q3a" is picked up with it.
+//
+// State: the Devil's storyline is the chapter. Everything that changes within a day is a Fact on a character (a reset
+// cycle clears it) or When Heard. Rebuilding replaces any hand edits in the graph asset.
+internal static partial class StoryGraphBuilder
+{
+    private const string k_Graph = "Assets/RuleGraphs/SimpleBranchingGraph_Bern.asset";
+    private const string k_Data = "Assets/Data/Story/StoryLines.json";
+    private const string k_Facts = "Assets/Data/Facts";
+    private const string k_DistanceCheck = "Assets/Data/PlayerChecks/Player Distance.asset";
+    internal const string ScenePath = "Assets/Scenes/StoryComplexScene.unity";
+
+    private const Role King = Role.King, Queen = Role.Queen, Knight = Role.Knight, Princess = Role.Princess, Priest = Role.Priest,
+        Commander = Role.Commander, Chancellor = Role.Chancellor, Treasurer = Role.Treasurer, Duchess = Role.Duchess,
+        Inquisitor = Role.Inquisitor, Baron = Role.RedBaron, Devil = Role.Devil;
+
+    // The scene's clock, set by Set Up Story Scene. The day is five phases of an hour: Phase 1 is 17-18, ... Phase 5 is
+    // 21-22. The day is over at 22, when it starts again.
+    internal const int FirstHour = 17, LastHour = FirstHour + 5;
+    internal const float SecondsPerHour = 90f;
+    private const int P1 = FirstHour, P2 = P1 + 1, P3 = P1 + 2, P4 = P1 + 3, P5 = P1 + 4, End = LastHour;
+
+    // ---------------------------------------------------------------- build
+
+    [MenuItem("Tools/Rules/Rebuild Story Graph")]
+    private static void Rebuild()
+    {
+        if (!Load()) return;
+        s_Placed.Clear();
+        s_Talks.Clear();
+        Spec root = Root();
+
+        BehaviorAuthoringGraph graph = RuleGraphBuilder.Rebuild(k_Graph, root);
+        ScheduleEntryIdSync.Apply(graph);
+        graph.SetAssetDirty();
+        graph.BuildRuntimeGraph();
+        AssetDatabase.SaveAssetIfDirty(graph);
+
+        CheckScene();
+        string unused = string.Join(", ", s_Lines.Keys.Where(id => !s_Used.Contains(id)));
+        Debug.Log($"[Story] Story graph rebuilt at {k_Graph}: {s_Placed.Count} schedule entries, {s_Talks.Count} talks, " +
+                  $"{s_Used.Count}/{s_Lines.Count} script lines used." +
+                  (unused.Length > 0 ? $" Unused lines: {unused}" : ""), graph);
+    }
+
+    // ---------------------------------------------------------------- data and assets
+
+    [Serializable] private class Data { public List<Line> lines = new(); public List<SongText> songs = new(); }
+    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result; }
+    [Serializable] private class SongText { public string id, title, lyrics; }
+
+    private static readonly Dictionary<string, Line> s_Lines = new();
+    private static readonly List<string> s_Order = new();
+    private static readonly HashSet<string> s_Used = new();
+    private static readonly Dictionary<string, Song> s_Songs = new(); // by title, as the script names them
+    private static PlayerCheck s_Distance;
+    private static NpcNavMeshSettings s_NavSettings;
+
+    private static Song Girlfriend, Approved, NoMoney, ChurchMoney, Forgiveness, KingKnows, OnYourSide;
+    private static StorylineAsset[] Chapter; // 0 tutorial, 1 Clergy Blues, 2 Royal Affair, 3 Communist King, 4 won
+
+    // On a character, cleared by every reset cycle; the three on the Devil last through them.
+    private static FactAsset AudienceStep, PitchDone, KingRests, SpeechGood;          // King
+    private static FactAsset Confession, ToldOff, RestStep, DeathAnnounced;           // Knight
+    private static FactAsset Boasting;                                                // Duchess
+    private static FactAsset WineStep, Distracted, ToPriest;                          // Commander ([A] is Distracted)
+    private static FactAsset Confessing, HoldBack, Confessed, SentHome;               // Queen ([C] is Confessed)
+    private static FactAsset BaronRevealed, IntroDone, PriestSolved;                  // Devil
+
+    private static bool Load()
+    {
+        s_Lines.Clear();
+        s_Order.Clear();
+        s_Used.Clear();
+        s_Songs.Clear();
+        if (!File.Exists(k_Data))
+        {
+            Debug.LogError($"[Story] No dialogue data at {k_Data}.");
+            return false;
+        }
+        Data data = JsonUtility.FromJson<Data>(File.ReadAllText(k_Data));
+        foreach (Line line in data.lines)
+        {
+            s_Lines[line.id] = line;
+            s_Order.Add(line.id);
+        }
+
+        foreach (SongText text in data.songs)
+        {
+            Song song = SongAssets.FindOrCreate(text.id, text.title, text.lyrics);
+            if (song.Lyrics != text.lyrics || song.InventoryTitle != text.title)
+            {
+                song.InventoryTitle = text.title;
+                song.Lyrics = text.lyrics;
+                EditorUtility.SetDirty(song);
+            }
+            s_Songs[text.title] = song;
+        }
+        bool songs = TrySong("Knight has a girlfriend", out Girlfriend) & TrySong("The King approved my project", out Approved)
+                     & TrySong("The kingdom has no money", out NoMoney) & TrySong("The Church is Money", out ChurchMoney)
+                     & TrySong("Forgiveness+", out Forgiveness) & TrySong("King knows and approves", out KingKnows)
+                     & TrySong("He's on your side", out OnYourSide);
+        if (!songs) return false;
+
+        s_Distance = AssetDatabase.LoadAssetAtPath<PlayerCheck>(k_DistanceCheck);
+        s_NavSettings = AssetFiles.Find<NpcNavMeshSettings>(_ => true);
+        if (s_Distance == null || s_NavSettings == null)
+        {
+            Debug.LogError($"[Story] Missing {k_DistanceCheck} or an NPC Nav Mesh Settings asset.");
+            return false;
+        }
+
+        Chapter = new[] { "Story_Ch0_Tutorial", "Story_Ch1_ClergyBlues", "Story_Ch2_RoyalAffair", "Story_Ch3_CommunistKing", "Story_Ch4_Won" }
+            .Select(StorylineAssets.FindOrCreate).ToArray();
+
+        AudienceStep = Fact("Story_AudienceStep", FactType.Int);
+        PitchDone = Fact("Story_PitchDone", FactType.Bool);
+        KingRests = Fact("Story_KingRests", FactType.Bool);
+        SpeechGood = Fact("Story_SpeechGood", FactType.Bool);
+        Confession = Fact("Story_Confession", FactType.Int);
+        ToldOff = Fact("Story_ToldOff", FactType.Bool);
+        RestStep = Fact("Story_RestStep", FactType.Int);
+        DeathAnnounced = Fact("Story_DeathAnnounced", FactType.Bool);
+        Boasting = Fact("Story_Boasting", FactType.Bool);
+        WineStep = Fact("Story_WineStep", FactType.Int);
+        Distracted = Fact("Story_Distracted", FactType.Bool);
+        ToPriest = Fact("Story_ToPriest", FactType.Bool);
+        Confessing = Fact("Story_Confessing", FactType.Bool);
+        HoldBack = Fact("Story_HoldBack", FactType.Bool);
+        Confessed = Fact("Story_Confessed", FactType.Bool);
+        SentHome = Fact("Story_SentHome", FactType.Bool);
+        BaronRevealed = Fact("Story_BaronRevealed", FactType.Bool);
+        IntroDone = Fact("Story_IntroDone", FactType.Bool);
+        PriestSolved = Fact("Story_PriestSolved", FactType.Bool);
+        AssetDatabase.SaveAssets();
+        return true;
+    }
+
+    private static bool TrySong(string title, out Song song)
+    {
+        if (s_Songs.TryGetValue(title, out song)) return true;
+        Debug.LogError($"[Story] No song titled \"{title}\" in {k_Data}.");
+        return false;
+    }
+
+    private static FactAsset Fact(string name, FactType type)
+    {
+        string path = $"{k_Facts}/{name}.asset";
+        var fact = AssetDatabase.LoadAssetAtPath<FactAsset>(path);
+        if (fact != null) return fact;
+        fact = ScriptableObject.CreateInstance<FactAsset>();
+        AssetFiles.Create(fact, k_Facts, name);
+        var serialized = new SerializedObject(fact);
+        serialized.FindProperty("type").enumValueIndex = (int)type;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        return fact;
+    }
+
+    private static NavigationTargetAsset Spot(string id) => id == null ? null : NavigationTargetAssets.FindOrCreate(id);
+
+    // ---------------------------------------------------------------- graph layout
+
+    private sealed class Placed
+    {
+        public int From, To;
+        public Role Role;
+        public Spec Spec;
+        public string Id, Destination;
+    }
+
+    private static readonly List<Placed> s_Placed = new();
+    private static readonly List<(Role Host, int From, int To, string Destination, string Talk, Role[] Others)> s_Talks = new();
+    private static readonly List<(int From, int To, Role Role, Spec Spec)> s_Rules = new(); // outside Schedule Entries
+
+    // Hour blocks in the order first used, each with its For Roles: ties between equally specific entries go to the one
+    // added first, so more important entries are added first.
+    private static Spec Root()
+    {
+        s_Rules.Clear();
+        Court();
+        DevilStory();
+
+        var blocks = s_Placed.Select(p => (p.From, p.To, p.Role, p.Spec)).Concat(s_Rules)
+            .GroupBy(item => (item.From, item.To))
+            .Select(hours => Node<HourModifier>(Fields(("From", hours.Key.From), ("To", hours.Key.To)),
+                hours.GroupBy(item => item.Role)
+                    .Select(role => Node<ForRoleModifier>(Fields(("Role", role.Key)), role.Select(item => item.Spec).ToArray()))
+                    .ToArray()));
+        return Node<SequenceComposite>(blocks.Append(Node<RepeaterModifier>(
+            Node<ExecuteScheduleAction>(Fields(("UseNavmeshAgentRadiusToDetermineArrive", true), ("NavMeshSettings", s_NavSettings)))))
+            .ToArray());
+    }
+
+    // ---------------------------------------------------------------- conditions
+
+    private delegate Spec Condition(Spec child);
+
+    private static Spec Under(IReadOnlyList<Condition> conditions, Spec spec)
+    {
+        for (int i = (conditions?.Count ?? 0) - 1; i >= 0; i--) spec = conditions[i](spec);
+        return spec;
+    }
+
+    private static Condition[] If(params Condition[] conditions) => conditions;
+
+    private static Condition FactIs(Role who, FactAsset fact, float value, NumberCompare compare = NumberCompare.Is) =>
+        child => Node<WhenModifier>(Fields(("Who", who), ("Fact", fact), ("FactCompare", compare), ("FactValue", value)), child);
+
+    private static Condition AtLeast(Role who, FactAsset fact, float value) => FactIs(who, fact, value, NumberCompare.AtLeast);
+    private static Condition Yes(Role who, FactAsset fact) => FactIs(who, fact, 1f);
+    private static Condition No(Role who, FactAsset fact) => FactIs(who, fact, 0f);
+
+    private static Condition Heard(Role who, Song song, bool negate = false) => child =>
+        Node<WhenHeardModifier>(Fields(("Who", who), ("Negate", negate), ("Song", song), ("Compare", NumberCompare.AtLeast), ("Times", 1)), child);
+
+    private static Condition NotHeard(Role who, Song song) => Heard(who, song, true);
+
+    private static Condition InChapter(int chapter) => child =>
+        Node<WhenModifier>(Fields(("Who", Devil), ("StorylineIs", Chapter[chapter])), child);
+
+    private static Condition NotChapter(int chapter) => child =>
+        Node<WhenModifier>(Fields(("Who", Devil), ("Negate", true), ("StorylineIs", Chapter[chapter])), child);
+
+    // The chapter gate on a talk: later chapters' talks stay closed.
+    private static Condition[] FromChapter(int chapter) => Enumerable.Range(0, chapter).Select(NotChapter).ToArray();
+
+    private static Condition Ready(Role who) => child =>
+        Node<WhenModifier>(Fields(("Who", who), ("ReadyToInteract", OptionalBool.True)), child);
+
+    // ---------------------------------------------------------------- schedule entries
+
+    // A Schedule Entry with Manual Id, so the rule log names it. Body nodes run in order under it.
+    private static void Entry(Role role, int from, int to, string id, string destination, Condition[] when, params Spec[] body) =>
+        AddEntry(role, from, to, id, destination, when, true, null, body);
+
+    private static void Hidden(Role role, int from, int to, string id, string destination, Condition[] when, params Spec[] body) =>
+        AddEntry(role, from, to, id, destination, when, false, null, body);
+
+    private static void AddEntry(Role role, int from, int to, string id, string destination, Condition[] when, bool visible,
+        string start, Spec[] body)
+    {
+        var fields = new List<(string, object)>
+        {
+            ("Id", id), ("ManualId", true), ("DestinationLocation", Spot(destination)), ("Visible", visible),
+        };
+        if (start != null)
+        {
+            fields.Add(("StartLocation", Spot(start)));
+            fields.Add(("TeleportToStart", true));
+        }
+        body = body.Where(node => node != null).ToArray();
+        Spec[] children = body.Length == 0 ? Array.Empty<Spec>()
+            : new[] { body.Length == 1 ? body[0] : Node<SequenceComposite>(body) };
+        s_Placed.Add(new Placed
+        {
+            From = from, To = to, Role = role, Id = id, Destination = destination ?? start,
+            Spec = Under(when, Node<ScheduleEntryModifier>(fields.ToArray(), children)),
+        });
+    }
+
+    // Fact cues and Devil scenes: rules that aren't tied to a Schedule Entry.
+    private static void Rule(Role role, int from, int to, Condition[] when, Spec spec) => s_Rules.Add((from, to, role, Under(when, spec)));
+
+    // ---------------------------------------------------------------- script lines
+
+    private static Line Get(string id)
+    {
+        if (s_Lines.TryGetValue(id, out Line line))
+        {
+            s_Used.Add(id);
+            return line;
+        }
+        Debug.LogError($"[Story] The script has no line \"{id}\".");
+        return new Line { id = id, speaker = "Devil", text = $"<missing {id}>", bubble = "Normal", reward = "", result = "" };
+    }
+
+    // The lines with these ids, each followed by any added after it ("CB06-Q3a").
+    private static IEnumerable<Line> Pick(params string[] ids)
+    {
+        foreach (string id in ids)
+        {
+            yield return Get(id);
+            foreach (string added in s_Order.Where(other => other.Length == id.Length + 1 && other.StartsWith(id) && char.IsLower(other[id.Length])))
+                yield return Get(added);
+        }
+    }
+
+    private static Role SpeakerOf(Line line) => line.speaker == "Red Baron" ? Baron : (Role)Enum.Parse(typeof(Role), line.speaker);
+
+    private static float Seconds(string text) => Mathf.Clamp(1.4f + text.Length * 0.045f, 2.2f, 5.5f);
+
+    private static string JournalTitle(Line line)
+    {
+        int at = (line.result ?? "").IndexOf("Journal:", StringComparison.Ordinal);
+        if (at < 0) return null;
+        string title = line.result.Substring(at + "Journal:".Length).Split('(')[0].Trim();
+        return char.ToUpper(title[0]) + title.Substring(1);
+    }
+
+    // One conversation line: Say, Say Multi (another speaker) or Devil Says, which shows over the player.
+    private static Spec SayLine(Role host, Line line)
+    {
+        Role speaker = SpeakerOf(line);
+        BubbleType type = line.bubble == "Journal" ? BubbleType.Journal : line.bubble == "Song" ? BubbleType.Song
+            : line.bubble == "Devil" ? BubbleType.Devil : BubbleType.Basic;
+        string journal = type == BubbleType.Journal ? JournalTitle(line) : null;
+        if (speaker == Devil && type != BubbleType.Song)
+            return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal)));
+        if (type == BubbleType.Devil) type = BubbleType.Basic;
+
+        Song song = null;
+        if (type == BubbleType.Song)
+        {
+            string title = (line.reward ?? "").Replace("Gets:", "").Trim();
+            if (!s_Songs.TryGetValue(title, out song)) Debug.LogError($"[Story] {line.id} is a Song line but \"{line.reward}\" names no song.");
+        }
+        float seconds = type == BubbleType.Song ? 4f : type == BubbleType.Journal ? 3.5f : Seconds(line.text);
+        var fields = new List<(string, object)>
+        {
+            ("Line", line.text), ("Type", type), ("Song", song), ("AbsorbedJournalTitle", journal), ("LengthSeconds", seconds), ("BubblePerLine", false),
+        };
+        if (speaker == host) return Node<SayAction>(fields.ToArray());
+        fields.Add(("Speaker", speaker));
+        return Node<SayMultiAction>(fields.ToArray());
+    }
+
+    // A talk the player listens to with Q. The nodes in after go under it, behind its lines: the song reactions and the
+    // Sets that wait for it. With song reactions, the last line is the shiny one.
+    private static Spec Talk(Role host, int from, int to, string destination, string talkId, Condition[] gate, bool autoStarts,
+        string[] ids, params Spec[] after)
+    {
+        Line[] lines = Pick(ids).ToArray();
+        Role[] others = lines.Select(SpeakerOf).Where(role => role != host && role != Devil).Distinct().ToArray();
+        s_Talks.Add((host, from, to, destination, talkId, others));
+        var children = lines.Select(line => SayLine(host, line)).Concat((after ?? Array.Empty<Spec>()).Where(node => node != null)).ToArray();
+        return Under(gate, Node<ConversationInteractionModifier>(
+            Fields(("ConversationId", talkId), ("AutoStarts", autoStarts), ("Repeat", ConversationRepeat.Looping)), children));
+    }
+
+    // An entry hosting a talk, then the same spot without it: a talk entry is only picked while its partners are due
+    // nearby, so the host waits there meanwhile instead of walking off.
+    private static void TalkEntry(Role host, int from, int to, string id, string talkId, string destination, Condition[] when,
+        Spec hushed, Condition[] gate, string[] lines, Spec[] after = null, Spec cue = null, bool autoStarts = false)
+    {
+        Entry(host, from, to, id, destination, when, hushed, cue,
+            Talk(host, from, to, destination, talkId, gate, autoStarts, lines, after));
+        Entry(host, from, to, id + "_Wait", destination, when);
+    }
+
+    // ---------------------------------------------------------------- ambient speech and timers
+
+    private static Spec Auto(Role speaker, string lines, int loops, AutoSayMode mode = AutoSayMode.Default,
+        ChatterStart starts = ChatterStart.OnArrival) =>
+        Node<SaysAutoAction>(Fields(("Role", speaker), ("Lines", lines), ("SecondsPerLine", 3f), ("LoopTimes", loops),
+            ("Mode", mode), ("Starts", starts)));
+
+    private static string Number(float seconds) => seconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    private static string Pause(float seconds) => "|" + Number(seconds);
+    private static string Said(string text, float seconds) => text + "|" + Number(seconds);
+
+    // Script lines as Say Auto lines, each shown long enough to read.
+    private static string Spoken(params string[] ids) =>
+        string.Join("\n", Pick(ids).Select(line => Said(line.text, Seconds(line.text))));
+
+    // The hushed fragments of a talk, repeated while the character is on this entry.
+    private static Spec Hush(params string[] ids) =>
+        Auto(Role.Default, string.Join("\n", Pick(ids).Select(line => Said(line.text, 2.5f) + "\n" + Pause(4f))), -1);
+
+    // The character's one ambient line for a timer, lasting these seconds: fragments every few seconds, then the closing
+    // lines, 2 seconds each.
+    private static string TimerLines(float seconds, string[] fragments, params string[] closing)
+    {
+        var parts = new List<string>();
+        float left = seconds - closing.Length * 2f;
+        string[] said = fragments == null ? Array.Empty<string>() : Pick(fragments).Select(line => line.text).ToArray();
+        if (said.Length == 0) parts.Add(Pause(left));
+        else
+        {
+            int count = Mathf.Max(said.Length, Mathf.RoundToInt(left / 7f));
+            float slot = left / count, shown = Mathf.Min(2.5f, slot * 0.6f);
+            for (int i = 0; i < count; i++)
+                parts.Add(Pause((slot - shown) / 2f) + "\n" + Said(said[i % said.Length], shown) + "\n" + Pause((slot - shown) / 2f));
+        }
+        parts.AddRange(closing.Select(text => Said(text, 2f)));
+        return string.Join("\n", parts);
+    }
+
+    private static Spec AutoOnly(string id, string lines, Spec[] sets) =>
+        Node<ConversationInteractionModifier>(Fields(("ConversationId", id)),
+            new[] { Auto(Role.Default, lines, 1) }.Concat(sets).ToArray());
+
+    // An autosay-only conversation of one character: mutters its fragments for a while, then the Sets apply.
+    private static Spec Timer(string id, float seconds, string[] fragments, params Spec[] sets) =>
+        AutoOnly(id, TimerLines(seconds, fragments), sets);
+
+    private static Spec Timer(string id, float seconds, string[] fragments, string[] closing, params Spec[] sets) =>
+        AutoOnly(id, TimerLines(seconds, fragments, closing), sets);
+
+    // An autosay-only conversation: after delay seconds the character says the lines, then the Sets apply.
+    private static Spec After(string id, float delay, string[] ids, params Spec[] sets) =>
+        AutoOnly(id, delay > 0f ? Pause(delay) + "\n" + Spoken(ids) : Spoken(ids), sets);
+
+    // The lines of several speakers as one Say Auto each: a speaker says its own and pauses through the others'.
+    private static Dictionary<Role, string> Timelines(Line[] lines, float[] seconds) =>
+        lines.Select(SpeakerOf).Distinct().ToDictionary(role => role, role => string.Join("\n",
+            Enumerable.Range(0, Array.FindLastIndex(lines, line => SpeakerOf(line) == role) + 1)
+                .Select(i => SpeakerOf(lines[i]) == role ? Said(lines[i].text, seconds[i]) : Pause(seconds[i]))));
+
+    // A conversation said out loud, nothing to press: the host's lines start when it arrives, the others answer in turn
+    // from the same moment. The Sets apply once it has all been said. The others are checked to be due near meeting,
+    // unless it's null (said across the room). pace: seconds per line, 0 for as long as each takes to read.
+    private static Spec Scene(Role host, int from, int to, string meeting, string id, string[] ids, float pace, params Spec[] sets)
+    {
+        Line[] lines = Pick(ids).ToArray();
+        float[] seconds = lines.Select(line => pace > 0f ? pace : Seconds(line.text)).ToArray();
+        Dictionary<Role, string> said = Timelines(lines, seconds);
+        Role[] others = said.Keys.Where(role => role != host).ToArray();
+        if (meeting != null) s_Talks.Add((host, from, to, meeting, id, others));
+
+        // The host's runs to the end of the scene, so the Sets wait for the last answer.
+        int after = Array.FindLastIndex(lines, line => SpeakerOf(line) == host) + 1;
+        string own = said.TryGetValue(host, out string hostLines) ? hostLines : "";
+        string rest = Pause(seconds.Skip(after).Sum() + 0.5f);
+        var children = new List<Spec> { Auto(Role.Default, own + "\n" + rest, 1) };
+        children.AddRange(others.Select(role => Ready(host)(Auto(role, said[role], 1, AutoSayMode.Reply, ChatterStart.Whenever))));
+        children.AddRange(sets);
+        return Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), children.ToArray());
+    }
+
+    // ---------------------------------------------------------------- songs and states
+
+    private static Spec OnSong(Song song, params Spec[] reactions) =>
+        Node<OnSongModifier>(Fields(("Song", song), ("MakeLastLineCanReply", true), ("AllListenersHear", true)), reactions);
+
+    // Spoken answers to a song, shown over their speakers, in order.
+    private static Spec[] Replies(params string[] ids)
+    {
+        Line[] lines = Pick(ids).ToArray();
+        return Timelines(lines, lines.Select(_ => 3.5f).ToArray())
+            .Select(said => Auto(said.Key, said.Value, 1, AutoSayMode.Reply, ChatterStart.Whenever)).ToArray();
+    }
+
+    private static Spec[] All(Spec[] replies, params Spec[] more) => replies.Concat(more).ToArray();
+
+    // A song with a reply that solves nothing (the script's RH lines).
+    private static Spec Herring(Song song, string id) => OnSong(song, Replies(id));
+
+    private static Spec Set(Role who, FactAsset fact, float value = 1f) =>
+        Node<SetStateAction>(Fields(("Who", who), ("Fact", fact), ("FactValue", value), ("WaitForInteraction", true)));
+
+    private static Spec SetChapter(int chapter) =>
+        Node<SetStorylineAction>(Fields(("Who", Devil), ("ToStoryline", Chapter[chapter]), ("WaitForInteraction", true)));
+
+    private static Spec State(Role who, EmotionalState emotion = EmotionalState.NoValue, DrunkLevel drunk = DrunkLevel.NoValue,
+        Activity activity = Activity.NoValue)
+    {
+        var fields = new List<(string, object)> { ("Who", who), ("WaitForInteraction", true) };
+        if (emotion != EmotionalState.NoValue) fields.Add(("Emotion", emotion));
+        if (drunk != DrunkLevel.NoValue) fields.Add(("Drunk", drunk));
+        if (activity != Activity.NoValue) fields.Add(("Activity", activity));
+        return Node<SetStateAction>(fields.ToArray());
+    }
+
+    // Applies the states each time the conditions around it start to hold (under an entry: each time it begins).
+    private static Spec Cue(params Spec[] sets) =>
+        Node<OnPlayerModifier>(Fields(("Check", s_Distance), ("Compare", NumberCompare.AtLeast), ("Value", 0f)), sets);
+
+    private static Spec Feels(EmotionalState emotion) => Cue(State(Role.Default, emotion));
+
+    // Only once the character has arrived, so nobody dances on the way.
+    private static Spec Dances(EmotionalState emotion = EmotionalState.NoValue) =>
+        Ready(Role.Default)(Cue(State(Role.Default, emotion, activity: Activity.Dancing)));
+
+    private static Spec Starts(EmotionalState emotion = EmotionalState.NoValue, DrunkLevel drunk = DrunkLevel.NoValue)
+    {
+        var fields = new List<(string, object)>();
+        if (emotion != EmotionalState.NoValue) fields.Add(("Emotion", emotion));
+        if (drunk != DrunkLevel.NoValue) fields.Add(("Drunk", drunk));
+        return Node<SetInitialStateAction>(fields.ToArray());
+    }
+
+    // ---------------------------------------------------------------- checks
+
+    // Warns about a clock that doesn't match the schedules, and about talks whose partners have no entry close enough in
+    // the open scene, so they could never be offered.
+    private static void CheckScene()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != ScenePath)
+        {
+            Debug.LogWarning($"[Story] Open {ScenePath} and rebuild to check the clock and the talk spots.");
+            return;
+        }
+        var clock = UnityEngine.Object.FindAnyObjectByType<AdvancingClock>();
+        if (clock == null || clock.StartHour != FirstHour || clock.EndHour != LastHour)
+            Debug.LogWarning($"[Story] The story needs a clock from {FirstHour} to {LastHour}" +
+                             (clock == null ? "; the scene has none." : $"; this one goes from {clock.StartHour} to {clock.EndHour}."));
+        var spots = UnityEngine.Object.FindObjectsByType<NavigationTarget>(FindObjectsInactive.Include)
+            .GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First().transform.position);
+        int missing = 0;
+        foreach (string destination in s_Placed.Select(p => p.Destination).Where(d => d != null).Distinct())
+            if (!spots.ContainsKey(destination))
+            {
+                Debug.LogError($"[Story] The scene has no navpoint \"{destination}\". Run Tools > Rules > Set Up Story Scene.");
+                missing++;
+            }
+        if (missing > 0) return;
+        foreach (var talk in s_Talks)
+        foreach (Role other in talk.Others)
+        {
+            bool near = s_Placed.Any(p => p.Role == other && p.From < talk.To && p.To > talk.From && p.Destination != null
+                && Vector3.Distance(spots[p.Destination], spots[talk.Destination]) <= NpcWorld.MeetingRadius);
+            if (!near)
+                Debug.LogWarning($"[Story] Talk {talk.Talk} ({talk.Host} at {talk.Destination}): {other} has no entry within " +
+                                 $"{NpcWorld.MeetingRadius} units during hours {talk.From}-{talk.To}.");
+        }
+    }
+}

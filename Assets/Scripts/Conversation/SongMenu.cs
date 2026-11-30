@@ -132,8 +132,28 @@ public class SongMenu : MonoBehaviour
         runner.state.coherence--;
         lost = Coherence <= 0;
         if (playerEffects != null) playerEffects.LoseCoherence(Coherence, startCoherence);
-        if (lost) ShowMessage("You got caught.");
-        else Close();
+        if (!lost) Close();
+        else
+        {
+            ShowMessage("You got caught.");
+            StartCoroutine(ResetAfterCaught());
+        }
+    }
+
+    // The message stays up for PlayerState's Caught Reset Seconds, then the cycle starts again, keeping songs, journal and
+    // the Devil's progress. The conversation sung in is dropped first, or it would carry on into the new cycle.
+    private IEnumerator ResetAfterCaught()
+    {
+        float seconds = runner.state.caughtResetSeconds > 0f ? runner.state.caughtResetSeconds : 4f;
+        yield return new WaitForSecondsRealtime(seconds); // time is paused, and fast forward shouldn't shorten it
+        lost = false;
+        paused = false;
+        failedSong = null;
+        view.Hide();
+        IsOpen = false;
+        runner.Abandon();
+        CharacterTime.SetState(TimeState.Running);
+        NpcWorld.Instance.ResetCycle();
     }
 
     private void Remember(NpcSchedule npc, Song song)
