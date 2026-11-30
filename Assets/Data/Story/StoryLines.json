@@ -1,5 +1,5 @@
 {
-  "source": "Writing Script tab, 2026-11-30 03:25",
+  "source": "Writing Script tab, 2026-11-30 12:56",
   "lines": [
     {
       "id": "T01-1",
@@ -49,6 +49,16 @@
       "delivery": "Devil",
       "reward": "",
       "result": "→ T02",
+      "final": false
+    },
+    {
+      "id": "T01-5a",
+      "speaker": "Devil",
+      "text": "Get close and press Q to eavesdrop. Space moves them along. Shift runs.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Same moment as T01",
       "final": false
     },
     {
@@ -132,6 +142,16 @@
       "final": false
     },
     {
+      "id": "T02-Q5a",
+      "speaker": "Devil",
+      "text": "Ooh, a keeper. When a bubble sparkles, press Q and it goes in your pocket.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false
+    },
+    {
       "id": "T02-Q6",
       "speaker": "Princess",
       "text": "The Princess has the hots for the Knight",
@@ -179,6 +199,16 @@
       "delivery": "Devil",
       "reward": "",
       "result": "→ T04",
+      "final": false
+    },
+    {
+      "id": "T03-2a",
+      "speaker": "Devil",
+      "text": "Dawdlers, all of them. Hold F and I'll hurry the clock for you.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Same moment as T03",
       "final": false
     },
     {
@@ -302,6 +332,16 @@
       "final": false
     },
     {
+      "id": "T05-Q5a",
+      "speaker": "Devil",
+      "text": "Hark, a lyric! Press Q the moment it shows. Songs are your only knife.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false
+    },
+    {
       "id": "T05-Q6",
       "speaker": "Knight",
       "text": "My heart is spoken for, and by someone I have no right to!",
@@ -412,6 +452,26 @@
       "final": false
     },
     {
+      "id": "T06-Q4a",
+      "speaker": "Devil",
+      "text": "See it glow? A question left hanging. Press E and sing what answers it.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false
+    },
+    {
+      "id": "T06-Q4b",
+      "speaker": "Devil",
+      "text": "Sing nonsense and eyes turn. Three sour notes and the guards have you.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false
+    },
+    {
       "id": "T06-Q5",
       "speaker": "Princess",
       "text": "Could he be single?",
@@ -519,6 +579,26 @@
       "delivery": "Devil",
       "reward": "",
       "result": "",
+      "final": false
+    },
+    {
+      "id": "PR1-1a",
+      "speaker": "Devil",
+      "text": "Our Holy Father pines for a full church. Fix it. I'm told it's good for you.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Same moment as PR1-1",
+      "final": false
+    },
+    {
+      "id": "PR1-1b",
+      "speaker": "Devil",
+      "text": "Songs stay in your pocket every evening. Start with whoever's bragging.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Same moment as PR1-1",
       "final": false
     },
     {
@@ -2772,6 +2852,16 @@
       "final": false
     },
     {
+      "id": "PR2-1a",
+      "speaker": "Devil",
+      "text": "Same recipe: dry king, bold lovebirds. Then learn what the sweaty man wants.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Same moment as PR2-1",
+      "final": false
+    },
+    {
       "id": "SL04-1",
       "speaker": "King",
       "text": "I love you all. Even you. Especially despite you.",
@@ -3069,6 +3159,286 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Win ending; sets chapter 4",
+      "final": false
+    },
+    {
+      "id": "DT01-1",
+      "speaker": "Devil",
+      "text": "To the privy, up in the gallery! Confessions are wasted on only one listener.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · the Knight is heading to confess",
+      "final": false
+    },
+    {
+      "id": "DT02-1",
+      "speaker": "Devil",
+      "text": "A scandal, in verse. Press P whenever you want to admire your collection.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · has the girlfriend song, not sung yet",
+      "final": false
+    },
+    {
+      "id": "DT02-2",
+      "speaker": "Devil",
+      "text": "Now: who adores gossip? South table, if my nose is right. It is.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Same moment as DT02-1",
+      "final": false
+    },
+    {
+      "id": "DT03-1",
+      "speaker": "Devil",
+      "text": "You let that lyric slip away. Hold R, wind time back, and pocket it.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each time · left the confession without the song",
+      "final": false
+    },
+    {
+      "id": "DT04-1",
+      "speaker": "Devil",
+      "text": "Still sightseeing? Lovebirds, south table. Stand close and press Q.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each day at P2 · flirting not heard yet",
+      "final": false
+    },
+    {
+      "id": "DG01-1",
+      "speaker": "Devil",
+      "text": "Something sparkly got away. Hold R to rewind and snatch it.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once, from chapter 1 · a bubble was missed",
+      "final": false
+    },
+    {
+      "id": "DG02-1",
+      "speaker": "Devil",
+      "text": "Careful. That one raised eyebrows. Two more like it and you're caught.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · first wrong song",
+      "final": false
+    },
+    {
+      "id": "DG03-1",
+      "speaker": "Devil",
+      "text": "One more sour note and it's the dungeon. Hold C to restart the evening.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each time · one wrong song left",
+      "final": false
+    },
+    {
+      "id": "H101-1",
+      "speaker": "Devil",
+      "text": "Approved'! A woman who counts every coin would choke on that. Find her.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · has 'approved', not the church song",
+      "final": false
+    },
+    {
+      "id": "H102-1",
+      "speaker": "Devil",
+      "text": "No money'. Delicious. Sing it to a man who swears he's fully funded.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · has 'no money', Commander not caught",
+      "final": false
+    },
+    {
+      "id": "H103-1",
+      "speaker": "Devil",
+      "text": "The church has sacks of silver! A broke braggart simply must hear of it.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · has the church song, Commander not caught",
+      "final": false
+    },
+    {
+      "id": "H104-1",
+      "speaker": "Devil",
+      "text": "Look at him deflate. Now find him a fortune. Someone knows where one sleeps.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each time · Commander caught, no church song",
+      "final": false
+    },
+    {
+      "id": "H105-1",
+      "speaker": "Devil",
+      "text": "Look at him deflate. He'll fret at the dance at eight. Bring him that church.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each time · Commander caught, has the church song",
+      "final": false
+    },
+    {
+      "id": "H106-1",
+      "speaker": "Devil",
+      "text": "A full house for the Father! Stay for the royal speech. I insist.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once · Priest solved",
+      "final": false
+    },
+    {
+      "id": "H111-1",
+      "speaker": "Devil",
+      "text": "Evening again. Hear the coin-counter at six, then sing her that royal 'yes'.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each new evening · has 'approved', no church song",
+      "final": false
+    },
+    {
+      "id": "H112-1",
+      "speaker": "Devil",
+      "text": "Evening again. Break the braggart early, then sing him the church at the dance.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each new evening · has the church song",
+      "final": false
+    },
+    {
+      "id": "H121-1",
+      "speaker": "Devil",
+      "text": "Six o'clock. The Treasurer is about to face the King. Do go and listen.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each day at P2 · no 'no money' song yet",
+      "final": false
+    },
+    {
+      "id": "H141-1",
+      "speaker": "Devil",
+      "text": "Eight, and the dance begins! Your deflated braggart is between the tables.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each day at P4 · caught, has the church song",
+      "final": false
+    },
+    {
+      "id": "H151-1",
+      "speaker": "Devil",
+      "text": "No miracle tonight. Hear the speech anyway: drunk kings sing juicy secrets.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each day at P5 · Priest not solved",
+      "final": false
+    },
+    {
+      "id": "H201-1",
+      "speaker": "Devil",
+      "text": "A sober king might listen. Pry his cupbearer away: first boast, before six.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Each new evening, chapter 2",
+      "final": false
+    },
+    {
+      "id": "H202-1",
+      "speaker": "Devil",
+      "text": "Sober at last! The lovebirds creep back at seven. Be on the carpet.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 2–3 · each time the Commander is drawn away",
+      "final": false
+    },
+    {
+      "id": "H203-1",
+      "speaker": "Devil",
+      "text": "Too late, he's poured all evening. Sing it at the first boast, before six.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 2–3 · Forgiveness+ sung too late",
+      "final": false
+    },
+    {
+      "id": "H204-1",
+      "speaker": "Devil",
+      "text": "Seven o'clock. Two guilty faces on the carpet. Lend them some courage.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 2–3 · at P3, King sober, no confession",
+      "final": false
+    },
+    {
+      "id": "H205-1",
+      "speaker": "Devil",
+      "text": "His Majesty is pickled; they'll never dare. Rewind, or try tomorrow evening.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 2–3 · at P3, King still drinking",
+      "final": false
+    },
+    {
+      "id": "H301-1",
+      "speaker": "Devil",
+      "text": "Nobody watches a door'? His Majesty's door, at eight. Don't miss it.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Once, ch 3 · heard the Inquisitor's plan",
+      "final": false
+    },
+    {
+      "id": "H302-1",
+      "speaker": "Devil",
+      "text": "Our nervous friend is at the royal door. Give him one good reason, in song.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 3 · at P4, confessed, Inquisitor not swayed",
+      "final": false
+    },
+    {
+      "id": "H303-1",
+      "speaker": "Devil",
+      "text": "No confession tonight, so nothing changes. Still, watch that door.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 3 · at P4, no confession",
+      "final": false
+    },
+    {
+      "id": "H304-1",
+      "speaker": "Devil",
+      "text": "You soft-hearted fool, it worked. Stay for the speech. I'll try not to cry.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "Ch 3 · Inquisitor swayed",
       "final": false
     },
     {

@@ -2655,6 +2655,7 @@ GameObject:
   - component: {fileID: 555945541}
   - component: {fileID: 555945540}
   - component: {fileID: 555945539}
+  - component: {fileID: 555945542}
   m_Layer: 0
   m_Name: FarFloorClipper
   m_TagString: Untagged
@@ -2726,6 +2727,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 966325352}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &555945542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555945538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!224 &556813171 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7527898893646827683, guid: b9d803a0a10a4a63a6a8e5794a5098e3, type: 3}
@@ -5299,6 +5320,7 @@ GameObject:
   - component: {fileID: 928362943}
   - component: {fileID: 928362945}
   - component: {fileID: 928362944}
+  - component: {fileID: 928362946}
   m_Layer: 0
   m_Name: ChandelierClipper
   m_TagString: Untagged
@@ -5359,6 +5381,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.6000004, y: 1.97, z: 3.1599998}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &928362946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928362942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &940102346
 GameObject:
   m_ObjectHideFlags: 0
@@ -9911,6 +9953,7 @@ GameObject:
   - component: {fileID: 2057860830}
   - component: {fileID: 2057860829}
   - component: {fileID: 2057860828}
+  - component: {fileID: 2057860831}
   m_Layer: 0
   m_Name: CloseFloorClipper
   m_TagString: Untagged
@@ -9983,6 +10026,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 966325352}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2057860831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057860827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1001 &2073948390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10345,6 +10408,7 @@ MonoBehaviour:
     seen: []
     coherence: 0
     landedAt: 0
+    caughtResetSeconds: 4
 --- !u!114 &2126221835
 MonoBehaviour:
   m_ObjectHideFlags: 0

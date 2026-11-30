@@ -58,7 +58,8 @@ internal static class RuleGraphBuilder
         if (graph != null) return graph;
 
         string folder = System.IO.Path.GetDirectoryName(path);
-        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets", System.IO.Path.GetFileName(folder));
+        if (!AssetDatabase.IsValidFolder(folder))
+            AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder), System.IO.Path.GetFileName(folder));
         graph = ScriptableObject.CreateInstance<BehaviorAuthoringGraph>();
         graph.name = System.IO.Path.GetFileNameWithoutExtension(path);
         AssetDatabase.CreateAsset(graph, path);
