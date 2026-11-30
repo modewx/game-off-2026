@@ -28,6 +28,7 @@ public class SongMenu : MonoBehaviour
         startCoherence = runner.state.coherence = coherence;
         playerEffects = GetComponentInChildren<CharacterEffects>();
         view = SongMenuView.Create(runner.BubblePrefab);
+        if (playerEffects != null) CoherenceHud.Create(this, playerEffects);
     }
 
     public void OnInteract(InputValue value)
@@ -66,7 +67,7 @@ public class SongMenu : MonoBehaviour
             reason = canSing && IsInvalid(song) ? "invalidated" : canSing && AlreadySung(song) ? "already sung" : null,
             pickable = canSing,
         });
-        view.Show(devilLine, journal, options, Coherence, startCoherence, index => Choose(runner.progress.songs[index]));
+        view.Show(devilLine, journal, options, index => Choose(runner.progress.songs[index]));
     }
 
     private static string NameOf(Role role) => role == Role.Default ? null : Regex.Replace(role.ToString(), "(?<=[a-z])(?=[A-Z])", " ");

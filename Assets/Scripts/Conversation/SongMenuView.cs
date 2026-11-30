@@ -59,7 +59,6 @@ public class SongMenuView : MonoBehaviour
     private readonly List<Card> cards = new();
     private readonly List<Card> songs = new();
     private readonly List<int> songIndex = new();
-    private readonly List<RectTransform> ring = new();
     private ScrollRect songScroll;
     private Action<int> choose;
     private int selected = -1;
@@ -85,7 +84,7 @@ public class SongMenuView : MonoBehaviour
         return view;
     }
 
-    public void Show(string devilLine, IReadOnlyList<Entry> journal, IReadOnlyList<SongOption> options, int coherence, int maxCoherence, Action<int> onChoose)
+    public void Show(string devilLine, IReadOnlyList<Entry> journal, IReadOnlyList<SongOption> options, Action<int> onChoose)
     {
         gameObject.SetActive(true);
         Clear();
@@ -101,7 +100,6 @@ public class SongMenuView : MonoBehaviour
 
         Title("Journal", new Vector2(-ColumnX, top - 30f));
         Title("Songs", new Vector2(ColumnX, top - 30f));
-        AddRing(new Vector2(ColumnX + ColumnWidth * 0.5f - 34f, top - 30f), coherence, maxCoherence);
         top -= 80f;
         float bottom = -Height * 0.5f + 50f;
 
@@ -191,9 +189,6 @@ public class SongMenuView : MonoBehaviour
                 sparkle.localRotation = Quaternion.Euler(0f, 0f, 45f + now * 90f);
             }
         }
-
-        for (int s = 0; s < ring.Count; s++)
-            ring[s].localScale = Vector3.one * EaseOutBack(Mathf.Clamp01((since - 0.2f - s * 0.02f) / 0.25f));
     }
 
     private void HandleKeys()
@@ -227,7 +222,6 @@ public class SongMenuView : MonoBehaviour
         cards.Clear();
         songs.Clear();
         songIndex.Clear();
-        ring.Clear();
         selected = -1;
     }
 
@@ -333,24 +327,6 @@ public class SongMenuView : MonoBehaviour
         title.rectTransform.sizeDelta = new Vector2(ColumnWidth, 64f);
         title.fontStyle = FontStyles.Bold | FontStyles.SmallCaps;
         title.text = text;
-    }
-
-    private void AddRing(Vector2 center, int coherence, int maxCoherence)
-    {
-        const int segments = 12;
-        int kept = maxCoherence > 0 ? Mathf.RoundToInt(segments * Mathf.Clamp01(coherence / (float)maxCoherence)) : segments;
-        Color color = Color.Lerp(Color.white, new Color(1f, 0.15f, 0.1f), 1f - kept / (float)segments);
-        for (int i = 0; i < segments; i++)
-        {
-            float angle = Mathf.PI * 0.5f - i * Mathf.PI * 2f / segments;
-            Image segment = NewImage("Coherence", root, ProceduralSprites.Square, i < kept ? color : new Color(1f, 1f, 1f, 0.15f));
-            RectTransform rect = segment.rectTransform;
-            rect.anchoredPosition = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 24f;
-            rect.sizeDelta = new Vector2(15f, 6f);
-            rect.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
-            rect.localScale = Vector3.zero;
-            ring.Add(rect);
-        }
     }
 
     private TextMeshProUGUI NewText(string name, Transform parent, float size, TextAlignmentOptions alignment)
