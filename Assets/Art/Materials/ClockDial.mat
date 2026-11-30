@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ClockDial
+  m_Shader: {fileID: -6465566751694194690, guid: 5c440a6153dd4123a0f1da4002fb6a47, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Blend: 0.12
+    - _Cloud_Size: 1
+    - _Cloud_Speed: 0.02
+    - _ColorMask: 15
+    - _Divider_Length: 0.2
+    - _Divider_Width: 0.075
+    - _Future_Fade: 0.267
+    - _Hand_Length: 0.92
+    - _Hand_Outline: 0.03
+    - _Hand_Width: 0.06
+    - _Hours: 5
+    - _Hub_Size: 0.3
+    - _Icon_Size: 1
+    - _Moon_Rise: 0.45
+    - _Moon_Size: 0.145
+    - _Orbit: 0.52
+    - _Progress: 0
+    - _Rim_Width: 0.13
+    - _Ring_Height: 0.48
+    - _Ring_Size: 0.1
+    - _Seed: 0
+    - _Star_Amount: 0.55
+    - _Star_Density: 12
+    - _Stars_In: 0.6
+    - _Stencil: 0
+    - _StencilComp: 8
+    - _StencilOp: 0
+    - _StencilReadMask: 255
+    - _StencilWriteMask: 255
+    - _Sun_Rays: 8
+    - _Sun_Size: 0.13
+    - _Sunset: 0.42
+    - _Tail_Length: 0.26
+    - _Tail_Size: 0.07
+    - _Tip_Length: 0.34
+    - _Tip_Width: 0.16
+    - _Twinkle_Speed: 3
+    - _UIMaskSoftnessX: 1
+    - _UIMaskSoftnessY: 1
+    m_Colors:
+    - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
+    - _Cloud_Color: {r: 1, g: 0.98, b: 0.95, a: 0.85}
+    - _Gold_Dark: {r: 0.5, g: 0.32, b: 0.1, a: 1}
+    - _Gold_Light: {r: 1, g: 0.87, b: 0.52, a: 1}
+    - _Hour_1: {r: 0.92, g: 0.78, b: 0.52, a: 1}
+    - _Hour_2: {r: 0.87, g: 0.58, b: 0.44, a: 1}
+    - _Hour_3: {r: 0.71, g: 0.45, b: 0.52, a: 1}
+    - _Hour_4: {r: 0.44, g: 0.39, b: 0.56, a: 1}
+    - _Hour_5: {r: 0.22, g: 0.25, b: 0.4, a: 1}
+    - _Moon_Color: {r: 0.95, g: 0.94, b: 0.85, a: 1}
+    - _Outline_Color: {r: 0.1, g: 0.06, b: 0.03, a: 1}
+    - _Spent_Color: {r: 0.13, g: 0.13, b: 0.15, a: 0.88}
+    - _Star_Color: {r: 1, g: 0.97, b: 0.85, a: 1}
+    - _Sun_Color: {r: 1, g: 0.9, b: 0.55, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
