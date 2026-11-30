@@ -20,7 +20,7 @@ public partial class ExecuteScheduleAction : StateAction
     private const float k_ArriveRadiusEpsilon = 0.1f;
     private const float k_StoppedSpeed = 0.05f;
 
-    private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, Interacting }
+    private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, WaitingToInteract, Interacting }
 
     private NpcSchedule m_Schedule;
     private NavMeshAgent m_Agent;
@@ -65,7 +65,8 @@ public partial class ExecuteScheduleAction : StateAction
         // Only the entry's hours running out while it's still walking there, or waiting for the other speakers, is a missed
         // conversation; a storyline change just replaces the entry. Checked before the next entry is picked, so the missed
         // storyline picks it.
-        bool stillGoing = (m_Step == Step.Walking && m_Entry.target != null) || m_Step == Step.WaitingForSpeakers;
+        bool stillGoing = (m_Step == Step.Walking && m_Entry.target != null) || m_Step == Step.WaitingForSpeakers
+                          || (m_Step == Step.WaitingToInteract && m_Entry.conversation != null && m_Entry.conversation.missesIfWaiting);
         if (stillGoing && !m_Entry.Covers(m_Schedule.GetCurrentHour()))
         {
             MissMeeting();
@@ -82,6 +83,8 @@ public partial class ExecuteScheduleAction : StateAction
                 return UpdateWalking();
             case Step.WaitingForSpeakers:
                 return UpdateWaitingForSpeakers();
+            case Step.WaitingToInteract:
+                return UpdateWaitingToInteract();
             default:
                 // Stays at the target, ready to interact, until the schedule entry ends. After a switch to another rule with
                 // this same entry, which NpcWorld marks as not ready, it's ready and arrived again.
@@ -158,7 +161,9 @@ public partial class ExecuteScheduleAction : StateAction
     // Say Autos set to start On Arrival start now (see AutomaticChatter).
     private void MarkArrived()
     {
-        if (State != null) State.data.arrivedOn = State.data.routine;
+        if (State == null || State.data.arrivedOn == State.data.routine) return;
+        State.data.arrivedOn = State.data.routine;
+        State.data.arrivedAt = AdvancingClock.Instance.Seconds;
     }
 
     // Also true at the end of a partial path, when the target itself can't be reached.
@@ -194,24 +199,22 @@ public partial class ExecuteScheduleAction : StateAction
         NpcWorld.Instance.TryGetNpc(role, out InternalState npc)
         && Vector3.Distance(npc.transform.position, GameObject.transform.position) <= NpcWorld.MeetingRadius;
 
-    // Sets Storyline If Missed on this NPC and the conversation's other speakers, if it's set and nobody heard it after all.
-    private void MissMeeting()
-    {
-        Conversation conversation = m_Entry.conversation;
-        if (conversation == null || NpcWorld.Instance.HasHeard(conversation)) return;
-        string why = m_Step == Step.Walking ? $"didn't reach {m_Entry.target.name}" : "the other speakers didn't arrive";
-        StorylineAsset missed = conversation.storylineIfMissed;
-        NpcWorld.Trace($"{m_Schedule.role} missed \"{conversation.name.Replace("(Clone)", "")}\": {why}"
-                       + (missed != null ? $", so it's set to {missed.Id}" : "; it has no Storyline If Missed"));
-        if (missed == null) return;
-
-        var effect = new StateEffect { who = Role.Default, pattern = new StatePattern { storyline = missed.Id } };
-        NpcWorld.Instance.Apply(m_Schedule.role, effect);
-        foreach (Role other in NpcWorld.OtherSpeakers(conversation, m_Schedule.role)) NpcWorld.Instance.Apply(other, effect);
-    }
+    private void MissMeeting() => NpcWorld.Instance.Miss(m_Schedule.role, m_Entry.conversation,
+        m_Step == Step.Walking ? $"didn't reach {m_Entry.target.name}"
+        : m_Step == Step.WaitingForSpeakers ? "the other speakers didn't arrive" : "the Wait before it hadn't ended");
 
     private Status BecomeReady()
     {
+        m_Step = Step.WaitingToInteract;
+        SetModes(NavigationState.Idle, InteractState.NoInteract);
+        return UpdateWaitingToInteract();
+    }
+
+    // the Waits above its Conversation Interaction count from arriving
+    private Status UpdateWaitingToInteract()
+    {
+        float wait = m_Entry.conversation != null ? m_Entry.conversation.waitSeconds : 0f;
+        if (State != null && AdvancingClock.Instance.Seconds < State.data.arrivedAt + wait) return Status.Running;
         m_Step = Step.Interacting;
         SetModes(NavigationState.Idle, InteractState.ReadyToInteract);
         return Status.Running;

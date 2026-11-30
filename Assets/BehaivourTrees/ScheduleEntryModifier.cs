@@ -181,6 +181,7 @@ public partial class ScheduleEntryModifier : Modifier
             target = m_Destination,
             appearance = Visible.ValueOrDefault(true) ? PhysicalAppearance.Visible : PhysicalAppearance.Invisible
         };
+        (entry.waitSeconds, entry.missesIfWaiting) = NodeContext.WaitAbove(this);
 
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         if (outer == null) return entry;

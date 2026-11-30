@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // hold to go back in time: the clock, npc states, waits, triggers, heard conversations, idle chatter, the conversation
-// being listened to, the player's state and everyone's position follow, and play goes on from there.
+// being listened to, the player's state and everyone's position follow, sounds play back reversed, and play goes on from there.
 // on Main Character, next to its PlayerInput; NpcWorld adds it when the scene has none
 [DefaultExecutionOrder(-100)]
 public class Rewind : MonoBehaviour
@@ -105,12 +105,12 @@ public class Rewind : MonoBehaviour
         }
     }
 
-    // waits, triggers, idle chatter, positions, the conversation and the player's effects: each keeps its own history
+    // waits, triggers, idle chatter, positions, sounds, the conversation and the player's effects: each keeps its own history
     private static IEnumerable<IRewindable> Rewindables
     {
         get
         {
-            var all = NpcWorld.Instance.Rewindables.Concat(AutomaticChatter.All).Concat(CharacterTime.All);
+            var all = NpcWorld.Instance.Rewindables.Concat(AutomaticChatter.All).Concat(CharacterTime.All).Append(Sfx.Log);
             if (Player.Runner != null) all = all.Append(Player.Runner);
             return Player.Effects != null ? all.Append(Player.Effects) : all;
         }

@@ -26,6 +26,7 @@ public struct AutomaticConversation
     // A Say Auto's Mode: how it joins the NPC's other chatter.
     public AutoSayMode mode;
     public ChatterStart start;
+    public float wait; // the Waits above its Say Auto: a pause before the first loop
 }
 
 [RequireComponent(typeof(NpcSchedule))]
@@ -333,9 +334,11 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
         {
             if (p.phase.playWhenFirstOnScreen && !OnScreen(transform.position)) return;
             if (p.phase.start == ChatterStart.OnArrival && !Arrived()) return;
+            if (chain.Contains(p) && !Begun()) return;
             p.started = true;
             if (chain.Contains(p)) NpcWorld.Instance.ChatterStarted(p.Lines);
-            SayFrom(p, 0);
+            if (p.phase.wait > 0f) p.until = Clock + p.phase.wait; // said once it's over, like the pause before a loop
+            else SayFrom(p, 0);
             return;
         }
         if (p.Done) return;
@@ -363,6 +366,9 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
 
     // At the destination of the entry it follows now. An NPC without rules has no entries to walk to.
     private bool Arrived() => !schedule.followsRules || (state != null && !string.IsNullOrEmpty(state.data.routine) && state.data.arrivedOn == state.data.routine);
+
+    // the Waits above the entry it follows have ended
+    private bool Begun() => !schedule.followsRules || state == null || state.data.begunOn == state.data.routine;
 
     public static bool OnScreen(Vector3 position)
     {
