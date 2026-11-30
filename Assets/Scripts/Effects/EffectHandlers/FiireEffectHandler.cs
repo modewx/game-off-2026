@@ -15,6 +15,7 @@ public class FireEffectHandler : IEffectHandler
 
     public CharacterMovement characterMovement;
     public InputMover playerInput;
+    public PlayerFall fall;
     public float runDurationMinSeconds = 0.4f;
     public float runDurationMaxSeconds = 1.2f;
 
@@ -51,6 +52,8 @@ public class FireEffectHandler : IEffectHandler
     private List<GameObject> Fires => fires ??= fireGO != null ? fireGO.GetGameObjectsInImmediateChildren() : new List<GameObject>();
 
     public bool Exited => exitedFire;
+
+    private bool Stunned => fall != null && fall.Stunned;
 
     public FireEffectHandler()
     {
@@ -93,7 +96,7 @@ public class FireEffectHandler : IEffectHandler
 
     public void End()
     {
-        playerInput.EnableControls(true);
+        playerInput.EnableControls(true, this);
         characterMovement.moveSpeed = prevMoveSpeed;
         characterMovement.ApplyMoveDirection(Vector2.zero);
 
@@ -121,7 +124,9 @@ public class FireEffectHandler : IEffectHandler
             Vector2 moveVec;
 
 
-            if (runTimerSeconds >= runDurationSeconds)
+            // a fall's stun stops the run (Stun zeroes it); it picks a way again the moment the stun ends
+            if (Stunned) runTimerSeconds = runDurationSeconds;
+            else if (runTimerSeconds >= runDurationSeconds)
             {
                 var lastPlayerMove = playerInput.GetLastNonZeroMoveDir();
                 // Debug.Log($"------ Last Player Move {lastPlayerMove}");
@@ -139,6 +144,7 @@ public class FireEffectHandler : IEffectHandler
                 runTimerSeconds = 0.0f;
                 runDurationSeconds = UnityEngine.Random.Range(runDurationMinSeconds, runDurationMaxSeconds);
                 runDir = moveVec;
+                characterMovement.running = true;
                 characterMovement.ApplyMoveDirection(moveVec);
             }
             runTimerSeconds += Time.deltaTime;
@@ -192,7 +198,7 @@ public class FireEffectHandler : IEffectHandler
     public void ExitEffectArea()
     {
         exitedFire = true;
-        playerInput.EnableControls(false);
+        playerInput.EnableControls(false, this);
         characterMovement.running = true;
         characterMovement.SetSpeed(prevMoveSpeed * moveSpeedMultiplyerMin);
         // characterObject.GetComponent<
@@ -246,12 +252,13 @@ public class FireEffectHandler : IEffectHandler
     // after a rewind: what the fire does to the player in this phase (0 no fire, 1 standing in it, 2 running from it)
     public void Show(int phase, float baseSpeed)
     {
-        characterMovement.running = phase == 2;
-        playerInput.EnableControls(phase != 2);
+        bool run = phase == 2 && !Stunned; // landing back in a stun, the fall holds the player still
+        characterMovement.running = run;
+        playerInput.EnableControls(phase != 2, this);
         characterMovement.SetSpeed(phase == 0 ? baseSpeed
             : phase == 2 ? prevMoveSpeed * moveSpeedMultiplyerMin
             : prevMoveSpeed * SpeedMult(Mathf.Max(0, firesTurnedOn - 1)));
-        characterMovement.ApplyMoveDirection(phase == 2 ? runDir : Vector2.zero);
+        characterMovement.ApplyMoveDirection(run ? runDir : Vector2.zero);
     }
 
     // public float Rev() {}

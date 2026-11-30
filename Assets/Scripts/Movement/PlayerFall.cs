@@ -8,6 +8,7 @@ public class PlayerFall : MonoBehaviour
 
     // the landing is in PlayerState on the history clock, so rewinding before a fall undoes it
     public float SecondsSinceFall => runner != null ? Rewind.Now - runner.state.landedAt : float.PositiveInfinity;
+    public bool Stunned => SecondsSinceFall < stunSeconds; // from the clock, so right even the frame a rewind ends
 
     private CharacterController controller;
     private CharacterMovement movement;
@@ -36,8 +37,7 @@ public class PlayerFall : MonoBehaviour
             airborne = false;
             return;
         }
-        bool nowStunned = SecondsSinceFall < stunSeconds;
-        if (nowStunned != stunned) Stun(nowStunned);
+        if (Stunned != stunned) Stun(Stunned);
 
         bool nowGrounded = controller.isGrounded;
         float y = transform.position.y;
@@ -74,6 +74,6 @@ public class PlayerFall : MonoBehaviour
             movement.ApplyMoveDirection(Vector2.zero);
             movement.running = false;
         }
-        if (input != null) input.EnableControls(!on);
+        if (input != null) input.EnableControls(!on, this);
     }
 }

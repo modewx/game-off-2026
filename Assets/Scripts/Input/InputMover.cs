@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +12,9 @@ public class InputMover : MonoBehaviour
 
     private Vector2 lastNonZeroMoveDir;
 
-    private bool controlsEnabled = true;
+    // what holds the controls now (a fire run, a fall's stun); they come back when the last one lets go
+    private readonly HashSet<object> blockers = new();
+    private bool controlsEnabled => blockers.Count == 0;
 
     private float resetCycleTimer = 0.0f;
     private bool startResetTrigger = false;
@@ -104,9 +107,10 @@ public class InputMover : MonoBehaviour
     }
 
 
-    public void EnableControls(bool enable = true)
+    public void EnableControls(bool enable, object by)
     {
-        controlsEnabled = enable;
+        if (enable) blockers.Remove(by);
+        else blockers.Add(by);
     }
 
     // Update is called once per frame
