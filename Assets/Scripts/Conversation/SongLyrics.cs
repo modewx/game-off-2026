@@ -90,6 +90,7 @@ public class SongLyrics : MonoBehaviour
     {
         var sparkle = new GameObject("Sparkle", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         sparkle.transform.SetParent(label.transform, false);
+        sparkle.gameObject.layer = gameObject.layer;
         sparkle.sprite = sparkleSprite;
         sparkle.material = sparkleMaterial;
         sparkle.color = sparkleColor;

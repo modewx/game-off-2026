@@ -354,6 +354,7 @@ public class SpeechBubble : MonoBehaviour
     {
         var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         image.transform.SetParent(parent, false);
+        image.gameObject.layer = gameObject.layer;
         image.color = color;
         image.raycastTarget = false;
         image.material = background.material;
