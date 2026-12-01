@@ -165,7 +165,7 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
             cycle = NpcWorld.Instance.Cycle;
             if (NpcWorld.Instance.Resets(schedule.role)) Forget();
         }
-        if (Muted || TalkingOnSchedule())
+        if (Muted || TalkingOnSchedule() || Player.Songs != null && Player.Songs.Singing)
         {
             Hide();
             return;
