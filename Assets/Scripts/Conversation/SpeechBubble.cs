@@ -13,12 +13,21 @@ public class SpeechBubble : MonoBehaviour
     private static int laidOutFrame = -1;
     private static int created;
 
-    // Statics survive between plays when the editor skips domain reload.
+    // statics survive between plays when domain reload is off
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
         visible.Clear();
         laidOutFrame = -1;
+    }
+
+    [System.Serializable]
+    private struct TypeArt
+    {
+        public BubbleType type;
+        public UnityEngine.Sprite box, namePlate;
+        public Color textColor;
+        public GameObject icon;
     }
 
     [SerializeField] Image background;
@@ -29,8 +38,15 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] Color journalColor = new(0.55f, 0.75f, 1f);
     [SerializeField] Color songColor = new(1f, 0.5f, 0.5f);
     [SerializeField] Color devilColor = new(0.6f, 0.2f, 0.8f);
+    [SerializeField] bool tintByType = true;
     [Tooltip("For bubbles that show their letters by age instead of typing them (idle chatter), so a rewind can take them away.")]
     [SerializeField] float lettersPerSecond = 40f;
+    [Header("Speaker")]
+    [SerializeField] TMP_Text speakerName;
+    [SerializeField] Image namePlate;
+    [SerializeField] Image portrait;
+    [SerializeField, Range(0.1f, 1f)] float portraitCrop = 0.55f;
+    [SerializeField] TypeArt[] typeArt = { };
     [Header("Placement")]
     [Tooltip("Space between the speaker's head and the bubble.")]
     [SerializeField] float headGap = 0.45f;
@@ -64,6 +80,8 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] Color shinyTimerColor = new(1f, 0.8f, 0.2f);
 
     private UnityEngine.Sprite baseSprite;
+    private UnityEngine.Sprite baseNamePlate;
+    private Color baseTextColor;
     private Vector3 baseScale;
     private Vector2 backgroundPosition;
     private Vector2 labelPosition;
@@ -73,6 +91,8 @@ public class SpeechBubble : MonoBehaviour
     private Image timerTrack;
     private Image timerFill;
     private Transform speaker;
+    private Vector3 headOffset;
+    private bool measured;
     private Vector2 padding;
     private int id;
     private int shownLetters;
@@ -87,7 +107,7 @@ public class SpeechBubble : MonoBehaviour
     public Color ShinyColor => shinyColor;
     public Color SparkleColor => sparkleColor;
 
-    // From the bottom of the bubble to the top of its timer bar when it shows one.
+    // bottom of the bubble to the top of its timer bar, if it shows
     public float WorldHeight => Vector3.Distance(Bottom, Top);
 
     public Vector3 Top
@@ -116,11 +136,21 @@ public class SpeechBubble : MonoBehaviour
         {
             RectTransform rect = background.rectTransform;
             Rect area = rect.rect;
-            return rect.TransformPoint(new Vector3(area.xMax - tailInset, area.yMin, 0f));
+            return rect.TransformPoint(new Vector3(tailInset < 0f ? area.center.x : area.xMax - tailInset, area.yMin, 0f));
         }
     }
 
-    // Just above the speaker's head, found from its renderers.
+    public static string NameOf(Role role) => role == Role.Default ? null : Regex.Replace(role.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
+
+    public static UnityEngine.Sprite PortraitOf(Role role)
+    {
+        if (role == Role.Default || !NpcWorld.Instance.TryGetNpc(role, out InternalState npc)) return null;
+        foreach (var part in npc.GetComponentsInChildren<SpriteRenderer>(true))
+            if (part.name == "Idle" && part.transform.parent.name == "Main") return part.sprite;
+        return null;
+    }
+
+    // just above the speaker's head, from its renderers
     public Vector3 HeadOf(Transform speaker)
     {
         float top = float.NegativeInfinity;
@@ -130,11 +160,14 @@ public class SpeechBubble : MonoBehaviour
         return new Vector3(speaker.position.x, top + headGap, speaker.position.z);
     }
 
-    // From now on, every frame, the bubble sits above this speaker, moved up if it would cover another bubble.
+    // sits above this speaker every frame, moved up if it would cover another bubble
+    // the head is measured once per line, so dancing or hopping doesn't shake the text
     public void PlaceAbove(Transform speaker)
     {
+        if (!measured || speaker != this.speaker) headOffset = HeadOf(speaker) - speaker.position;
+        measured = true;
         this.speaker = speaker;
-        var head = HeadOf(speaker);
+        var head = speaker.position + headOffset;
         transform.position = head;
         transform.position += head - Tail;
     }
@@ -149,9 +182,8 @@ public class SpeechBubble : MonoBehaviour
         LayoutAll();
     }
 
-    // Lower bubbles on screen keep their place above their speaker's head; the rest move up until they stop
-    // overlapping, and any bubble past the edge of the screen is pushed back in. Rows of 40 pixels and then a
-    // fixed order keep bubbles at about the same height from swapping places every frame.
+    // lower bubbles keep their spot, the rest move up until they stop overlapping and get pushed back on screen
+    // rows of 40px then a fixed order, so bubbles at about the same height don't swap every frame
     private static void LayoutAll()
     {
         var cam = Camera.main;
@@ -190,7 +222,7 @@ public class SpeechBubble : MonoBehaviour
         }
     }
 
-    // The background and, when it shows, the timer bar above it.
+    // the background, plus the timer bar when it shows
     public Rect ScreenRect(Camera cam)
     {
         Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
@@ -211,6 +243,8 @@ public class SpeechBubble : MonoBehaviour
     {
         id = created++;
         baseSprite = background.sprite;
+        if (namePlate != null) baseNamePlate = namePlate.sprite;
+        baseTextColor = label.color;
         baseScale = transform.localScale;
         backgroundPosition = background.rectTransform.anchoredPosition;
         labelPosition = label.rectTransform.anchoredPosition;
@@ -222,6 +256,7 @@ public class SpeechBubble : MonoBehaviour
     // revealed: the letters come from Reveal instead of the typewriter
     public void Show(ConversationLine line, bool revealed = false)
     {
+        measured = false;
         FitTo(line.text);
         typewriter.enabled = !revealed;
         if (revealed)
@@ -231,7 +266,15 @@ public class SpeechBubble : MonoBehaviour
         }
         else typewriter.ShowText(line.text);
 
-        background.color = line.type switch
+        if (speakerName != null) speakerName.text = NameOf(line.speaker);
+        if (portrait != null)
+        {
+            portrait.sprite = PortraitOf(line.speaker);
+            portrait.enabled = portrait.sprite != null;
+            if (portrait.enabled) FramePortrait();
+        }
+
+        background.color = !tintByType ? basicColor : line.type switch
         {
             BubbleType.Journal => journalColor,
             BubbleType.Song => songColor,
@@ -240,7 +283,28 @@ public class SpeechBubble : MonoBehaviour
             _ => basicColor
         };
         SetShiny(line.type == BubbleType.CanReply);
+        UseArt(line.speaker == Role.Devil ? BubbleType.Devil : line.type);
         SetTimer(-1f);
+    }
+
+    // after SetShiny, it puts the base sprite back
+    private void UseArt(BubbleType type)
+    {
+        foreach (var other in typeArt)
+            if (other.icon != null) other.icon.SetActive(false);
+        int found = System.Array.FindIndex(typeArt, art => art.type == type);
+        TypeArt chosen = found >= 0 ? typeArt[found] : default;
+        if (chosen.box != null) background.sprite = chosen.box;
+        if (namePlate != null) namePlate.sprite = chosen.namePlate != null ? chosen.namePlate : baseNamePlate;
+        label.color = found >= 0 ? chosen.textColor : baseTextColor;
+        if (chosen.icon != null) chosen.icon.SetActive(true);
+    }
+
+    private void FramePortrait()
+    {
+        float height = ((RectTransform)portrait.rectTransform.parent).rect.height;
+        Vector2 size = portrait.sprite.rect.size;
+        portrait.rectTransform.sizeDelta = size * (height / (size.y * portraitCrop));
     }
 
     // typed out for age seconds; a smaller age takes letters away, as when rewinding
@@ -252,7 +316,7 @@ public class SpeechBubble : MonoBehaviour
         shownLetters = letters;
     }
 
-    // 0 to 1 as the line's time runs out. Negative hides the bar, e.g. for a line that waits for the player.
+    // 0 to 1 as the line runs out, negative hides the bar (lines that wait for the player)
     public void SetTimer(float progress)
     {
         if (progress < 0f)
@@ -266,7 +330,7 @@ public class SpeechBubble : MonoBehaviour
         timerFill.rectTransform.localScale = new Vector3(Mathf.Clamp01(progress), 1f, 1f);
     }
 
-    // A child of the background, so it follows its size and the shiny bob.
+    // child of the background so it follows its size and the shiny bob
     private void CreateTimer()
     {
         timerTrack = NewImage("Timer", background.transform, timerTrackColor);
@@ -313,7 +377,7 @@ public class SpeechBubble : MonoBehaviour
         }
     }
 
-    // The label stretches with the root, and the background is sized to match it.
+    // the label stretches with the root, the background gets sized to match
     private void FitTo(string text)
     {
         var size = label.GetPreferredValues(Regex.Replace(text, "<[^>]*>", ""), maxTextWidth, 0f);

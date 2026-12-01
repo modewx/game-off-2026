@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -70,7 +69,7 @@ public class SongMenu : MonoBehaviour
 
         bool canSing = listeners.Count > 0;
         if (canSing) Sfx.Play(PlayerSounds.Get.openPerfMenu, transform.position);
-        var journal = runner.progress.journal.ConvertAll(note => new SongMenuView.Entry { text = note.title, from = NameOf(note.from), icon = PortraitOf(note.from) });
+        var journal = runner.progress.journal.ConvertAll(note => new SongMenuView.Entry { text = note.title, from = SpeechBubble.NameOf(note.from), icon = SpeechBubble.PortraitOf(note.from) });
         var options = runner.progress.songs.ConvertAll(song => new SongMenuView.SongOption
         {
             title = song.Title,
@@ -78,16 +77,6 @@ public class SongMenu : MonoBehaviour
             pickable = canSing,
         });
         view.Show(devilLine, journal, options, index => Choose(runner.progress.songs[index]));
-    }
-
-    private static string NameOf(Role role) => role == Role.Default ? null : Regex.Replace(role.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
-
-    private static UnityEngine.Sprite PortraitOf(Role role)
-    {
-        if (role == Role.Default || !NpcWorld.Instance.TryGetNpc(role, out InternalState npc)) return null;
-        CharacterAnimation body = npc.GetComponentInChildren<CharacterAnimation>(true);
-        Transform idle = body != null ? body.transform.Find("Main/Idle") : null;
-        return idle != null && idle.TryGetComponent(out SpriteRenderer sprite) ? sprite.sprite : null;
     }
 
     // Invalidated by any listener, e.g. sung in front of the one who banned it.
@@ -105,7 +94,7 @@ public class SongMenu : MonoBehaviour
         StartCoroutine(Sing(song));
     }
 
-    // The menu stays open while the jester sings, so the conversation waits and the listeners react afterwards.
+    // the menu stays open while the jester sings, so the conversation waits and listeners react after
     private IEnumerator Sing(Song song)
     {
         Singing = true;
