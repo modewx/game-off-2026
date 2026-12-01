@@ -2,6 +2,7 @@ using Febucci.TextAnimatorForUnity;
 using FMODUnity;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class SongLyrics : MonoBehaviour
@@ -15,7 +16,8 @@ public class SongLyrics : MonoBehaviour
     [Tooltip("Once the last line is typed, the poem stays at least this long.")]
     [SerializeField] float holdSeconds = 1f;
     [SerializeField] float fadeSeconds = 0.6f;
-    [SerializeField, Range(0.4f, 1f)] float titleSize = 0.7f;
+    [SerializeField] float rushSpeed = 40f;
+    [SerializeField, Range(0.4f, 2f)] float titleSize = 0.7f;
     [SerializeField] Color titleColor = new(1f, 0.85f, 0.45f);
     [Header("Sparkles")]
     [Tooltip("Empty: a plain diamond.")]
@@ -27,10 +29,15 @@ public class SongLyrics : MonoBehaviour
     [SerializeField] float sparkleSize = 26f;
     [Tooltip("How far out from the poem they twinkle.")]
     [SerializeField] float sparklePadding = 40f;
+    [Header("Crawl")]
+    [SerializeField] RectTransform crawl;
+    [SerializeField] float crawlSpeed = 60f;
 
     private RectTransform[] sparkles;
     private float startedAt;
     private float typedAt;
+    private float endedAt;
+    private int rushTo;
 
     public bool Playing => gameObject.activeSelf;
 
@@ -45,22 +52,78 @@ public class SongLyrics : MonoBehaviour
     public void Play(Song song, Vector3 bottom)
     {
         transform.position = bottom;
+        Play(song);
+    }
+
+    public void Play(Song song)
+    {
         group.alpha = 1f;
         startedAt = Time.unscaledTime;
-        typedAt = -1f;
+        typedAt = endedAt = -1f;
+        rushTo = -1;
         gameObject.SetActive(true);
         typewriter.ShowText(Poem(song));
-        Sfx.Play(jingle, bottom);
+        Sfx.Play(jingle, transform.position);
     }
 
     void Update()
     {
         Twinkle();
+        if (crawl != null)
+        {
+            Crawl();
+            return;
+        }
+        if (Time.unscaledTime > startedAt && AdvancePressed()) Advance();
+        if (rushTo >= 0 && Typed() > rushTo)
+        {
+            rushTo = -1;
+            typewriter.SetTypewriterSpeed(1f);
+        }
         if (typedAt < 0f) return;
-        float fadeFrom = Mathf.Max(typedAt + holdSeconds, startedAt + seconds - fadeSeconds);
+        float fadeFrom = endedAt >= 0f ? endedAt : Mathf.Max(typedAt + holdSeconds, startedAt + seconds - fadeSeconds);
         float fade = Mathf.Clamp01((Time.unscaledTime - fadeFrom) / fadeSeconds);
         group.alpha = 1f - fade;
         if (fade >= 1f) gameObject.SetActive(false);
+    }
+
+    private void Advance()
+    {
+        if (typedAt >= 0f)
+        {
+            if (endedAt < 0f) endedAt = Time.unscaledTime;
+            return;
+        }
+        TMP_TextInfo info = label.textInfo;
+        if (info.characterCount == 0) return;
+        int line = info.characterInfo[Mathf.Min(Typed(), info.characterCount - 1)].lineNumber;
+        rushTo = info.lineInfo[line].lastCharacterIndex;
+        typewriter.SetTypewriterSpeed(rushSpeed);
+    }
+
+    private int Typed()
+    {
+        TMP_TextInfo info = label.textInfo;
+        var characters = typewriter.TextAnimator.Characters;
+        int count = Mathf.Min(info.characterCount, characters.Length);
+        for (int i = 0; i < count; i++)
+            if (info.characterInfo[i].isVisible && !characters[i].isVisible) return i;
+        return count;
+    }
+
+    private static bool AdvancePressed()
+    {
+        PlayerInput input = Player.Runner != null ? Player.Runner.GetComponent<PlayerInput>() : null;
+        InputAction action = input != null && input.actions != null ? input.actions.FindAction("Advance") : null;
+        if (action != null) return action.WasPressedThisFrame();
+        return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+    }
+
+    private void Crawl()
+    {
+        float risen = (Time.unscaledTime - startedAt) * crawlSpeed;
+        label.rectTransform.anchoredPosition = Vector2.up * (risen - crawl.rect.height);
+        if (risen > crawl.rect.height + label.preferredHeight) gameObject.SetActive(false);
     }
 
     private string Poem(Song song)
@@ -73,7 +136,7 @@ public class SongLyrics : MonoBehaviour
     // Around the poem, twinkling like the sparkles of a CanReply bubble.
     private void Twinkle()
     {
-        Bounds poem = label.textBounds;
+        Bounds poem = crawl != null ? new Bounds(crawl.rect.center, crawl.rect.size) : label.textBounds;
         Vector2 reach = (Vector2)poem.extents + Vector2.one * sparklePadding;
         float t = Time.unscaledTime;
         for (int i = 0; i < sparkles.Length; i++)
@@ -89,12 +152,13 @@ public class SongLyrics : MonoBehaviour
     private RectTransform NewSparkle()
     {
         var sparkle = new GameObject("Sparkle", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        sparkle.transform.SetParent(label.transform, false);
+        sparkle.transform.SetParent(crawl != null ? crawl : label.transform, false);
         sparkle.gameObject.layer = gameObject.layer;
         sparkle.sprite = sparkleSprite;
         sparkle.material = sparkleMaterial;
         sparkle.color = sparkleColor;
         sparkle.raycastTarget = false;
+        sparkle.maskable = false;
         sparkle.rectTransform.sizeDelta = Vector2.one * sparkleSize;
         return sparkle.rectTransform;
     }
