@@ -22,7 +22,7 @@ public class Forward : MonoBehaviour
 
     void Update()
     {
-        bool held = m_Action != null && m_Action.IsPressed();
+        bool held = m_Action != null && m_Action.IsPressed() && CharacterTime.World == TimeState.Running;
         if (held && !m_Held) m_HeldSince = Time.unscaledTime;
         // only while held and on the release, so it never fights another time scale
         if (held || m_Held) AdvancingClock.Instance.SetTimeScale(held ? Velocity(Time.unscaledTime - m_HeldSince) : 1f);

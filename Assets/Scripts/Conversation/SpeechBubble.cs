@@ -217,6 +217,7 @@ public class SpeechBubble : MonoBehaviour
         padding = -label.rectTransform.sizeDelta;
         label.enableAutoSizing = false;
         label.fontSize = label.fontSizeMax;
+        DrawOnTop.Apply(gameObject);
     }
 
     // revealed: the letters come from Reveal instead of the typewriter
@@ -291,6 +292,7 @@ public class SpeechBubble : MonoBehaviour
         image.transform.SetParent(parent, false);
         image.color = color;
         image.raycastTarget = false;
+        image.material = DrawOnTop.Of(image.material);
         return image;
     }
 
