@@ -13595,7 +13595,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FastForwardInput
   initialVelocity: 2
   acceleration: 1.31
-  maxVelocity: 106.6
+  maxVelocity: 150
 --- !u!114 &2126221838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13704,7 +13704,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rewind
   initialVelocity: 1.09
   acceleration: 0.61
-  maxVelocity: 21.9
+  maxVelocity: 26
   sampleSeconds: 0.1
   reFillCoherenceOnPartialRewind: 0
 --- !u!114 &2126221844
