@@ -49,6 +49,9 @@ public class SongMenuView : MonoBehaviour
     private const float ColumnWidth = 700f;
     private const float ColumnX = 480f;
     private const float Gap = 18f;
+    private const float TextureDim = 0.45f;
+    private static readonly Vector2 TextureBleed = new(24f, 12f);
+    private const float Headroom = 30f;
     private const float Icon = 76f;
     private static readonly Vector2 Padding = new(26f, 20f);
     private static readonly Color TextColor = new(0.96f, 0.94f, 1f);
@@ -94,7 +97,7 @@ public class SongMenuView : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(devilLine))
         {
             Color devil = Color.Lerp(style.DevilColor, Color.white, 0.25f);
-            top -= AddCard(root, devilLine, null, null, 30f, 1100f, new Vector2(0f, top), 0f, 0f,
+            top -= AddCard(root, devilLine, null, 30f, 1100f, new Vector2(0f, top), 0f, 0f,
                 new Color(0.2f, 0.04f, 0.28f, 0.96f), devil, false) + 30f;
         }
 
@@ -104,7 +107,8 @@ public class SongMenuView : MonoBehaviour
         float bottom = -Height * 0.5f + 50f;
 
         RectTransform journalContent = Column(new Vector2(-ColumnX, top), top - bottom, out _);
-        float y = 0f;
+        float y = Headroom;
+        UnityEngine.Sprite paper = style.ArtOf(BubbleType.Journal).pattern;
         var speakers = new List<string>();
         foreach (Entry entry in journal)
             if (!speakers.Contains(entry.from ?? "")) speakers.Add(entry.from ?? "");
@@ -113,17 +117,18 @@ public class SongMenuView : MonoBehaviour
         {
             List<Entry> notes = new List<Entry>(journal).FindAll(entry => (entry.from ?? "") == speaker);
             if (speaker != "")
-                y += AddCard(journalContent, $"<b>{speaker}</b>", null, notes[0].icon, 30f, ColumnWidth - 20f, new Vector2(0f, -y), -70f, 0f,
-                    new Color(0.12f, 0.16f, 0.32f, 0.98f), style.JournalColor, false) + Gap * 0.5f;
+                y += AddCard(journalContent, $"<b>{speaker}</b>", notes[0].icon, 30f, ColumnWidth - 20f, new Vector2(0f, -y), -70f, 0f,
+                    new Color(0.12f, 0.16f, 0.32f, 0.98f), style.JournalColor, false, paper) + Gap * 0.5f;
             foreach (Entry note in notes)
-                y += AddCard(journalContent, note.text, null, null, 24f, ColumnWidth - 70f, new Vector2(speaker != "" ? 25f : 0f, -y), -70f, 3f,
-                    new Color(0.08f, 0.11f, 0.22f, 0.95f), style.JournalColor, false) + Gap * 0.6f;
+                y += AddCard(journalContent, note.text, null, 24f, ColumnWidth - 70f, new Vector2(speaker != "" ? 25f : 0f, -y), -70f, 3f,
+                    new Color(0.08f, 0.11f, 0.22f, 0.95f), style.JournalColor, false, paper) + Gap * 0.6f;
             y += Gap;
         }
         journalContent.sizeDelta = new Vector2(0f, y + 20f);
 
         RectTransform songContent = Column(new Vector2(ColumnX, top), top - bottom, out songScroll);
-        y = 0f;
+        y = Headroom;
+        UnityEngine.Sprite sheet = style.ArtOf(BubbleType.Song).pattern;
         for (int i = 0; i < options.Count; i++)
         {
             SongOption option = options[i];
@@ -131,8 +136,8 @@ public class SongMenuView : MonoBehaviour
             string text = shiny ? $"<wave>{option.title}</wave>" : $"{option.title}\n<size=70%><i>{option.reason}</i></size>";
             Color fill = shiny ? new Color(0.2f, 0.08f, 0.26f, 0.96f) : new Color(0.13f, 0.13f, 0.15f, 0.9f);
             Color accent = shiny ? style.ShinyColor : new Color(0.5f, 0.5f, 0.55f);
-            y += AddCard(songContent, text, null, null, 28f, ColumnWidth - 20f, new Vector2(0f, -y), 70f, shiny ? 5f : 0f,
-                fill, accent, shiny) + Gap;
+            y += AddCard(songContent, text, null, 28f, ColumnWidth - 20f, new Vector2(0f, -y), 70f, shiny ? 5f : 0f,
+                fill, accent, shiny, shiny ? sheet : null) + Gap;
             if (!shiny || !option.pickable) continue;
 
             Card card = cards[cards.Count - 1];
@@ -155,7 +160,7 @@ public class SongMenuView : MonoBehaviour
         gameObject.SetActive(true);
         Clear();
         choose = null;
-        AddCard(root, $"<shake>{message}</shake>", null, null, 60f, 900f, new Vector2(0f, 110f), 0f, 0f,
+        AddCard(root, $"<shake>{message}</shake>", null, 60f, 900f, new Vector2(0f, 110f), 0f, 0f,
             new Color(0.3f, 0.03f, 0.05f, 0.97f), new Color(1f, 0.2f, 0.2f), false);
         openedAt = Time.unscaledTime;
     }
@@ -210,7 +215,7 @@ public class SongMenuView : MonoBehaviour
         float cardTop = -card.home.y;
         float cardBottom = cardTop + card.rect.sizeDelta.y;
         float scroll = content.anchoredPosition.y;
-        if (cardTop < scroll) scroll = cardTop;
+        if (cardTop - Headroom < scroll) scroll = cardTop - Headroom;
         else if (cardBottom > scroll + view) scroll = cardBottom - view;
         content.anchoredPosition = new Vector2(content.anchoredPosition.x, Mathf.Clamp(scroll, 0f, Mathf.Max(0f, content.sizeDelta.y - view)));
     }
@@ -232,7 +237,7 @@ public class SongMenuView : MonoBehaviour
         viewport.pivot = new Vector2(0.5f, 1f);
         viewport.anchoredPosition = topCenter;
         viewport.sizeDelta = new Vector2(ColumnWidth, height);
-        viewport.gameObject.AddComponent<RectMask2D>().padding = new Vector4(-12f, 0f, -12f, 0f);
+        viewport.gameObject.AddComponent<RectMask2D>().padding = new Vector4(-90f, 0f, -90f, 0f);
 
         RectTransform content = NewChild("Content", viewport);
         content.anchorMin = new Vector2(0f, 1f);
@@ -249,8 +254,8 @@ public class SongMenuView : MonoBehaviour
         return content;
     }
 
-    private float AddCard(RectTransform parent, string text, string from, UnityEngine.Sprite icon, float fontSize, float width, Vector2 topCenter,
-        float slide, float bob, Color fill, Color accent, bool shiny)
+    private float AddCard(RectTransform parent, string text, UnityEngine.Sprite icon, float fontSize, float width, Vector2 topCenter,
+        float slide, float bob, Color fill, Color accent, bool shiny, UnityEngine.Sprite texture = null)
     {
         Image panel = NewImage("Card", parent, ProceduralSprites.Panel, fill);
         panel.type = Image.Type.Sliced;
@@ -258,27 +263,28 @@ public class SongMenuView : MonoBehaviour
         rect.anchorMin = rect.anchorMax = parent == root ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 1f);
         rect.pivot = new Vector2(0.5f, 1f);
 
+        if (texture != null)
+        {
+            Image shape = NewImage("Shape", rect, ProceduralSprites.Panel, Color.white);
+            shape.type = Image.Type.Sliced;
+            Stretch(shape.rectTransform);
+            shape.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            RectTransform art = NewImage("Texture", shape.rectTransform, texture, new Color(TextureDim, TextureDim, TextureDim)).rectTransform;
+            Stretch(art);
+            art.offsetMin = -TextureBleed;
+            art.offsetMax = TextureBleed;
+        }
+
         bool hasIcon = icon != null;
-        bool hasFrom = !string.IsNullOrEmpty(from);
         float textLeft = Padding.x + (hasIcon ? Icon + 16f : 0f);
         float textWidth = width - textLeft - Padding.x;
-        float fromHeight = hasFrom ? 30f : 0f;
 
         TextMeshProUGUI label = NewText("Label", rect, fontSize, hasIcon ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
         float textHeight = label.GetPreferredValues(Regex.Replace(text, "<[^>]*>", ""), textWidth, 0f).y;
-        float height = Mathf.Max(textHeight + fromHeight, hasIcon ? Icon : 0f) + Padding.y * 2f;
+        float height = Mathf.Max(textHeight, hasIcon ? Icon : 0f) + Padding.y * 2f;
         rect.sizeDelta = new Vector2(width, height);
-        Place(label.rectTransform, textLeft, Padding.y + fromHeight, textWidth, height - Padding.y * 2f - fromHeight);
+        Place(label.rectTransform, textLeft, Padding.y, textWidth, height - Padding.y * 2f);
         label.gameObject.AddComponent<TextAnimator_TMP>().SetText(text);
-
-        if (hasFrom)
-        {
-            TextMeshProUGUI name = NewText("From", rect, 20f, hasIcon ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
-            name.text = from;
-            name.color = accent;
-            name.fontStyle = FontStyles.Bold | FontStyles.SmallCaps;
-            Place(name.rectTransform, textLeft, Padding.y, textWidth, fromHeight);
-        }
 
         if (hasIcon)
         {

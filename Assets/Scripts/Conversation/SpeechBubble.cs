@@ -107,6 +107,14 @@ public class SpeechBubble : MonoBehaviour
     public Color ShinyColor => shinyColor;
     public Color SparkleColor => sparkleColor;
 
+    public (UnityEngine.Sprite box, UnityEngine.Sprite pattern, UnityEngine.Sprite namePlate, Color text) ArtOf(BubbleType type)
+    {
+        int found = System.Array.FindIndex(typeArt, art => art.type == type);
+        if (found < 0) return (background.sprite, null, null, label.color);
+        TypeArt chosen = typeArt[found];
+        return (chosen.box, chosen.icon != null ? chosen.icon.GetComponent<Image>().sprite : null, chosen.namePlate, chosen.textColor);
+    }
+
     // bottom of the bubble to the top of its timer bar, if it shows
     public float WorldHeight => Vector3.Distance(Bottom, Top);
 

@@ -7,6 +7,8 @@ using UnityEngine.InputSystem;
 public class InputMover : MonoBehaviour
 {
     [SerializeField] float resetCyclePressedTime = 2.0f;
+    [SerializeField] float resetBlackTime = 0.5f;
+    [SerializeField] float resetFadeInTime = 0.8f;
     private CharacterMovement moveCharacter;
     private Camera camera;
 
@@ -99,11 +101,17 @@ public class InputMover : MonoBehaviour
         {
             startResetTrigger = true;
         }
-        else
+        else if (startResetTrigger)
         {
-            resetCycleTimer = 0.0f;
-            startResetTrigger = false;
+            StopReset(0f);
         }
+    }
+
+    private void StopReset(float blackTime)
+    {
+        resetCycleTimer = 0.0f;
+        startResetTrigger = false;
+        ScreenFade.To(0f, resetFadeInTime, blackTime);
     }
 
 
@@ -119,9 +127,11 @@ public class InputMover : MonoBehaviour
         if (startResetTrigger)
         {
             resetCycleTimer += Time.deltaTime;
+            ScreenFade.To(resetCycleTimer / resetCyclePressedTime);
             if (resetCycleTimer >= resetCyclePressedTime)
             {
                 NpcWorld.Instance.RequestReset();
+                StopReset(resetBlackTime);
             }
         }
        

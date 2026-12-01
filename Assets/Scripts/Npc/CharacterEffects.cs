@@ -502,7 +502,7 @@ public class CharacterEffects : MonoBehaviour
             float pop = progress < 0.15f ? EaseOutBack(progress / 0.15f) : 1f;
             if (reaction.icon == ReactionIcon.Anger) pop *= 1f + 0.12f * Mathf.Sin(reactionTime * 18f);
             float alpha = progress > 0.7f ? (1f - progress) / 0.3f : 1f;
-            shownIcon.position = Root.position + Vector3.up * (headHeight + headGap + iconSize * 0.5f + iconRise * progress);
+            shownIcon.position = AboveHead(headHeight, headGap + iconSize * 0.5f + iconRise * progress);
             shownIcon.rotation = Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
             shownIcon.localScale = Vector3.one * iconSize * pop;
             foreach (var part in shownIcon.GetComponentsInChildren<SpriteRenderer>())
@@ -665,7 +665,7 @@ public class CharacterEffects : MonoBehaviour
         if (!songWorked)
         {
             float pop = progress < 0.1f ? EaseOutBack(progress / 0.1f) : 1f;
-            cross.position = Root.position + Vector3.up * (headHeight + headGap + crossSize * 0.5f);
+            cross.position = AboveHead(headHeight, headGap + crossSize * 0.5f);
             cross.rotation = facing;
             cross.localScale = Vector3.one * crossSize * pop * fade;
         }
@@ -699,7 +699,7 @@ public class CharacterEffects : MonoBehaviour
 
         heartRow.gameObject.SetActive(progress < 1f);
         Camera camera = Camera.main;
-        heartRow.position = Root.position + Vector3.up * (headHeight + headGap + heartSize);
+        heartRow.position = AboveHead(headHeight, headGap + heartSize);
         heartRow.rotation = camera != null ? camera.transform.rotation : Quaternion.identity;
         heartRow.localScale = Vector3.one * pop;
 
@@ -860,7 +860,7 @@ public class CharacterEffects : MonoBehaviour
         float t = Time.time;
         float twinkle = t * twinkleSpeed;
         float flattened = headHeight * transform.localScale.y / baseScale.y;
-        Vector3 center = Root.position + Vector3.up * (flattened + headGap);
+        Vector3 center = AboveHead(flattened, headGap);
         Quaternion facing = Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
         for (int i = 0; i < orbit.Count; i++)
         {
@@ -927,6 +927,12 @@ public class CharacterEffects : MonoBehaviour
 
 
     private Transform Root => transform.parent != null ? transform.parent : transform;
+
+    private Vector3 AboveHead(float height, float gap)
+    {
+        Vector3 feet = transform.parent != null ? transform.parent.TransformPoint(basePosition) : basePosition;
+        return feet + transform.up * ((Root.position.y + height - feet.y) / transform.up.y + gap);
+    }
 
     private float HeadHeight()
     {
