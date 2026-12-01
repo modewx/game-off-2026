@@ -94,8 +94,7 @@ internal static partial class StoryGraphBuilder
     // On a character, cleared by every reset cycle; those on the Devil last through them.
     private static FactAsset AudienceStep, PitchDone, KingRests, SpeechGood, SpeechHeard, SawGoodSpeech; // King
     private static FactAsset Confession, ToldOff, RestStep, DeathAnnounced;           // Knight
-    private static FactAsset Boasting;                                                // Duchess
-    private static FactAsset WineStep, Distracted, ToPriest;                          // Commander ([A] is Distracted)
+    private static FactAsset WineStep, Distracted, ToPriest, BoastAnswered;           // Commander ([A] is Distracted)
     private static FactAsset Confessing, HoldBack, Confessed, SentHome;               // Queen ([C] is Confessed)
     private static FactAsset DanceCalled, SpeechCalled, SawSpeech, SawDeath;          // Queen
     private static FactAsset SawTellOff;                                              // Princess
@@ -162,7 +161,7 @@ internal static partial class StoryGraphBuilder
         ToldOff = Fact("Story_ToldOff", FactType.Bool);
         RestStep = Fact("Story_RestStep", FactType.Int);
         DeathAnnounced = Fact("Story_DeathAnnounced", FactType.Bool);
-        Boasting = Fact("Story_Boasting", FactType.Bool);
+        BoastAnswered = Fact("Story_BoastAnswered", FactType.Bool);
         WineStep = Fact("Story_WineStep", FactType.Int);
         Distracted = Fact("Story_Distracted", FactType.Bool);
         ToPriest = Fact("Story_ToPriest", FactType.Bool);
