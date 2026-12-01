@@ -7,7 +7,8 @@ using static RuleGraphBuilder;
 // A character with two entries that could apply at once follows the one that checks more (a storyline check beats any
 // number of facts), so entries here are written to differ in that, or to exclude each other.
 // A scene moves on as soon as its talk has been heard; a short timer moves it on otherwise. A talk that ends on a
-// sparkling bubble moves it on when a song lands, and the timer does when nothing was sung. The tutorial has no timers.
+// sparkling bubble moves it on when a song lands, and the timer does when nothing was sung. The tutorial has no timers,
+// and nor does the Commander's boast: only a song ends it.
 internal static partial class StoryGraphBuilder
 {
     // Navigation points (Tools > Rules > Set Up Story Scene adds the ones the scene is missing).
@@ -31,12 +32,11 @@ internal static partial class StoryGraphBuilder
     private static string Third(string spot) => spot + "_C";
 
     private const int WineRounds = 12;
-    // The Commander's first stay at the table is long, so the Duchess finds him there while the first hour lasts.
-    private const float FirstBoast = 35f;
 
     private static void Court()
     {
         TutorialChain(true);
+        TutorialGossip();
         TutorialChain(false);
         KingDay();
         QueenDay();
@@ -53,9 +53,8 @@ internal static partial class StoryGraphBuilder
         Moods();
     }
 
-    // Flirting, confession, bathroom, gossip and the telling-off. In the tutorial it lasts all day and only the player
-    // moves it on, with each step kept on the Devil for the next try; from chapter 1 it plays in the first phase, moved
-    // on by timers as well.
+    // Flirting, confession and bathroom. In the tutorial they last all day and only the player moves them on, with each
+    // step kept on the Devil for the next try; from chapter 1 they play in the first phase, moved on by timers as well.
     private static void TutorialChain(bool tutorial)
     {
         int to = tutorial ? End : P2;
@@ -94,49 +93,35 @@ internal static partial class StoryGraphBuilder
         else
             Entry(Princess, P1, to, "Prn_Flirt", Beside(SouthTable), If(chapter, FactIs(Knight, Confession, 0)),
                 Timer("Prn_Flirt", 6f, new[] { "T02-H2" }, Set(Knight, Confession, 1)));
-        // Outside the tutorial a song on the last bubble sends the Duchess on to the Commander at once.
-        Spec[] Gossiped(params Spec[] reactions) =>
-            tutorial ? reactions : reactions.Append(Set(Duchess, Boasting)).ToArray();
-        TalkEntry(Princess, P1, to, "Prn_Gossip" + suffix, "T06", Beside(SouthTable),
-            tutorial ? If(chapter, AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend))
-                : If(chapter, NotChapter(3), AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend)),
-            Hush("T06-H2"), null, new[] { "T06-Q1", "T06-Q2", "T06-Q3", "T06-J", "T06-Q4", "T06-Q5" }, new[]
-            {
-                OnSong(Girlfriend, Gossiped(All(Replies("T06-R1", "T06-R2"), State(Princess, EmotionalState.Angry)))),
-                OnSong(KingKnows, Gossiped(Replies("RH08"))),
-            }, then: "T06-Z1");
-        // Once the song lands she leaves the Duchess and goes over to him, then stays away from him.
-        Entry(Princess, P1, to, "Prn_TellOff" + suffix, Beside(KnightAlone), If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)),
-            Scene(Princess, P1, to, Beside(KnightAlone), "T08", new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-5" }, 0f,
-                State(Knight, EmotionalState.Sad), Set(Knight, ToldOff)));
-        Entry(Princess, P1, to, "Prn_Told" + suffix, Beside(SouthTable), If(chapter, Yes(Knight, ToldOff)), Hush("T08-Z1"));
-
-        // Duchess
-        Entry(Duchess, P1, to, "D_Start" + suffix, Third(SouthTable),
-            tutorial ? If(chapter) : If(chapter, FactIs(Knight, Confession, 3, NumberCompare.Below)));
-        if (tutorial)
-            Entry(Duchess, P1, to, "D_Gossip" + suffix, Third(SouthTable), If(chapter, AtLeast(Knight, Confession, 3)),
-                Hush("T06-H1"), Feels(EmotionalState.Happy));
-        else
-        {
-            Entry(Duchess, P1, to, "D_Gossip", Third(SouthTable),
-                If(chapter, NotChapter(3), AtLeast(Knight, Confession, 3), No(Duchess, Boasting)),
-                Timer("D_Gossip", 10f, new[] { "T06-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
-            Entry(Duchess, P1, to, "D_Gossip3", Third(SouthTable),
-                If(InChapter(3), AtLeast(Knight, Confession, 3), No(Duchess, Boasting)),
-                Timer("D_Gossip3", 10f, new[] { "CK01-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
-        }
 
         // Priest: called away to the bathroom
         Entry(Priest, P1, to, "Pr_Bath" + suffix, Bathroom, If(chapter, FactIs(Knight, Confession, 2)),
             tutorial ? Hush("T05-H2")
                 : Timer("Pr_Bath", 4f, new[] { "T05-H2" }, State(Knight, EmotionalState.Sad), Set(Knight, Confession, 3)));
+    }
 
-        // From chapter 3 the gossip is about the Inquisitor.
-        if (!tutorial)
-            TalkEntry(Princess, P1, to, "Prn_Gossip3", "CK01", Beside(SouthTable),
-                If(InChapter(3), AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend)),
-                null, null, new[] { "CK01-Q1", "CK01-Q2", "CK01-Q3" }, new[] { Set(Duchess, Boasting) }, then: "CK01-Z1");
+    // The tutorial's last steps: the gossip, the song and the telling-off. Later chapters do without the gossip.
+    private static void TutorialGossip()
+    {
+        Condition chapter = InChapter(0);
+
+        TalkEntry(Princess, P1, End, "Prn_Gossip_Ch0", "T06", Beside(SouthTable),
+            If(chapter, AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend)), Hush("T06-H2"), null,
+            new[] { "T06-Q1", "T06-Q2", "T06-Q3", "T06-J", "T06-Q4", "T06-Q5" }, new[]
+            {
+                OnSong(Girlfriend, All(Replies("T06-R1", "T06-R2"), State(Princess, EmotionalState.Angry))),
+                Herring(KingKnows, "RH08"),
+            }, then: "T06-Z1");
+        // Once the song lands she leaves the Duchess and goes over to him, then stays away from him.
+        Entry(Princess, P1, End, "Prn_TellOff_Ch0", Beside(KnightAlone),
+            If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)),
+            Scene(Princess, P1, End, Beside(KnightAlone), "T08", new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-5" }, 0f,
+                State(Knight, EmotionalState.Sad), Set(Knight, ToldOff)));
+        Entry(Princess, P1, End, "Prn_Told_Ch0", Beside(SouthTable), If(chapter, Yes(Knight, ToldOff)), Hush("T08-Z1"));
+
+        Entry(Duchess, P1, End, "D_Start_Ch0", Third(SouthTable), If(chapter));
+        Entry(Duchess, P1, End, "D_Gossip_Ch0", Third(SouthTable), If(chapter, AtLeast(Knight, Confession, 3)),
+            Hush("T06-H1"), Feels(EmotionalState.Happy));
     }
 
     private static void KingDay()
@@ -266,6 +251,10 @@ internal static partial class StoryGraphBuilder
     {
         Entry(Princess, P1, P2, "Prn_Wait", Beside(SouthTable), null, Starts(EmotionalState.Happy));
         Entry(Princess, P2, P4, "Prn_Day", Beside(SouthTable), null);
+        // From chapter 3 she has noticed something about the Inquisitor, for whoever listens once she's left to herself.
+        Entry(Princess, P1, P4, "Prn_Aside3", Beside(SouthTable), If(InChapter(3), AtLeast(Knight, Confession, 1)),
+            Heedful(Princess, P1, P4, Beside(SouthTable), "CK01", null, null, false, new[] { "CK01-Q2", "CK01-Q3" }, null,
+                "CK01-Z1"));
     }
 
     private static void DuchessDay()
@@ -276,21 +265,19 @@ internal static partial class StoryGraphBuilder
         TalkEntry(Duchess, P1, P4, "D_Caught", "CB09", NorthTableLeft, If(Heard(Duchess, NoMoney), No(Commander, Distracted)),
             Hush("CB09-H1", "CB09-H2"), FromChapter(1), new[] { "CB09-Q1", "CB09-Q2", "CB09-Q3", "CB09-Q4", "CB09-Q5" },
             new[] { Herring(ChurchMoney, "RH04") }, then: "CB09-Z1");
-        TalkEntry(Duchess, P1, P2, "D_Boast", "CB06", NorthTableLeft,
-            If(Yes(Duchess, Boasting), No(Commander, Distracted), NotHeard(Duchess, NoMoney)),
+        // From chapter 1 she is waiting at the Commander's table from the start of the day, and once he gets there he
+        // boasts to her until a song lands on his last bubble, however long that takes, up to the dance.
+        Spec Landed(Song song, params Spec[] reactions) =>
+            OnSong(song, reactions.Append(Set(Commander, BoastAnswered)).ToArray());
+        TalkEntry(Duchess, P1, P4, "D_Boast", "CB06", NorthTableLeft,
+            If(NotChapter(0), No(Commander, Distracted), NotHeard(Duchess, NoMoney)),
             Hush("CB06-H2"), FromChapter(1), boast, new[]
             {
-                OnSong(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad))),
-                OnSong(Forgiveness, All(Replies("CB13-1", "CB13-2", "CB13-3"), Set(Commander, Distracted),
+                Landed(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad))),
+                Landed(Forgiveness, All(Replies("CB13-1", "CB13-2", "CB13-3"), Set(Commander, Distracted),
                     State(Commander, EmotionalState.Happy))),
-                Herring(Approved, "RH01"), Herring(Girlfriend, "RH02"), Herring(ChurchMoney, "RH03"),
+                Landed(Approved, Replies("RH01")), Landed(Girlfriend, Replies("RH02")), Landed(ChurchMoney, Replies("RH03")),
             }, Feels(EmotionalState.Neutral), then: "CB06-Z1");
-        TalkEntry(Duchess, P2, P4, "D_Boast23", "CB06", NorthTableLeft, null, Hush("CB06-H2"), FromChapter(1), boast, new[]
-        {
-            OnSong(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad))),
-            Herring(Forgiveness, "RH15"), // too late to pull the Commander away
-            Herring(Approved, "RH01"), Herring(Girlfriend, "RH02"), Herring(ChurchMoney, "RH03"),
-        }, then: "CB06-Z1");
     }
 
     private static void CommanderDay()
@@ -299,21 +286,29 @@ internal static partial class StoryGraphBuilder
         Entry(Commander, P1, P2, "C_Aud", BelowStairs, If(FactIs(King, AudienceStep, 3)),
             Timer("C_Aud", 7f, new[] { "CB04-H1" }, Set(King, AudienceStep, 4)));
 
-        // Boasting at the table, interrupted by calls for wine. Each wait only fires once a day, so the rounds are unrolled.
+        // Boasting at the table, deaf to the calls for wine until a song lands on the boast.
+        Condition[] boasting = If(AtLeast(King, AudienceStep, 4), No(Commander, Distracted), No(Commander, BoastAnswered));
+        Spec Brags() => Hush("CB06-H1", "CB09-H1", "CB06-H3");
+        Entry(Commander, P1, P4, "C_Boasting", Beside(NorthTableLeft), boasting, Brags());
+        // From chapter 3 he has something to shout across the room at the Inquisitor first.
+        Entry(Commander, P1, P4, "C_Boasting_Ch3", Beside(NorthTableLeft), boasting.Prepend(InChapter(3)).ToArray(), Brags(),
+            Auto(Role.Default, Spoken("CK02-1"), 1, AutoSayMode.Reply),
+            Ready(Commander)(Auto(Inquisitor, Pause(Seconds(Get("CK02-1").text)) + "\n" + Spoken("CK02-2"), 1, AutoSayMode.Reply,
+                ChatterStart.Whenever)));
+
+        // After the song he answers them again, between stays at the table. Each wait only fires once a day, so the rounds
+        // are unrolled.
         for (int round = 0; round < WineRounds; round++)
         {
             bool even = round % 2 == 0;
             Entry(Commander, P1, P4, $"C_Table_{round}", Beside(NorthTableLeft),
-                If(AtLeast(King, AudienceStep, 4), FactIs(Commander, WineStep, 2 * round), No(Commander, Distracted)),
-                Timer($"C_Table_{round}", round == 0 ? FirstBoast : 15f, new[] { "CB06-H1", "CB09-H1", "CB06-H3" },
+                If(Yes(Commander, BoastAnswered), FactIs(Commander, WineStep, 2 * round), No(Commander, Distracted)),
+                Timer($"C_Table_{round}", 15f, new[] { "CB06-H1", "CB09-H1", "CB06-H3" },
                     new[] { Get(even ? "CB05-2" : "CB05-6").text }, Set(Commander, WineStep, 2 * round + 1)));
             Entry(Commander, P1, P4, $"C_Run_{round}", ByKing,
-                If(FactIs(Commander, WineStep, 2 * round + 1), No(Commander, Distracted)),
+                If(Yes(Commander, BoastAnswered), FactIs(Commander, WineStep, 2 * round + 1), No(Commander, Distracted)),
                 After($"C_Run_{round}", 0f, new[] { even ? "CB05-4" : "CB05-8" }, Set(Commander, WineStep, 2 * round + 2)));
         }
-        // From chapter 3 the second run passes the Inquisitor, who is across the room: both are said from where they stand.
-        Entry(Commander, P1, P4, "C_Run_1_Ch3", ByKing, If(InChapter(3), FactIs(Commander, WineStep, 3), No(Commander, Distracted)),
-            Scene(Commander, P1, P4, null, "CK02", new[] { "CK02-1", "CK02-2" }, 0f, Set(Commander, WineStep, 4)));
 
         Entry(Commander, P1, P4, "C_Priest", Beside(Gallery), If(Yes(Commander, Distracted)));
         Entry(Commander, P2, P4, "C_Idle", ByKing, null);

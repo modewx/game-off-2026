@@ -186,10 +186,9 @@ internal static partial class StoryGraphBuilder
         Remind(P4, P5, If(InChapter(1), Heard(Duchess, NoMoney), Has(ChurchMoney), No(Devil, PriestSolved)), "H141-1");
         Remind(P5, End, If(InChapter(1), No(Devil, PriestSolved)), "H151-1");
 
-        // Chapters 2 and 3: Forgiveness+ early, the lovers at seven, and in chapter 3 the door at eight.
+        // Chapters 2 and 3: Forgiveness+ at the boast, the lovers at seven, and in chapter 3 the door at eight.
         Remind(P1, P2, If(InChapter(2), dayStart), "H201-1");
         Remind(P1, P3, Later(Yes(Commander, Distracted), No(Queen, Confessed)), "H202-1");
-        Remind(P2, P4, Later(Heard(Commander, Forgiveness), No(Commander, Distracted)), "H203-1");
         Remind(P3, P4, Later(Yes(Commander, Distracted), No(Queen, Confessed)), "H204-1");
         Remind(P3, P4, Later(No(Commander, Distracted), NotHeard(Commander, Forgiveness), No(Queen, Confessed)), "H205-1");
         Tip(P1, End, If(InChapter(3), Yes(Devil, PlotKnown)), "H301-1");
