@@ -31,7 +31,23 @@ internal static class StorySceneSetup
         ("Story_Devil_Intro", new Vector3(6.70f, 0.47f, 1.10f)),
         ("Story_Knight_Alone", new Vector3(2.20f, 0.47f, 2.30f)), // in sight of the gossip, clear of the dancers
         ("Story_Knight_Alone_B", new Vector3(3.50f, 0.47f, 2.30f)),
+        // Below the stairs, for those who come to hear the speech.
+        ("Story_Crowd_1", new Vector3(-3.40f, 0.50f, -1.60f)), ("Story_Crowd_2", new Vector3(-3.40f, 0.50f, -0.40f)),
+        ("Story_Crowd_3", new Vector3(-3.40f, 0.50f, 0.80f)), ("Story_Crowd_4", new Vector3(-3.40f, 0.50f, 2.00f)),
+        ("Story_Crowd_5", new Vector3(-2.10f, 0.50f, -1.10f)), ("Story_Crowd_6", new Vector3(-2.10f, 0.50f, 0.20f)),
+        ("Story_Crowd_7", new Vector3(-2.10f, 0.50f, 1.50f)),
+        // Round the entrance, where the Devil heads off a jester who walked away from the Red Baron.
+        ("Story_Ambush_Hall", new Vector3(3.60f, 0.45f, -0.30f)), ("Story_Ambush_North", new Vector3(6.60f, 0.45f, -2.80f)),
+        ("Story_Ambush_South", new Vector3(6.60f, 0.45f, 2.80f)),
     };
+
+    // The dance goes round this circle on the open floor, its spots in order round it.
+    private static readonly Vector3 k_RingCenter = new(1.60f, 0.45f, -0.10f);
+    private const float k_RingRadius = 1.9f;
+
+    // Where the Devil appears, from the jester it's carried by: to the side the camera sees clear, with his feet at
+    // the jester's.
+    private static readonly Vector3 k_DevilBeside = new(-0.50f, -0.56f, 0.80f);
 
     // Where each character's day begins, so the first hour's talks can start at once. The player's is the entrance.
     private static readonly (Role Role, string Spot)[] k_Starts =
@@ -97,7 +113,18 @@ internal static class StorySceneSetup
         }
 
         var added = new List<string>();
-        foreach ((string name, Vector3 at) in k_Placed)
+        var ring = Enumerable.Range(0, StoryGraphBuilder.RingSpots).Select(i =>
+        {
+            float angle = i * 2f * Mathf.PI / StoryGraphBuilder.RingSpots;
+            return (StoryGraphBuilder.RingSpot(i), k_RingCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * k_RingRadius);
+        });
+        if (!points.ContainsKey(StoryGraphBuilder.DevilBeside))
+        {
+            Vector3 at = player.transform.position + k_DevilBeside;
+            points[StoryGraphBuilder.DevilBeside] = Create(StoryGraphBuilder.DevilBeside, at, player.transform);
+            added.Add($"{StoryGraphBuilder.DevilBeside} {at}");
+        }
+        foreach ((string name, Vector3 at) in k_Placed.Concat(ring))
         {
             if (points.ContainsKey(name)) continue;
             bool onMesh = NavMesh.SamplePosition(at, out NavMeshHit hit, 1.5f, NavMesh.AllAreas);

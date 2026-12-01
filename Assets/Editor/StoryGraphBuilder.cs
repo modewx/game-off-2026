@@ -17,7 +17,11 @@ using static RuleGraphBuilder;
 // id "CB06-Q3a" is picked up with it.
 //
 // State: the Devil's storyline is the chapter. Everything that changes within a day is a Fact on a character (a reset
-// cycle clears it) or When Heard. Rebuilding replaces any hand edits in the graph assets.
+// cycle clears it) or When Heard. The Devil's own Facts last through reset cycles. Rebuilding replaces any hand edits
+// in the graph assets.
+//
+// A Set under a talk or a timer works once a day per Schedule Entry: an entry left before then gives up its Sets, even
+// if the character comes back to it.
 internal static partial class StoryGraphBuilder
 {
     private const string k_Graphs = "Assets/RuleGraphs/Story";
@@ -41,7 +45,7 @@ internal static partial class StoryGraphBuilder
     // The scene's clock, set by Set Up Story Scene. The day is five phases of an hour: Phase 1 is 17-18, ... Phase 5 is
     // 21-22. The day is over at 22, when it starts again.
     internal const int FirstHour = 17, LastHour = FirstHour + 5;
-    internal const float SecondsPerHour = 90f;
+    internal const float SecondsPerHour = 60f;
     private const int P1 = FirstHour, P2 = P1 + 1, P3 = P1 + 2, P4 = P1 + 3, P5 = P1 + 4, End = LastHour;
 
     // ---------------------------------------------------------------- build
@@ -87,13 +91,17 @@ internal static partial class StoryGraphBuilder
     private static Song Girlfriend, Approved, NoMoney, ChurchMoney, Forgiveness, KingKnows, OnYourSide;
     private static StorylineAsset[] Chapter; // 0 tutorial, 1 Clergy Blues, 2 Royal Affair, 3 Communist King, 4 won
 
-    // On a character, cleared by every reset cycle; the three on the Devil last through them.
-    private static FactAsset AudienceStep, PitchDone, KingRests, SpeechGood;          // King
+    // On a character, cleared by every reset cycle; those on the Devil last through them.
+    private static FactAsset AudienceStep, PitchDone, KingRests, SpeechGood, SpeechHeard, SawGoodSpeech; // King
     private static FactAsset Confession, ToldOff, RestStep, DeathAnnounced;           // Knight
     private static FactAsset Boasting;                                                // Duchess
     private static FactAsset WineStep, Distracted, ToPriest;                          // Commander ([A] is Distracted)
     private static FactAsset Confessing, HoldBack, Confessed, SentHome;               // Queen ([C] is Confessed)
+    private static FactAsset DanceCalled, SpeechCalled, SawSpeech, SawDeath;          // Queen
+    private static FactAsset SawTellOff;                                              // Princess
+    private static FactAsset DanceStep;                                               // Red Baron, who calls the dance
     private static FactAsset BaronRevealed, IntroDone, PriestSolved, PlotKnown;       // Devil
+    private static FactAsset Ambushed, TutorialStep;                                  // Devil
 
     private static bool Load()
     {
@@ -166,6 +174,16 @@ internal static partial class StoryGraphBuilder
         IntroDone = Fact("Story_IntroDone", FactType.Bool);
         PriestSolved = Fact("Story_PriestSolved", FactType.Bool);
         PlotKnown = Fact("Story_PlotKnown", FactType.Bool);
+        SpeechHeard = Fact("Story_SpeechHeard", FactType.Bool);
+        SawGoodSpeech = Fact("Story_SawGoodSpeech", FactType.Bool);
+        DanceCalled = Fact("Story_DanceCalled", FactType.Bool);
+        SpeechCalled = Fact("Story_SpeechCalled", FactType.Bool);
+        SawSpeech = Fact("Story_SawSpeech", FactType.Bool);
+        SawDeath = Fact("Story_SawDeath", FactType.Bool);
+        SawTellOff = Fact("Story_SawTellOff", FactType.Bool);
+        DanceStep = Fact("Story_DanceStep", FactType.Int);
+        Ambushed = Fact("Story_Ambushed", FactType.Bool);
+        TutorialStep = Fact("Story_TutorialStep", FactType.Int);
         AssetDatabase.SaveAssets();
         return true;
     }
@@ -238,10 +256,10 @@ internal static partial class StoryGraphBuilder
 
         return Cast.ToDictionary(role => role, role =>
         {
-            IEnumerable<Spec> own = blocks.Where(hours => hours.Any(item => item.Role == role))
+            IEnumerable<Spec> own = blocks.Where(hours => hours.Any(item => item.Role == role && item.Spec != null))
                 .Select(hours => Node<HourModifier>(Fields(("From", hours.Key.From), ("To", hours.Key.To)),
                     Node<ForRoleModifier>(Fields(("Role", role)),
-                        hours.Where(item => item.Role == role).Select(item => item.Spec).ToArray())));
+                        hours.Where(item => item.Role == role && item.Spec != null).Select(item => item.Spec).ToArray())));
             return Node<SequenceComposite>(own.Append(Node<RepeaterModifier>(Node<ExecuteScheduleAction>(
                 Fields(("UseNavmeshAgentRadiusToDetermineArrive", true), ("NavMeshSettings", s_NavSettings))))).ToArray());
         });
@@ -274,6 +292,13 @@ internal static partial class StoryGraphBuilder
     private static Condition WhenPlayer(PlayerCheck check, NumberCompare compare, float value) => child =>
         Node<WhenPlayerModifier>(Fields(("Check", check), ("Compare", compare), ("Value", value)), child);
 
+    // Whether the player is within these meters of a place, or at least that far from it.
+    private static Condition Near(string spot, float meters) => child => Node<WhenPlayerModifier>(
+        Fields(("Check", s_Distance), ("Compare", NumberCompare.Below), ("Value", meters), ("At", Spot(spot))), child);
+
+    private static Condition Away(string spot, float meters) => child => Node<WhenPlayerModifier>(
+        Fields(("Check", s_Distance), ("Compare", NumberCompare.AtLeast), ("Value", meters), ("At", Spot(spot))), child);
+
     // Whether the player has taken the song, on this day or any before it.
     private static Condition Has(Song song) => WhenPlayer(s_HasSong[song], NumberCompare.AtLeast, 1f);
     private static Condition Lacks(Song song) => WhenPlayer(s_HasSong[song], NumberCompare.Below, 1f);
@@ -302,6 +327,19 @@ internal static partial class StoryGraphBuilder
     private static void AddEntry(Role role, int from, int to, string id, string destination, Condition[] when, bool visible,
         string start, Spec[] body)
     {
+        body = body.Where(node => node != null).ToArray();
+        if (!body.Any(AlwaysSaysSomething)) body = body.Append(Quiet()).ToArray();
+        CheckSetOrder(id, when, body);
+        Spec entry = ScheduleEntryNode(id, destination, visible, start,
+            body.Length == 1 ? body[0] : Node<SequenceComposite>(body));
+        s_Placed.Add(new Placed
+        {
+            From = from, To = to, Role = role, Id = id, Destination = destination ?? start, Spec = Under(when, entry),
+        });
+    }
+
+    private static Spec ScheduleEntryNode(string id, string destination, bool visible, string start, params Spec[] children)
+    {
         var fields = new List<(string, object)>
         {
             ("Id", id), ("ManualId", true), ("DestinationLocation", Spot(destination)), ("Visible", visible),
@@ -311,15 +349,16 @@ internal static partial class StoryGraphBuilder
             fields.Add(("StartLocation", Spot(start)));
             fields.Add(("TeleportToStart", true));
         }
-        body = body.Where(node => node != null).ToArray();
-        CheckSetOrder(id, when, body);
-        Spec[] children = body.Length == 0 ? Array.Empty<Spec>()
-            : new[] { body.Length == 1 ? body[0] : Node<SequenceComposite>(body) };
-        s_Placed.Add(new Placed
-        {
-            From = from, To = to, Role = role, Id = id, Destination = destination ?? start,
-            Spec = Under(when, Node<ScheduleEntryModifier>(fields.ToArray(), children)),
-        });
+        return Node<ScheduleEntryModifier>(fields.ToArray(), children);
+    }
+
+    // Whether the entry's body has a Default Say Auto that no condition can switch off.
+    private static bool AlwaysSaysSomething(Spec spec)
+    {
+        if (spec == null || typeof(ConditionModifier).IsAssignableFrom(spec.Type) || spec.Type == typeof(OnSongModifier)
+            || spec.Type == typeof(OnPlayerModifier)) return false;
+        if (spec.Type != typeof(SaysAutoAction)) return spec.Children.Any(AlwaysSaysSomething);
+        return spec.Fields.Any(field => field.Name == "Mode" && (AutoSayMode)field.Value == AutoSayMode.Default);
     }
 
     // The Sets under a conversation apply one after another, each only while the Whens above the entry still hold. So one
@@ -424,23 +463,45 @@ internal static partial class StoryGraphBuilder
     // An entry hosting a talk, then the same spot without it: a talk entry is only picked while its partners are due
     // nearby, so the host waits there meanwhile instead of walking off.
     private static void TalkEntry(Role host, int from, int to, string id, string talkId, string destination, Condition[] when,
-        Spec hushed, Condition[] gate, string[] lines, Spec[] after = null, Spec cue = null, bool autoStarts = false)
+        Spec hushed, Condition[] gate, string[] lines, Spec[] after = null, Spec cue = null, bool autoStarts = false,
+        string then = null)
     {
-        Entry(host, from, to, id, destination, when, hushed, cue,
-            Talk(host, from, to, destination, talkId, gate, autoStarts, lines, after));
+        Entry(host, from, to, id, destination, when,
+            Heedful(host, from, to, destination, talkId, hushed, gate, autoStarts, lines, after, then).Prepend(cue).ToArray());
         Entry(host, from, to, id + "_Wait", destination, when);
+    }
+
+    // A talk with its hushed fragments. With a then line, once the talk has been heard that line is muttered instead.
+    private static Spec[] Heedful(Role host, int from, int to, string destination, string talkId, Spec hushed,
+        Condition[] gate, bool autoStarts, string[] lines, Spec[] after, string then)
+    {
+        after ??= Array.Empty<Spec>();
+        if (then == null) return new[] { hushed, Talk(host, from, to, destination, talkId, gate, autoStarts, lines, after) };
+        FactAsset heard = Fact($"Story_Heard_{talkId}", FactType.Bool);
+        return new[]
+        {
+            hushed == null ? null : Under(If(No(host, heard)), hushed), Under(If(Yes(host, heard)), Hush(then)),
+            Talk(host, from, to, destination, talkId, gate, autoStarts, lines, after.Append(Set(host, heard)).ToArray()),
+        };
     }
 
     // ---------------------------------------------------------------- ambient speech and timers
 
     private static Spec Auto(Role speaker, string lines, int loops, AutoSayMode mode = AutoSayMode.Default,
-        ChatterStart starts = ChatterStart.OnArrival) =>
+        ChatterStart starts = ChatterStart.OnArrival, bool onScreen = false) =>
         Node<SaysAutoAction>(Fields(("Role", speaker), ("Lines", lines), ("SecondsPerLine", 3f), ("LoopTimes", loops),
-            ("Mode", mode), ("Starts", starts)));
+            ("Mode", mode), ("Starts", starts), ("PlayWhenFirstOnScreen", onScreen)));
+
+    // Nothing to say. Last in an entry that may have nothing else, so a character that moves on stops muttering what it
+    // was saying before; any other Say Auto of the entry that applies wins over it.
+    private static Spec Quiet() => Auto(Role.Default, Pause(600f), -1, starts: ChatterStart.Whenever);
 
     private static string Number(float seconds) => seconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     private static string Pause(float seconds) => "|" + Number(seconds);
     private static string Said(string text, float seconds) => text + "|" + Number(seconds);
+
+    // Holds what's below it back: a Set under a conversation, this long after the Set before it.
+    private static Spec Delayed(float seconds, Spec spec) => Node<WaitModifier>(Fields(("Seconds", seconds)), spec);
 
     // Script lines as Say Auto lines, each shown long enough to read.
     private static string Spoken(params string[] ids) =>
@@ -493,7 +554,12 @@ internal static partial class StoryGraphBuilder
     // A conversation said out loud, nothing to press: the host's lines start when it arrives, the others answer in turn
     // from the same moment. The Sets apply once it has all been said. The others are checked to be due near meeting,
     // unless it's null (said across the room). pace: seconds per line, 0 for as long as each takes to read.
-    private static Spec Scene(Role host, int from, int to, string meeting, string id, string[] ids, float pace, params Spec[] sets)
+    private static Spec Scene(Role host, int from, int to, string meeting, string id, string[] ids, float pace, params Spec[] sets) =>
+        Staged(host, from, to, meeting, id, ids, pace, 0f, false, sets);
+
+    // A Scene that starts after lead seconds, and with onScreen only once the camera can see it.
+    private static Spec Staged(Role host, int from, int to, string meeting, string id, string[] ids, float pace, float lead,
+        bool onScreen, params Spec[] sets)
     {
         Line[] lines = Pick(ids).ToArray();
         float[] seconds = lines.Select(line => pace > 0f ? pace : Seconds(line.text)).ToArray();
@@ -505,9 +571,11 @@ internal static partial class StoryGraphBuilder
         int after = Array.FindLastIndex(lines, line => SpeakerOf(line) == host) + 1;
         string own = said.TryGetValue(host, out string hostLines) ? hostLines : "";
         string rest = Pause(seconds.Skip(after).Sum() + 0.5f);
-        var children = new List<Spec> { Auto(Role.Default, own + "\n" + rest, 1) };
-        children.AddRange(others.Select(role => Ready(host)(Auto(role, said[role], 1, AutoSayMode.Reply, ChatterStart.Whenever))));
-        children.AddRange(sets);
+        string first = lead > 0f ? Pause(lead) + "\n" : "";
+        var children = new List<Spec> { Auto(Role.Default, first + own + "\n" + rest, 1, onScreen: onScreen) };
+        children.AddRange(others.Select(role =>
+            Ready(host)(Auto(role, first + said[role], 1, AutoSayMode.Reply, ChatterStart.Whenever, onScreen))));
+        children.AddRange(sets.Where(set => set != null));
         return Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), children.ToArray());
     }
 

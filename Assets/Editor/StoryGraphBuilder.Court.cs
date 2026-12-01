@@ -1,9 +1,13 @@
+using System.Collections.Generic;
 using System.Linq;
+using Unity.Behavior;
 using static RuleGraphBuilder;
 
 // The court: where everyone is in each phase of the day, what they say, and what the songs do.
 // A character with two entries that could apply at once follows the one that checks more (a storyline check beats any
 // number of facts), so entries here are written to differ in that, or to exclude each other.
+// A scene moves on as soon as its talk has been heard; a short timer moves it on otherwise. A talk that ends on a
+// sparkling bubble moves it on when a song lands, and the timer does when nothing was sung. The tutorial has no timers.
 internal static partial class StoryGraphBuilder
 {
     // Navigation points (Tools > Rules > Set Up Story Scene adds the ones the scene is missing).
@@ -12,18 +16,23 @@ internal static partial class StoryGraphBuilder
         TreasurerSpot = "P1_Chancellor_AtTreasurerSpot", KingsRoom = "Bern_Main_KingsRoom",
         NorthTableLeft = "Bern_Main_NorthTable_Left", NorthTableRight = "Bern_Main_NorthTable_Right",
         SouthTable = "Bern_Main_SouthTable_Right", Gallery = "Bern_Gallery_Middle_Right",
-        Bathroom = "Bern_Gallery_Bathroom_Right",
-        CarpetNorth = "Bern_Main_Carpet_North", CarpetCenter = "Bern_Main_Carpet_Center",
-        TablesLeft = "Bern_Main_BetweenTables_Left", TablesRight = "Bern_Main_BetweenTables_Right",
-        UnderGallery = "Bern_Main_UnderGallery_NorthDoor_Left", Statue = "Bern_Main_NorthStatue_Left",
-        SouthDoor = "Bern_Main_SouthDoor_Left",
+        Bathroom = "Bern_Gallery_Bathroom_Right", CarpetNorth = "Bern_Main_Carpet_North",
+        CarpetCenter = "Bern_Main_Carpet_Center", UnderGallery = "Bern_Main_UnderGallery_NorthDoor_Left",
+        Statue = "Bern_Main_NorthStatue_Left", SouthDoor = "Bern_Main_SouthDoor_Left",
         DevilSpot = "Story_Devil_Intro", PlayerSpot = "Main Character", KnightAlone = "Story_Knight_Alone";
+
+    // The dance goes round eight spots; the speech's listeners stand on seven below the throne.
+    internal const int RingSpots = 8, CrowdSpots = 7;
+    internal static string RingSpot(int seat) => $"Story_Ring_{seat % RingSpots + 1}";
+    internal static string CrowdSpot(int number) => $"Story_Crowd_{number}";
 
     // The partner spots beside a navpoint, for talks.
     private static string Beside(string spot) => spot + "_B";
     private static string Third(string spot) => spot + "_C";
 
     private const int WineRounds = 12;
+    // The Commander's first stay at the table is long, so the Duchess finds him there while the first hour lasts.
+    private const float FirstBoast = 35f;
 
     private static void Court()
     {
@@ -39,48 +48,68 @@ internal static partial class StoryGraphBuilder
         ChancellorDay();
         TreasurerDay();
         InquisitorDay();
+        Dance();
+        SpeechCrowd();
         Moods();
     }
 
     // Flirting, confession, bathroom, gossip and the telling-off. In the tutorial it lasts all day and only the player
-    // moves it on; from chapter 1 it plays in the first phase, moved on by timers as well.
+    // moves it on, with each step kept on the Devil for the next try; from chapter 1 it plays in the first phase, moved
+    // on by timers as well.
     private static void TutorialChain(bool tutorial)
     {
         int to = tutorial ? End : P2;
         string suffix = tutorial ? "_Ch0" : "";
         Condition chapter = tutorial ? InChapter(0) : NotChapter(0);
+        Spec Step(int step) => tutorial ? Set(Devil, TutorialStep, step) : null;
 
         // Knight
         TalkEntry(Knight, P1, to, "Kn_Flirt" + suffix, "T02", SouthTable, If(chapter), Hush("T02-H1", "T02-H3"), null,
             new[] { "T02-Q1", "T02-Q2", "T02-Q3", "T02-Q4", "T02-Q5", "T02-Q6", "T02-Q7", "T02-Q8" },
-            new[] { Set(Knight, Confession, 1) });
-        Entry(Knight, P1, to, "Kn_Ask" + suffix, Beside(Gallery), If(chapter, FactIs(Knight, Confession, 1), AtLeast(King, AudienceStep, 2)),
-            Scene(Knight, P1, to, Beside(Gallery), "T04", new[] { "T04-1", "T04-2", "T04-3", "T04-4" }, 1.8f, Set(Knight, Confession, 2)));
+            new[] { Step(1), Set(Knight, Confession, 1) });
+        // In the tutorial he goes as soon as they've been heard, and only asks where the jester can see it.
+        Entry(Knight, P1, to, "Kn_Ask" + suffix, Beside(Gallery),
+            tutorial ? If(chapter, FactIs(Knight, Confession, 1))
+                : If(chapter, FactIs(Knight, Confession, 1), AtLeast(King, AudienceStep, 2)),
+            Staged(Knight, P1, to, Beside(Gallery), "T04", new[] { "T04-1", "T04-2", "T04-3", "T04-4" }, 1.5f, 0f, tutorial,
+                Step(2), Set(Knight, Confession, 2)));
         TalkEntry(Knight, P1, to, "Kn_Bath" + suffix, "T05", Beside(Bathroom), If(chapter, FactIs(Knight, Confession, 2)),
             Hush("T05-H1", "T05-H3"), null,
             new[] { "T05-Q1", "T05-Q2", "T05-Q3", "T05-Q4", "T05-Q5", "T05-Q6", "T05-Q7", "T05-Q8" },
-            new[] { State(Knight, EmotionalState.Sad), Set(Knight, Confession, 3) });
+            new[] { State(Knight, EmotionalState.Sad), Step(3), Set(Knight, Confession, 3) });
         // On his own near the gossip, after telling the Father (said on the way out) that he'll go cry.
         Entry(Knight, P1, to, "Kn_Cry" + suffix, KnightAlone, If(chapter, AtLeast(Knight, Confession, 3)),
             Auto(Role.Default, Spoken("T05-A1"), 1, starts: ChatterStart.Whenever), Feels(EmotionalState.Sad));
 
+        // Priest, in the tutorial: up to the gallery as soon as the Knight is on his way, and his audience counts as over.
+        if (tutorial)
+            Entry(Priest, P1, to, "Pr_Gallery" + suffix, Gallery, If(chapter, FactIs(Knight, Confession, 1)),
+                Under(If(FactIs(King, AudienceStep, 2, NumberCompare.Below)), Cue(Set(King, AudienceStep, 2))));
+
         // Princess
-        if (tutorial) Entry(Princess, P1, to, "Prn_Flirt" + suffix, Beside(SouthTable), If(chapter), Hush("T02-H2"));
+        if (tutorial)
+            Entry(Princess, P1, to, "Prn_Flirt" + suffix, Beside(SouthTable), If(chapter),
+                Under(If(FactIs(Knight, Confession, 1, NumberCompare.Below)), Hush("T02-H2")),
+                Under(If(AtLeast(Knight, Confession, 1)), Hush("T02-Z1")));
         else
             Entry(Princess, P1, to, "Prn_Flirt", Beside(SouthTable), If(chapter, FactIs(Knight, Confession, 0)),
-                Timer("Prn_Flirt", 12f, new[] { "T02-H2" }, Set(Knight, Confession, 1)));
+                Timer("Prn_Flirt", 6f, new[] { "T02-H2" }, Set(Knight, Confession, 1)));
+        // Outside the tutorial a song on the last bubble sends the Duchess on to the Commander at once.
+        Spec[] Gossiped(params Spec[] reactions) =>
+            tutorial ? reactions : reactions.Append(Set(Duchess, Boasting)).ToArray();
         TalkEntry(Princess, P1, to, "Prn_Gossip" + suffix, "T06", Beside(SouthTable),
             tutorial ? If(chapter, AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend))
                 : If(chapter, NotChapter(3), AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend)),
             Hush("T06-H2"), null, new[] { "T06-Q1", "T06-Q2", "T06-Q3", "T06-J", "T06-Q4", "T06-Q5" }, new[]
             {
-                OnSong(Girlfriend, All(Replies("T06-R1", "T06-R2"), State(Princess, EmotionalState.Angry))),
-                Herring(KingKnows, "RH08"),
-            });
-        // Once the song lands she leaves the Duchess and goes over to him.
+                OnSong(Girlfriend, Gossiped(All(Replies("T06-R1", "T06-R2"), State(Princess, EmotionalState.Angry)))),
+                OnSong(KingKnows, Gossiped(Replies("RH08"))),
+            }, then: "T06-Z1");
+        // Once the song lands she leaves the Duchess and goes over to him, then stays away from him.
         Entry(Princess, P1, to, "Prn_TellOff" + suffix, Beside(KnightAlone), If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)),
             Scene(Princess, P1, to, Beside(KnightAlone), "T08", new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-5" }, 0f,
                 State(Knight, EmotionalState.Sad), Set(Knight, ToldOff)));
+        Entry(Princess, P1, to, "Prn_Told" + suffix, Beside(SouthTable), If(chapter, Yes(Knight, ToldOff)), Hush("T08-Z1"));
 
         // Duchess
         Entry(Duchess, P1, to, "D_Start" + suffix, Third(SouthTable),
@@ -92,35 +121,37 @@ internal static partial class StoryGraphBuilder
         {
             Entry(Duchess, P1, to, "D_Gossip", Third(SouthTable),
                 If(chapter, NotChapter(3), AtLeast(Knight, Confession, 3), No(Duchess, Boasting)),
-                Timer("D_Gossip", 3f, new[] { "T06-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
+                Timer("D_Gossip", 10f, new[] { "T06-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
             Entry(Duchess, P1, to, "D_Gossip3", Third(SouthTable),
                 If(InChapter(3), AtLeast(Knight, Confession, 3), No(Duchess, Boasting)),
-                Timer("D_Gossip3", 8f, new[] { "CK01-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
+                Timer("D_Gossip3", 10f, new[] { "CK01-H1" }, Set(Duchess, Boasting)), Feels(EmotionalState.Happy));
         }
 
         // Priest: called away to the bathroom
         Entry(Priest, P1, to, "Pr_Bath" + suffix, Bathroom, If(chapter, FactIs(Knight, Confession, 2)),
             tutorial ? Hush("T05-H2")
-                : Timer("Pr_Bath", 6f, new[] { "T05-H2" }, State(Knight, EmotionalState.Sad), Set(Knight, Confession, 3)));
+                : Timer("Pr_Bath", 4f, new[] { "T05-H2" }, State(Knight, EmotionalState.Sad), Set(Knight, Confession, 3)));
 
         // From chapter 3 the gossip is about the Inquisitor.
         if (!tutorial)
             TalkEntry(Princess, P1, to, "Prn_Gossip3", "CK01", Beside(SouthTable),
                 If(InChapter(3), AtLeast(Knight, Confession, 3), NotHeard(Princess, Girlfriend)),
-                null, null, new[] { "CK01-Q1", "CK01-Q2", "CK01-Q3" });
+                null, null, new[] { "CK01-Q1", "CK01-Q2", "CK01-Q3" }, new[] { Set(Duchess, Boasting) }, then: "CK01-Z1");
     }
 
     private static void KingDay()
     {
         // Phase 1: the audiences, then calling for wine.
         TalkEntry(King, P1, P2, "K_Throne", "RA01", Throne, If(FactIs(King, AudienceStep, 0)), Hush("RA01-H2"), FromChapter(1),
-            new[] { "RA01-Q1", "RA01-Q2", "RA01-Q3", "RA01-Q4", "RA01-Q5", "RA01-Q6" }, cue: Starts(drunk: DrunkLevel.Tipsy));
+            new[] { "RA01-Q1", "RA01-Q2", "RA01-Q3", "RA01-Q4", "RA01-Q5", "RA01-Q6" },
+            new[] { Set(King, AudienceStep, 1) }, Starts(drunk: DrunkLevel.Tipsy));
         TalkEntry(King, P1, P2, "K_AudPr", "CB01", StairsTop, If(FactIs(King, AudienceStep, 1)), Hush("CB01-H2"), FromChapter(1),
-            new[] { "CB01-Q1", "CB01-Q2", "CB01-Q3", "CB01-Q4", "CB01-Q5", "CB01-Q6" });
+            new[] { "CB01-Q1", "CB01-Q2", "CB01-Q3", "CB01-Q4", "CB01-Q5", "CB01-Q6" }, new[] { Set(King, AudienceStep, 2) });
         TalkEntry(King, P1, P2, "K_AudCh", "CB03", StairsTop, If(FactIs(King, AudienceStep, 2)), Hush("CB03-H1"), FromChapter(1),
-            new[] { "CB03-Q1", "CB03-Q2", "CB03-Q3", "CB03-Q4", "CB03-Q5", "CB03-Q6" });
+            new[] { "CB03-Q1", "CB03-Q2", "CB03-Q3", "CB03-Q4", "CB03-Q5", "CB03-Q6" }, new[] { Set(King, AudienceStep, 3) });
         TalkEntry(King, P1, P2, "K_AudCo", "CB04", StairsTop, If(FactIs(King, AudienceStep, 3)), Hush("CB04-H2"), FromChapter(1),
-            new[] { "CB04-Q1", "CB04-Q2", "CB04-Q3", "CB04-Q4", "CB04-Q5", "CB04-Q6", "CB04-Q7", "CB04-Q8", "CB04-Q9" });
+            new[] { "CB04-Q1", "CB04-Q2", "CB04-Q3", "CB04-Q4", "CB04-Q5", "CB04-Q6", "CB04-Q7", "CB04-Q8", "CB04-Q9" },
+            new[] { Set(King, AudienceStep, 4) });
         Entry(King, P1, P2, "K_Sober", StairsTop, If(Yes(Commander, Distracted)),
             Scene(King, P1, P2, null, "CB13", new[] { "CB13-4", "CB13-5" }, 0f));
         Entry(King, P1, P2, "K_Wine", StairsTop, If(AtLeast(King, AudienceStep, 4), No(Commander, Distracted)),
@@ -129,35 +160,39 @@ internal static partial class StoryGraphBuilder
         // Phase 2: the Treasurer's pitch.
         Entry(King, P2, P3, "K_P2Sober", StairsTop, If(Yes(Commander, Distracted)), Hush("CB08B-H1"),
             Cue(State(Role.Default, EmotionalState.Neutral, DrunkLevel.Sober)));
-        Entry(King, P2, P3, "K_P2", StairsTop, null, Timer("K_P2", 45f, new[] { "CB08-H2" }, Set(King, PitchDone)),
+        Entry(King, P2, P3, "K_P2", StairsTop, null, Timer("K_P2", 30f, new[] { "CB08-H2" }, Set(King, PitchDone)),
+            Cue(State(Role.Default, drunk: DrunkLevel.Drunk)));
+        Entry(King, P2, P3, "K_P2Done", StairsTop, If(Yes(King, PitchDone)), Hush("CB08B-Z2"),
             Cue(State(Role.Default, drunk: DrunkLevel.Drunk)));
 
         // Phase 3: wasted on the throne, taken to bed, or blessing the lovers.
         Entry(King, P3, P4, "K_P3", Throne, null, Auto(Role.Default, Spoken("RA03-1", "RA03-2", "RA03-3"), 1),
             Cue(State(Role.Default, drunk: DrunkLevel.Wasted)));
         Entry(King, P3, P4, "K_Blessed", StairsTop, If(Yes(Queen, Confessed), No(King, KingRests)),
-            Timer("K_Blessed", 5f, null, Set(King, KingRests)));
+            Timer("K_Blessed", 4f, null, Set(King, KingRests)));
         Hidden(King, P3, P4, "K_Rest", KingsRoom, If(Yes(King, KingRests)));
         Entry(King, P3, P4, "K_P3Sober", Throne, If(Yes(Commander, Distracted), No(King, KingRests), No(Queen, Confessed)));
 
         // Phase 4: alone with the speech.
         Hidden(King, P4, P5, "K_P4", KingsRoom, null);
 
-        // Phase 5: the speech.
+        // Phase 5: the speech, once the court has had time to gather.
+        const float gather = 7f;
         Entry(King, P5, End, "K_S1", StairsTop, null,
-            Auto(Role.Default, Pause(3f) + "\n" + Spoken("SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6"), 1),
+            Auto(Role.Default, Pause(gather) + "\n" + Spoken("SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6"), 1),
             Cue(State(Role.Default, drunk: DrunkLevel.Drunk)),
             Talk(King, P5, End, StairsTop, "SL01", FromChapter(1), false,
-                new[] { "SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6" }));
+                new[] { "SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6" }, Set(King, SpeechHeard)));
         Hidden(King, P5, End, "K_Dead", KingsRoom, If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)));
         Entry(King, P5, End, "K_S3", StairsTop, If(Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide)),
-            Scene(King, P5, End, StairsTop, "SL04", new[] { "SL04-1", "SL04-2", "SL04-3" }, 0f, Set(King, SpeechGood)));
+            Staged(King, P5, End, StairsTop, "SL04", new[] { "SL04-1", "SL04-2", "SL04-3" }, 0f, gather, false,
+                Set(King, SpeechGood)));
     }
 
     private static void QueenDay()
     {
         Entry(Queen, P1, P2, "Q_Throne", QueensThrone, If(FactIs(King, AudienceStep, 0)),
-            Timer("Q_Throne", 10f, new[] { "RA01-H1" }, Set(King, AudienceStep, 1)));
+            Timer("Q_Throne", 5f, new[] { "RA01-H1" }, Set(King, AudienceStep, 1)));
         Entry(Queen, P1, P2, "Q_Stay", QueensThrone, null, Starts(EmotionalState.Sad));
 
         Entry(Queen, P2, P3, "Q_Tryst", UnderGallery, null, Feels(EmotionalState.Happy));
@@ -169,7 +204,7 @@ internal static partial class StoryGraphBuilder
                 OnSong(KingKnows, Under(If(Yes(Commander, Distracted)), Set(Queen, Confessing)),
                     Under(If(No(Commander, Distracted)), Set(Queen, HoldBack))),
                 Herring(Approved, "RH09"), Herring(OnYourSide, "RH10"), Herring(Forgiveness, "RH11"),
-            }, Feels(EmotionalState.Sad));
+            }, Feels(EmotionalState.Sad), then: "RA04-Z1");
         TalkEntry(Queen, P3, P4, "Q_Hold", "RA04X", CarpetNorth, If(Yes(Queen, HoldBack)), null, null,
             new[] { "RA04-X1", "RA04-X2", "RA04-X3" }, autoStarts: true);
         Entry(Queen, P3, P4, "Q_Confess", ByKing, If(Yes(Queen, Confessing), No(Queen, Confessed)),
@@ -178,15 +213,25 @@ internal static partial class StoryGraphBuilder
                 State(Knight, EmotionalState.Happy), Set(Queen, Confessed)));
         Entry(Queen, P3, P4, "Q_After", ByKing, If(Yes(Queen, Confessed)));
 
-        Entry(Queen, P4, P5, "Q_Solo", CarpetCenter, null, Auto(Role.Default, Spoken("RA08-1"), 1), Dances(EmotionalState.Sad));
-        TalkEntry(Queen, P4, P5, "Q_Dance", "SD1", CarpetCenter, If(Yes(Queen, Confessed)), Hush("SD1-H2"), null,
-            new[] { "SD1-Q1", "SD1-Q2", "SD1-Q3", "SD1-Q4", "SD1-Q5", "SD1-Q6", "SD1-J" }, cue: Dances(EmotionalState.Happy));
-
-        Entry(Queen, P5, End, "Q_CutIn", ByKing, null, After("Q_CutIn", 45f, new[] { "SL01-7" }, Set(Queen, SentHome)));
+        // Phase 5: the end of the speech. She cuts in as soon as it has been listened to.
+        Entry(Queen, P5, End, "Q_CutIn", ByKing, null, After("Q_CutIn", 36f, new[] { "SL01-7" }, Set(Queen, SentHome)));
+        Entry(Queen, P5, End, "Q_CutInNow", ByKing, If(Yes(King, SpeechHeard)),
+            After("Q_CutInNow", 0f, new[] { "SL01-7" }, Set(Queen, SentHome)));
         TalkEntry(Queen, P5, End, "Q_S2", "SL02", ByKing, If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)),
             Auto(Role.Default, Spoken("SL02-1", "SL02-2", "SL02-3"), 1), FromChapter(1),
-            new[] { "SL02-1", "SL02-2", "SL02-3", "SL02-4" });
+            new[] { "SL02-1", "SL02-2", "SL02-3", "SL02-4" }, new[] { Set(Knight, DeathAnnounced) });
         Entry(Queen, P5, End, "Q_S3", ByKing, If(Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide)));
+
+        // What she calls out when the dance and the speech begin. An Hour doesn't limit chatter, so a Fact switches it on.
+        Rule(Queen, P4, P5, null, Cue(Set(Queen, DanceCalled)));
+        Rule(Queen, P5, End, null, Cue(Set(Queen, SpeechCalled)));
+        void Calls(string line, params Condition[] when) => Rule(Queen, P1, End, when,
+            Auto(Role.Default, Spoken(line), 1, AutoSayMode.Reply, ChatterStart.Whenever));
+        Calls("DN01-1", Yes(Queen, DanceCalled));
+        Calls("RA08-1", Yes(Queen, DanceCalled), No(Queen, Confessed));
+        Calls("SP01-1", Yes(Queen, SpeechCalled), No(Queen, Confessed));
+        Calls("SP01-1", Yes(Queen, SpeechCalled), Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide));
+        Calls("SP02-1", Yes(Queen, SpeechCalled), Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide));
     }
 
     private static void KnightDay()
@@ -196,7 +241,7 @@ internal static partial class StoryGraphBuilder
             Feels(EmotionalState.Happy));
 
         Entry(Knight, P3, P4, "Kn_P3", Beside(CarpetNorth), null,
-            Timer("Kn_P3", 50f, new[] { "RA04-H2" }, Set(Knight, RestStep, 1)), Feels(EmotionalState.Sad));
+            Timer("Kn_P3", 35f, new[] { "RA04-H2" }, Set(Knight, RestStep, 1)), Feels(EmotionalState.Sad));
         Entry(Knight, P3, P4, "Kn_Confess", Beside(ByKing), If(Yes(Queen, Confessing), No(Queen, Confessed)));
         Entry(Knight, P3, P4, "Kn_After", Beside(ByKing), If(Yes(Queen, Confessed)));
         Entry(Knight, P3, P4, "Kn_Rest", Beside(ByKing), If(FactIs(Knight, RestStep, 1), No(Commander, Distracted)),
@@ -207,12 +252,13 @@ internal static partial class StoryGraphBuilder
         Entry(Knight, P3, P4, "Kn_ToRoom", KingsRoom, If(FactIs(Knight, RestStep, 2)));
 
         Hidden(Knight, P4, P5, "Kn_Guard", KingsRoom, null);
-        Entry(Knight, P4, P5, "Kn_Dance", Beside(CarpetCenter), If(Yes(Queen, Confessed)), Hush("SD1-H1"), Dances(EmotionalState.Happy));
 
         TalkEntry(Knight, P5, End, "Kn_Speech", "CK04B", Beside(ByKing), null, Under(If(InChapter(3)), Hush("CK04B-H1")),
-            If(InChapter(3)), new[] { "CK04B-Q1", "CK04B-Q2", "CK04B-J" });
+            If(InChapter(3)), new[] { "CK04B-Q1", "CK04B-Q2", "CK04B-J" }, then: "CK04B-Z1");
         Entry(Knight, P5, End, "Kn_S2", Beside(ByKing), If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)),
-            After("Kn_S2", 45f, new[] { "SL02-4" }, Set(Knight, DeathAnnounced)));
+            After("Kn_S2", 25f, new[] { "SL02-4" }, Set(Knight, DeathAnnounced)));
+        Entry(Knight, P5, End, "Kn_S2Done", Beside(ByKing),
+            If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide), Yes(Knight, DeathAnnounced)));
         Entry(Knight, P5, End, "Kn_S3", Beside(ByKing), If(Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide)));
     }
 
@@ -220,9 +266,6 @@ internal static partial class StoryGraphBuilder
     {
         Entry(Princess, P1, P2, "Prn_Wait", Beside(SouthTable), null, Starts(EmotionalState.Happy));
         Entry(Princess, P2, P4, "Prn_Day", Beside(SouthTable), null);
-        Entry(Princess, P4, P5, "Prn_P4", Beside(SouthTable), null, Dances(EmotionalState.Neutral));
-        TalkEntry(Princess, P4, P5, "Prn_Doors", "SD4", Beside(SouthTable), If(Yes(Queen, Confessed)), null, null,
-            new[] { "SD4-Q1", "SD4-Q2", "SD4-Q3", "SD4-J" }, cue: Dances(EmotionalState.Neutral));
     }
 
     private static void DuchessDay()
@@ -232,7 +275,7 @@ internal static partial class StoryGraphBuilder
         Entry(Duchess, P1, P4, "D_Free", NorthTableRight, If(Yes(Commander, Distracted)), Feels(EmotionalState.Happy));
         TalkEntry(Duchess, P1, P4, "D_Caught", "CB09", NorthTableLeft, If(Heard(Duchess, NoMoney), No(Commander, Distracted)),
             Hush("CB09-H1", "CB09-H2"), FromChapter(1), new[] { "CB09-Q1", "CB09-Q2", "CB09-Q3", "CB09-Q4", "CB09-Q5" },
-            new[] { Herring(ChurchMoney, "RH04") });
+            new[] { Herring(ChurchMoney, "RH04") }, then: "CB09-Z1");
         TalkEntry(Duchess, P1, P2, "D_Boast", "CB06", NorthTableLeft,
             If(Yes(Duchess, Boasting), No(Commander, Distracted), NotHeard(Duchess, NoMoney)),
             Hush("CB06-H2"), FromChapter(1), boast, new[]
@@ -241,37 +284,20 @@ internal static partial class StoryGraphBuilder
                 OnSong(Forgiveness, All(Replies("CB13-1", "CB13-2", "CB13-3"), Set(Commander, Distracted),
                     State(Commander, EmotionalState.Happy))),
                 Herring(Approved, "RH01"), Herring(Girlfriend, "RH02"), Herring(ChurchMoney, "RH03"),
-            }, Feels(EmotionalState.Neutral));
+            }, Feels(EmotionalState.Neutral), then: "CB06-Z1");
         TalkEntry(Duchess, P2, P4, "D_Boast23", "CB06", NorthTableLeft, null, Hush("CB06-H2"), FromChapter(1), boast, new[]
         {
             OnSong(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad))),
             Herring(Forgiveness, "RH15"), // too late to pull the Commander away
             Herring(Approved, "RH01"), Herring(Girlfriend, "RH02"), Herring(ChurchMoney, "RH03"),
-        });
-
-        // Phase 4: the dance.
-        TalkEntry(Duchess, P4, P5, "D_Dance", "CB11", TablesLeft, null, null, FromChapter(1),
-            new[] { "CB11-Q1", "CB11-J", "CB11-Q2" }, new[]
-            {
-                OnSong(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad, activity: Activity.None),
-                    State(Duchess, activity: Activity.None))),
-                Herring(Approved, "RH07"),
-            }, Dances());
-        TalkEntry(Duchess, P4, P5, "D_DanceCaught", "CB11_Caught", TablesLeft, If(Heard(Duchess, NoMoney), No(Queen, Confessed)),
-            null, FromChapter(1), new[] { "CB11-Q3", "CB11-Q4", "CB11-Q5" }, new[]
-            {
-                OnSong(ChurchMoney, All(Replies("CB12-R1", "CB12-R2"), Set(Devil, PriestSolved), Set(Commander, ToPriest),
-                    State(Commander, EmotionalState.Happy, activity: Activity.None))),
-                Herring(Approved, "RH07"),
-            }, Cue(State(Role.Default, activity: Activity.None)));
-        Entry(Duchess, P4, P5, "D_Doors", Third(SouthTable), If(Yes(Queen, Confessed)), Hush("SD4-H1"));
+        }, then: "CB06-Z1");
     }
 
     private static void CommanderDay()
     {
         Entry(Commander, P1, P2, "C_Wait", ByKing, null, Starts(EmotionalState.Happy));
         Entry(Commander, P1, P2, "C_Aud", BelowStairs, If(FactIs(King, AudienceStep, 3)),
-            Timer("C_Aud", 12f, new[] { "CB04-H1" }, Set(King, AudienceStep, 4)));
+            Timer("C_Aud", 7f, new[] { "CB04-H1" }, Set(King, AudienceStep, 4)));
 
         // Boasting at the table, interrupted by calls for wine. Each wait only fires once a day, so the rounds are unrolled.
         for (int round = 0; round < WineRounds; round++)
@@ -279,7 +305,7 @@ internal static partial class StoryGraphBuilder
             bool even = round % 2 == 0;
             Entry(Commander, P1, P4, $"C_Table_{round}", Beside(NorthTableLeft),
                 If(AtLeast(King, AudienceStep, 4), FactIs(Commander, WineStep, 2 * round), No(Commander, Distracted)),
-                Timer($"C_Table_{round}", 15f, new[] { "CB06-H1", "CB09-H1", "CB06-H3" },
+                Timer($"C_Table_{round}", round == 0 ? FirstBoast : 15f, new[] { "CB06-H1", "CB09-H1", "CB06-H3" },
                     new[] { Get(even ? "CB05-2" : "CB05-6").text }, Set(Commander, WineStep, 2 * round + 1)));
             Entry(Commander, P1, P4, $"C_Run_{round}", ByKing,
                 If(FactIs(Commander, WineStep, 2 * round + 1), No(Commander, Distracted)),
@@ -292,43 +318,40 @@ internal static partial class StoryGraphBuilder
         Entry(Commander, P1, P4, "C_Priest", Beside(Gallery), If(Yes(Commander, Distracted)));
         Entry(Commander, P2, P4, "C_Idle", ByKing, null);
 
-        // Phase 4: the dance.
-        Entry(Commander, P4, P5, "C_Dance", Beside(TablesLeft), null, Hush("CB11-H1"), Dances(EmotionalState.Happy));
-        Entry(Commander, P4, P5, "C_DanceCaught", Beside(TablesLeft),
-            If(Heard(Duchess, NoMoney), No(Commander, ToPriest), No(Queen, Confessed)), Hush("CB11-H2"),
+        // Phase 4: out of the dance to pitch the Priest.
+        Entry(Commander, P4, P5, "C_Pitch", Beside(Gallery), If(Yes(Commander, ToPriest)), Hush("CB12-H1"),
             Cue(State(Role.Default, activity: Activity.None)));
-        Entry(Commander, P4, P5, "C_Pitch", Beside(Gallery), If(Yes(Commander, ToPriest)), Hush("CB12-H1"));
-        Entry(Commander, P4, P5, "C_Party", Beside(NorthTableRight), If(Yes(Queen, Confessed), No(Commander, ToPriest)),
-            Dances(EmotionalState.Happy));
     }
 
     private static void PriestDay()
     {
-        string[] sulk = { "CB02-Q1", "CB02-Q2", "CB02-Q3", "CB02-Q4", "CB02-Q5" };
-        Condition[] open = FromChapter(1).Append(No(Devil, PriestSolved)).ToArray();
-        Spec Sad() => Under(If(No(Commander, Distracted)), Feels(EmotionalState.Sad));
-
         Entry(Priest, P1, P2, "Pr_Wait", BelowStairs, null);
         Entry(Priest, P1, P2, "Pr_Aud", BelowStairs, If(FactIs(King, AudienceStep, 1)),
-            Timer("Pr_Aud", 8f, new[] { "CB01-H1" }, Set(King, AudienceStep, 2)));
-        Entry(Priest, P1, P2, "Pr_Sulk", Gallery, If(AtLeast(King, AudienceStep, 2)), Hush("CB02-H1", "CB02-H2"), Sad(),
-            Talk(Priest, P1, P2, Gallery, "CB02", open, false, sulk));
-        Entry(Priest, P2, P5, "Pr_SulkDay", Gallery, null, Hush("CB02-H1", "CB02-H2"), Sad(),
-            Talk(Priest, P2, P5, Gallery, "CB02", open, false, sulk));
+            Timer("Pr_Aud", 5f, new[] { "CB01-H1" }, Set(King, AudienceStep, 2)));
+        Entry(Priest, P1, P2, "Pr_Sulk", Gallery, If(AtLeast(King, AudienceStep, 2)),
+            Sulking(P1, P2, Gallery).Prepend(Sad()).ToArray());
+        Entry(Priest, P2, P4, "Pr_SulkDay", Gallery, null, Sulking(P2, P4, Gallery).Prepend(Sad()).ToArray());
 
-        // Phase 4: the pitch, or the full church.
+        // Phase 4: the pitch, out of the dance.
         TalkEntry(Priest, P4, P5, "Pr_Pitch", "CB12", Gallery, If(Yes(Commander, ToPriest)), Hush("CB12-H2"), FromChapter(1),
             new[] { "CB12-Q1", "CB12-Q2", "CB12-Q3", "CB12-Q4", "CB12-Q5", "CB12-Q6", "CB12-Q7", "CB12-Q8", "CB12-Q9" },
-            cue: Under(If(Ready(Role.Default)), Feels(EmotionalState.Happy)));
-        TalkEntry(Priest, P4, P5, "Pr_Party", "SD3", NorthTableRight, If(Yes(Queen, Confessed), No(Commander, ToPriest)),
-            Hush("SD3-H1"), null, new[] { "SD3-Q1", "SD3-Q2", "SD3-Q3", "SD3-J" }, cue: Dances(EmotionalState.Happy));
+            cue: Under(If(Ready(Role.Default)), Cue(State(Role.Default, EmotionalState.Happy, activity: Activity.None))),
+            then: "CB12-Z1");
+
+        Spec Sad() => Under(If(No(Commander, Distracted)), Feels(EmotionalState.Sad));
     }
+
+    private static readonly string[] s_Sulk = { "CB02-Q1", "CB02-Q2", "CB02-Q3", "CB02-Q4", "CB02-Q5" };
+
+    // The Priest missing a full church: muttering, and saying why to whoever listens.
+    private static Spec[] Sulking(int from, int to, string spot) => Heedful(Priest, from, to, spot, "CB02",
+        Hush("CB02-H1", "CB02-H2"), FromChapter(1).Append(No(Devil, PriestSolved)).ToArray(), false, s_Sulk, null, "CB02-Z1");
 
     private static void ChancellorDay()
     {
         Entry(Chancellor, P1, P2, "Ch_Wait", Waiting, null);
         Entry(Chancellor, P1, P2, "Ch_Aud", BelowStairs, If(FactIs(King, AudienceStep, 2)),
-            Timer("Ch_Aud", 10f, new[] { "CB03-H2" }, Set(King, AudienceStep, 3)));
+            Timer("Ch_Aud", 5f, new[] { "CB03-H2" }, Set(King, AudienceStep, 3)));
         Entry(Chancellor, P1, P2, "Ch_Plan", Beside(TreasurerSpot), If(AtLeast(King, AudienceStep, 3)), Hush("CB07-H1"),
             Feels(EmotionalState.Happy));
 
@@ -336,73 +359,202 @@ internal static partial class StoryGraphBuilder
         Entry(Chancellor, P2, P3, "Ch_Complain", Beside(TreasurerSpot), If(Yes(King, PitchDone)), Hush("CB10-H2"),
             Feels(EmotionalState.Sad));
         Entry(Chancellor, P3, P4, "Ch_P3", Beside(TreasurerSpot), null, Hush("CB10-H2"));
-        Entry(Chancellor, P4, P5, "Ch_Dance", Beside(TablesRight), null);
     }
+
+    // Her complaint, and what the King's "yes" to the Commander does to it.
+    private static Spec[] Complaint() => new[]
+    {
+        OnSong(Approved, State(Treasurer, EmotionalState.Angry)),
+        Herring(NoMoney, "RH05"), Herring(ChurchMoney, "RH06"),
+    };
+
+    private static readonly string[] s_Vents = { "CB10-R1", "CB10-R2", "CB10-R3", "CB10-R4", "CB10-R5" };
 
     private static void TreasurerDay()
     {
-        string[] vents = { "CB10-R1", "CB10-R2", "CB10-R3", "CB10-R4", "CB10-R5" };
-        Spec[] Complaint() => new[]
-        {
-            OnSong(Approved, State(Treasurer, EmotionalState.Angry)),
-            Herring(NoMoney, "RH05"), Herring(ChurchMoney, "RH06"),
-        };
         // Once the King's "yes" to the Commander reaches her, she says what she really thinks, where she is.
-        void Vents(int from, int to, string suffix, string spot) =>
-            TalkEntry(Treasurer, from, to, "T_Vents" + suffix, "CB10R", spot, If(Heard(Treasurer, Approved)), null, null, vents,
-                autoStarts: true);
+        void Vents(int from, int to, string suffix) =>
+            TalkEntry(Treasurer, from, to, "T_Vents" + suffix, "CB10R", TreasurerSpot, If(Heard(Treasurer, Approved)), null,
+                null, s_Vents, autoStarts: true);
 
         TalkEntry(Treasurer, P1, P2, "T_Plan", "CB07", TreasurerSpot, null, Hush("CB07-H2"), FromChapter(1),
             new[] { "CB07-Q1", "CB07-Q2", "CB07-Q3", "CB07-Q4", "CB07-Q5", "CB07-Q6", "CB07-Q7", "CB07-Q8" },
-            cue: Feels(EmotionalState.Happy));
+            cue: Feels(EmotionalState.Happy), then: "CB07-Z1");
 
-        Vents(P2, P3, "", TreasurerSpot);
+        Vents(P2, P3, "");
         TalkEntry(Treasurer, P2, P3, "T_Pitch", "CB08", BelowStairs, If(No(Commander, Distracted), No(King, PitchDone)),
             Hush("CB08-H1"), FromChapter(1),
-            new[] { "CB08-Q1", "CB08-J", "CB08-Q2", "CB08-Q3", "CB08-Q4", "CB08-Q5", "CB08-Q6", "CB08-Q7", "CB08-Q8", "CB08-Q9" });
+            new[] { "CB08-Q1", "CB08-J", "CB08-Q2", "CB08-Q3", "CB08-Q4", "CB08-Q5", "CB08-Q6", "CB08-Q7", "CB08-Q8", "CB08-Q9" },
+            new[] { Set(King, PitchDone) });
         TalkEntry(Treasurer, P2, P3, "T_PitchOK", "CB08B", BelowStairs, If(Yes(Commander, Distracted)), Hush("CB08B-H2"), FromChapter(1),
             new[] { "CB08B-Q1", "CB08B-Q2", "CB08B-Q3", "CB08B-Q4", "CB08B-Q5", "CB08B-Q6", "CB08B-Q7" },
-            cue: Feels(EmotionalState.Happy));
+            cue: Feels(EmotionalState.Happy), then: "CB08B-Z1");
         TalkEntry(Treasurer, P2, P3, "T_Complain", "CB10", TreasurerSpot, If(Yes(King, PitchDone), NotHeard(Treasurer, Approved)),
             Hush("CB10-H1"), FromChapter(1), new[] { "CB10-Q1", "CB10-Q2", "CB10-Q3", "CB10-Q4", "CB10-J", "CB10-Q6" },
-            Complaint(), Feels(EmotionalState.Angry));
+            Complaint(), Feels(EmotionalState.Angry), then: "CB10-Z1");
 
-        Vents(P3, P4, "_P3", TreasurerSpot);
+        Vents(P3, P4, "_P3");
         // "He'd approve anything you slurred nicely" only fits while the King is still drinking.
         TalkEntry(Treasurer, P3, P4, "T_P3", "CB10_P3", TreasurerSpot, null, Hush("CB10-H1"),
-            FromChapter(1).Append(No(Commander, Distracted)).ToArray(), new[] { "CB10-Q5", "CB10-Q6" }, Complaint());
-
-        Vents(P4, P5, "_P4", TablesRight);
-        TalkEntry(Treasurer, P4, P5, "T_Dance", "CB10B", TablesRight, null, Hush("CB10B-H1"), FromChapter(1),
-            new[] { "CB10B-Q1", "CB10B-Q2" }, new[] { OnSong(Approved, State(Treasurer, EmotionalState.Angry)) });
-        TalkEntry(Treasurer, P4, P5, "T_Reform", "SD2", TablesRight, If(Yes(Queen, Confessed), NotHeard(Treasurer, Approved)),
-            Hush("SD2-H1"), null, new[] { "SD2-Q1", "SD2-Q2", "SD2-Q3", "SD2-J" });
+            FromChapter(1).Append(No(Commander, Distracted)).ToArray(), new[] { "CB10-Q5", "CB10-Q6" }, Complaint(),
+            then: "CB10-Z2");
     }
 
     private static void InquisitorDay()
     {
-        Entry(Inquisitor, P1, P4, "I_Statue", Statue, null, Hush("CK03-H1", "CK03-H2"),
-            Talk(Inquisitor, P1, P4, Statue, "CK03", If(InChapter(3)), false, new[] { "CK03-Q1", "CK03-Q2", "CK03-Q3", "CK03-Q4" },
-                Set(Devil, PlotKnown)));
+        Entry(Inquisitor, P1, P4, "I_Statue", Statue, null, Heedful(Inquisitor, P1, P4, Statue, "CK03",
+            Hush("CK03-H1", "CK03-H2"), If(InChapter(3)), false, new[] { "CK03-Q1", "CK03-Q2", "CK03-Q3", "CK03-Q4" },
+            new[] { Set(Devil, PlotKnown) }, "CK03-Z1"));
 
         // At the King's door during the dance. After a while the Knight answers it, unless he is out dancing.
-        Spec Muttering(string last) => Auto(Role.Default, TimerLines(57f, new[] { "CK05-H1" }, new[] { Get(last).text }), 1);
-        Spec Knocks() => Ready(Inquisitor)(Auto(Knight, Pause(52f) + "\n" + Spoken("CK04-1"), 1, AutoSayMode.Reply, ChatterStart.Whenever));
+        Spec Muttering(string last) => Auto(Role.Default, TimerLines(40f, new[] { "CK05-H1" }, new[] { Get(last).text }), 1);
+        Spec Knocks() => Ready(Inquisitor)(Auto(Knight, Pause(35f) + "\n" + Spoken("CK04-1"), 1, AutoSayMode.Reply, ChatterStart.Whenever));
         Spec Doubt() => Talk(Inquisitor, P4, P5, SouthDoor, "CK05", If(InChapter(3)), false,
             new[] { "CK05-Q1", "CK05-Q2", "CK05-Q3", "CK05-Q4" },
             OnSong(OnYourSide, State(Inquisitor, EmotionalState.Neutral)),
-            Herring(Forgiveness, "RH12"), Herring(NoMoney, "RH13"), Herring(KingKnows, "RH14"));
+            Herring(Forgiveness, "RH12"), Herring(NoMoney, "RH13"), Herring(KingKnows, "RH14"),
+            Set(Inquisitor, Fact("Story_Heard_CK05", FactType.Bool)));
+        // Heard but not answered: he brushes the jester off once, then goes on.
+        Spec BrushOff() => Under(If(Yes(Inquisitor, Fact("Story_Heard_CK05", FactType.Bool))),
+            Auto(Role.Default, Spoken("CK05-Z1"), 1, AutoSayMode.Reply, ChatterStart.Whenever));
 
-        Entry(Inquisitor, P4, P5, "I_Door", SouthDoor, null, Muttering("CK04-2"), Knocks(), Doubt());
+        Entry(Inquisitor, P4, P5, "I_Door", SouthDoor, null, Muttering("CK04-2"), Knocks(), Doubt(), BrushOff());
         Entry(Inquisitor, P4, P5, "I_DoorOpen", SouthDoor, If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)),
             Muttering("SD5-1"));
         Entry(Inquisitor, P4, P5, "I_DoorFree", SouthDoor,
-            If(InChapter(3), Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)), Muttering("SD5-1"), Doubt());
+            If(InChapter(3), Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)), Muttering("SD5-1"), Doubt(), BrushOff());
         TalkEntry(Inquisitor, P4, P5, "I_Swayed", "CK05R", SouthDoor, If(Heard(Inquisitor, OnYourSide)), null, null,
             new[] { "CK05-R1", "CK05-R2", "CK05-R3" }, autoStarts: true);
     }
 
-    // Emotions and dancing that follow from what has happened, whatever the character is doing.
+    // Phase 4. Everyone but the King and the Inquisitor goes round: each dances a few seconds on a spot, then all move
+    // one spot on, three spots one way and three back, so neighbours stay neighbours and can still be listened to.
+    // Whoever is troubled walks the round looking sad instead of hopping to it. The Red Baron, out of sight, calls it.
+    private static void Dance()
+    {
+        int[] steps = { 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1 };
+        Spec[] calls = steps.Select((step, i) => Delayed(i == 0 ? 8f : 5f, Set(Baron, DanceStep, step))).ToArray();
+        Hidden(Baron, P4, P5, "RB_Dance", DevilSpot, If(NotChapter(0)), AutoOnly("RB_Dance", Pause(0.1f), calls));
+
+        // One entry for each of the four spots a dancer visits. Seats keep talk partners side by side.
+        void Dancer(Role role, int seat, string id, Condition[] when, params Spec[] body)
+        {
+            for (int step = 0; step <= steps.Max(); step++)
+                Entry(role, P4, P5, $"{id}_{step + 1}", RingSpot(seat + step),
+                    (when ?? System.Array.Empty<Condition>()).Append(FactIs(Baron, DanceStep, step)).ToArray(), body);
+        }
+        // A dancer to listen to: the talk's fragments, then the line muttered once it has been heard.
+        void Talker(Role role, int seat, string id, string talk, Condition[] when, Spec hushed, Condition[] gate,
+            string[] lines, string then, Spec[] after = null, bool autoStarts = false)
+        {
+            for (int step = 0; step <= steps.Max(); step++)
+                Entry(role, P4, P5, $"{id}_{step + 1}", RingSpot(seat + step),
+                    (when ?? System.Array.Empty<Condition>()).Append(FactIs(Baron, DanceStep, step)).ToArray(),
+                    Heedful(role, P4, P5, RingSpot(seat + step), talk, hushed, gate, autoStarts, lines, after, then));
+        }
+        // How a dancer takes it, set when it starts to apply. Nobody hops to it before reaching the round.
+        void Hops(Role role, EmotionalState emotion, params Condition[] when) =>
+            Rule(role, P4, P5, when, Dances(emotion));
+        void Trudges(Role role, EmotionalState emotion, params Condition[] when) =>
+            Rule(role, P4, P5, when, Cue(State(Role.Default, emotion, activity: Activity.None)));
+
+        Condition sober = Yes(Commander, Distracted), blessed = Yes(Queen, Confessed);
+        Condition drinking = No(Commander, Distracted), unblessed = No(Queen, Confessed);
+
+        // Queen and Knight. Until the King knows, she dances alone and he guards the door.
+        Dancer(Queen, 0, "Q_Solo", null);
+        Talker(Queen, 0, "Q_Dance", "SD1", If(blessed), Hush("SD1-H2"), null,
+            new[] { "SD1-Q1", "SD1-Q2", "SD1-Q3", "SD1-Q4", "SD1-Q5", "SD1-Q6", "SD1-J" }, "SD1-Z1");
+        Dancer(Knight, 1, "Kn_Dance", If(blessed), Hush("SD1-H1"));
+        Trudges(Queen, EmotionalState.Sad, unblessed);
+        Hops(Queen, EmotionalState.Happy, blessed);
+        Hops(Knight, EmotionalState.Happy, blessed);
+
+        // Chancellor and Treasurer: glum unless the King can still be reached.
+        Dancer(Chancellor, 2, "Ch_Dance", null);
+        Talker(Treasurer, 3, "T_Vents_P4", "CB10R", If(Heard(Treasurer, Approved)), null, null, s_Vents, null,
+            autoStarts: true);
+        Talker(Treasurer, 3, "T_Dance", "CB10B", null, Hush("CB10B-H1"), FromChapter(1), new[] { "CB10B-Q1", "CB10B-Q2" },
+            "CB10B-Z1", new[] { OnSong(Approved, State(Treasurer, EmotionalState.Angry)) });
+        Talker(Treasurer, 3, "T_Reform", "SD2", If(blessed, NotHeard(Treasurer, Approved)), Hush("SD2-H1"), null,
+            new[] { "SD2-Q1", "SD2-Q2", "SD2-Q3", "SD2-J" }, "SD2-Z1");
+        Trudges(Chancellor, EmotionalState.Sad, drinking, unblessed);
+        Hops(Chancellor, EmotionalState.Happy, sober);
+        Hops(Chancellor, EmotionalState.Happy, blessed);
+        Trudges(Treasurer, EmotionalState.Angry, Heard(Treasurer, Approved));
+        Trudges(Treasurer, EmotionalState.Sad, drinking, unblessed, NotHeard(Treasurer, Approved));
+        Hops(Treasurer, EmotionalState.Happy, sober, NotHeard(Treasurer, Approved));
+        Hops(Treasurer, EmotionalState.Happy, blessed, NotHeard(Treasurer, Approved));
+
+        // Priest and Commander, until they leave the round for the pitch.
+        Condition notPitching = No(Commander, ToPriest);
+        Talker(Priest, 4, "Pr_DanceSulk", "CB02", If(notPitching), Hush("CB02-H1", "CB02-H2"),
+            FromChapter(1).Append(No(Devil, PriestSolved)).ToArray(), s_Sulk, "CB02-Z1");
+        Talker(Priest, 4, "Pr_Party", "SD3", If(blessed, notPitching), Hush("SD3-H1"), null,
+            new[] { "SD3-Q1", "SD3-Q2", "SD3-Q3", "SD3-J" }, "SD3-Z1");
+        Dancer(Commander, 5, "C_Dance", If(notPitching), Hush("CB11-H1"));
+        Dancer(Commander, 5, "C_DanceCaught", If(Heard(Duchess, NoMoney), notPitching, unblessed), Hush("CB11-H2"));
+        Dancer(Commander, 5, "C_Party", If(blessed, notPitching));
+        Trudges(Priest, EmotionalState.Sad, drinking, unblessed, notPitching);
+        Hops(Priest, EmotionalState.Happy, sober, notPitching);
+        Hops(Priest, EmotionalState.Happy, blessed, notPitching);
+        Hops(Commander, EmotionalState.Happy, NotHeard(Duchess, NoMoney), notPitching);
+        Trudges(Commander, EmotionalState.Sad, Heard(Duchess, NoMoney), notPitching, unblessed);
+        Hops(Commander, EmotionalState.Happy, blessed, notPitching);
+
+        // Duchess and Princess, the gossips. Once the Commander leaves the Duchess has nobody to talk about him with.
+        Talker(Duchess, 6, "D_Dance", "CB11", null, null, FromChapter(1), new[] { "CB11-Q1", "CB11-J", "CB11-Q2" }, "CB11-Z1",
+            new[]
+            {
+                OnSong(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad))),
+                Herring(Approved, "RH07"),
+            });
+        Talker(Duchess, 6, "D_DanceCaught", "CB11_Caught", If(Heard(Duchess, NoMoney), unblessed), null, FromChapter(1),
+            new[] { "CB11-Q3", "CB11-Q4", "CB11-Q5" }, "CB11-Z2", new[]
+            {
+                OnSong(ChurchMoney, All(Replies("CB12-R1", "CB12-R2"), Set(Devil, PriestSolved), Set(Commander, ToPriest),
+                    State(Commander, EmotionalState.Happy))),
+                Herring(Approved, "RH07"),
+            });
+        Dancer(Duchess, 6, "D_Doors", If(blessed), Hush("SD4-H1"));
+        Dancer(Duchess, 6, "D_DanceAlone", null);
+        Dancer(Princess, 7, "Prn_P4", null);
+        Talker(Princess, 7, "Prn_Doors", "SD4", If(blessed), null, null, new[] { "SD4-Q1", "SD4-Q2", "SD4-Q3", "SD4-J" },
+            "SD4-Z1");
+        Hops(Duchess, EmotionalState.NoValue);
+        Hops(Princess, EmotionalState.Neutral);
+    }
+
+    // Phase 5: the court gathers below the throne, muttering about what it hears; Q gets each one's whole opinion.
+    // There is a drunk speech (D), a death announced (X) and the speech as it was meant to be (G).
+    private static void SpeechCrowd()
+    {
+        var crowd = new (Role Role, string Short)[]
+        {
+            (Princess, "Prn"), (Duchess, "Du"), (Commander, "Co"), (Priest, "Pri"), (Chancellor, "Ch"), (Treasurer, "Tr"),
+            (Inquisitor, "Inq"),
+        };
+        Condition[] death = If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide));
+        Condition[] good = If(Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide));
+        for (int i = 0; i < crowd.Length; i++)
+        {
+            (Role role, string who) = crowd[i];
+            string spot = CrowdSpot(i + 1);
+            void Take(string outcome, Condition[] when)
+            {
+                string talk = $"SP{outcome}-{who}";
+                Entry(role, P5, End, $"{who}_Speech{outcome}", spot, when, Hush($"{talk}-H1"),
+                    Talk(role, P5, End, spot, talk, FromChapter(1), false, new[] { $"{talk}-Q1", $"{talk}-Q2" }));
+            }
+            Take("D", null);
+            Take("G", good);
+            // The one who didn't come to listen isn't missed by chance: he is back at his statue.
+            if (role == Inquisitor) Entry(role, P5, End, "Inq_SpeechX", Statue, death, Hush("SPX-Inq-H2"));
+            else Take("X", death);
+        }
+    }
+
+    // Emotions that follow from what has happened, whatever the character is doing.
     private static void Moods()
     {
         Condition[] kingSober = If(Yes(Commander, Distracted));
@@ -410,12 +562,6 @@ internal static partial class StoryGraphBuilder
         Rule(Priest, P1, P4, If(Yes(Commander, Distracted)), Cue(State(Role.Default, EmotionalState.Happy)));
         Rule(Chancellor, P2, P3, If(Yes(Commander, Distracted)), Cue(State(Role.Default, EmotionalState.Happy)));
         Rule(Inquisitor, P3, P5, null, Cue(State(Role.Default, EmotionalState.Angry)));
-
-        foreach (Role role in new[] { Chancellor, Treasurer })
-        {
-            Rule(role, P4, P5, If(Yes(Commander, Distracted)), Dances(EmotionalState.Happy));
-            Rule(role, P4, P5, If(Yes(Queen, Confessed)), Dances(EmotionalState.Happy));
-        }
 
         // The speech: the music stops, then the room shows how the day ended.
         foreach (Role role in new[] { Queen, Knight, Princess, Duchess, Commander, Priest, Chancellor, Treasurer })

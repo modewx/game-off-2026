@@ -4,50 +4,150 @@ using Unity.Behavior;
 using static RuleGraphBuilder;
 
 // The Red Baron's arrival and the Devil's scenes. The Devil keeps its state across cycles, so its storyline is the
-// chapter, and its One Shot scenes play once in the whole game. Each scene starts by itself once its conditions hold and
-// the player is free, wherever everyone is.
+// chapter, and what's said once is said once in the whole game. Each scene starts by itself once its conditions hold and
+// the player is free, wherever the player is. For scenes, first-time tips and the end of a day he appears beside the
+// jester, on a Schedule Entry that holds while the scene is due; his reminders are bare bubbles.
 internal static partial class StoryGraphBuilder
 {
+    private const float k_Transform = 1.2f; // for the Red Baron to turn into the Devil
+    // A point carried by the jester: where the Devil appears.
+    internal const string DevilBeside = "Story_Devil_Beside";
+    // Where the Devil heads off a jester who walked away from the Red Baron: the nearest of these, else beside the jester.
+    internal static readonly string[] AmbushSpots = { "Story_Ambush_Hall", "Story_Ambush_North", "Story_Ambush_South" };
+
     private static void DevilStory()
     {
         // The Red Baron walks over from the hall to greet the jester at the entrance and speaks, then the Devil is the
-        // one standing there.
+        // one standing there. A jester who walks off before it's over leaves him no time to: he is gone at once.
         Hidden(Baron, P1, End, "RB_Gone", DevilSpot, null);
-        AddEntry(Baron, P1, End, "RB_Approach", DevilSpot, If(InChapter(0), No(Devil, BaronRevealed)), true, CarpetCenter,
-            new[] { Scene(Baron, P1, End, null, "T01_Baron", new[] { "T01-1", "T01-2" }, 0f, Set(Devil, BaronRevealed)) });
+        AddEntry(Baron, P1, End, "RB_Approach", DevilSpot, If(InChapter(0), No(Devil, BaronRevealed), No(Devil, Ambushed)), true,
+            CarpetCenter, new[]
+            {
+                Scene(Baron, P1, End, null, "T01_Baron", new[] { "T01-1", "T01-2" }, 0f, Set(Devil, BaronRevealed)),
+                Under(If(Ready(Role.Default)), OnAway(4f, Set(Devil, Ambushed))),
+            });
 
         AddEntry(Devil, P1, End, "Dev_Default", null, null, false, PlayerSpot,
             new[] { Node<SetInitialStateAction>(Fields(("ToStoryline", Chapter[0]))) });
         Entry(Devil, P1, End, "Dev_Intro", DevilSpot,
-            If(InChapter(0), Yes(Devil, BaronRevealed), No(Devil, IntroDone)));
+            If(InChapter(0), Yes(Devil, BaronRevealed), No(Devil, IntroDone), No(Devil, Ambushed)));
 
         // Tutorial
-        Moment(P1, End, "T01", If(InChapter(0), Yes(Devil, BaronRevealed)),
-            new[] { "T01-3", "T01-4", "T01-5" }, Set(Devil, IntroDone));
+        Rule(Devil, P1, End, If(InChapter(0), Yes(Devil, BaronRevealed), No(Devil, Ambushed)), DevilTalk(k_Transform, "T01",
+            ConversationRepeat.OneShot, new[] { "T01-3", "T01-4", "T01-5" }, Set(Devil, IntroDone)));
+        Ambush();
         Moment(P1, End, "T03", If(InChapter(0), Yes(Devil, IntroDone), AtLeast(Knight, Confession, 1)),
             new[] { "T03-1", "T03-2" });
+        Ending("0", P1, End, If(InChapter(0), Heard(Princess, Girlfriend), No(Knight, ToldOff)), Ready(Princess),
+            If(InChapter(0), Yes(Knight, ToldOff)), KnightAlone, 6f, Princess, SawTellOff);
         Moment(P1, End, "DS1", If(InChapter(0), Yes(Knight, ToldOff)),
             new[] { "DS1-1", "DS1-2" }, SetChapter(1), Restart());
+        TutorialRetries();
 
         // Chapter 1, Clergy Blues
         Moment(P1, P2, "PR1", If(InChapter(1)), new[] { "PR1-1" });
+        Ending("1", P5, End, If(InChapter(1), Yes(Devil, PriestSolved), No(Queen, SentHome)), null,
+            If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome)), StairsTop, 7f, Queen, SawSpeech);
         Moment(P5, End, "DS2", If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome)),
             new[] { "DS2-1", "DS2-S1", "DS2-S2", "DS2-S3", "DS2-2" }, SetChapter(2), Restart());
 
         // Chapter 2, Royal Affair
         Moment(P3, P5, "DS3", If(InChapter(2), Yes(Queen, Confessed)), new[] { "DS3-1", "DS3-2", "DS3-J" });
+        Ending("2", P5, End, If(InChapter(2), Yes(Queen, Confessed), No(Knight, DeathAnnounced)), null,
+            If(InChapter(2), Yes(Knight, DeathAnnounced)), ByKing, 7f, Queen, SawDeath);
         Moment(P5, End, "DS4", If(InChapter(2), Yes(Knight, DeathAnnounced)),
             new[] { "DS4-1", "DS4-J", "DS4-2" }, SetChapter(3), Restart());
 
         // Chapter 3, Communist King
         Moment(P1, P2, "PR2", If(InChapter(3)), new[] { "PR2-1" });
+        Ending("3", P5, End,
+            If(InChapter(3), Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide), No(King, SpeechGood)), null,
+            If(InChapter(3), Yes(King, SpeechGood)), StairsTop, 7f, King, SawGoodSpeech);
         Moment(P5, End, "CK06", If(InChapter(3), Yes(King, SpeechGood)), new[] { "CK06-1" }, SetChapter(4));
 
+        DayEnds();
         DevilGuidance();
 
         // The day starts over when it's over, until the story is won. An Hour from the day's end holds once the clock
         // shows no more hours.
         Rule(Devil, End, End + 1, If(NotChapter(4)), Cue(Restart()));
+    }
+
+    // Walked off from the greeting: the Devil heads the jester off and says the same in fewer words.
+    private static void Ambush()
+    {
+        Condition[] due = If(InChapter(0), Yes(Devil, Ambushed), No(Devil, IntroDone));
+        IEnumerable<Spec> near = AmbushSpots.Select((spot, i) =>
+            Under(If(Near(spot, 3.5f)), PopIn($"Ambush_{i + 1}", P1, End, spot)));
+        Rule(Devil, P1, End, due, Node<SequenceComposite>(near.Append(PopIn("Ambush", P1, End))
+            .Append(DevilTalk(k_Transform, "T01_Ambush", ConversationRepeat.OneShot,
+                new[] { "AMB-1", "AMB-2", "AMB-3", "AMB-4" }, Set(Devil, BaronRevealed), Set(Devil, IntroDone))).ToArray()));
+    }
+
+    // A tutorial still unfinished at seven starts the day again, with the finished steps done: the Devil scolds, names
+    // the step the jester is at, and the Red Baron, out of sight, turns the day back once he has been heard.
+    private static void TutorialRetries()
+    {
+        Condition[] stuck = If(InChapter(0), No(Knight, ToldOff), NotHeard(Princess, Girlfriend));
+        Spec Scold(string line, params Condition[] where) =>
+            Under(where, DevilTalk($"Scold_{line}", ConversationRepeat.Looping, new[] { "SC-1", line }));
+        Rule(Devil, P3, End, stuck, Node<SequenceComposite>(
+            PopIn("Scold", P3, End),
+            Scold("ST0-1", FactIs(Devil, TutorialStep, 0)),
+            Scold("ST1-1", FactIs(Devil, TutorialStep, 1)),
+            Scold("ST2-1", FactIs(Devil, TutorialStep, 2)),
+            Scold("ST3-1", FactIs(Devil, TutorialStep, 3), Has(Girlfriend)),
+            Scold("ST4-1", FactIs(Devil, TutorialStep, 3), Lacks(Girlfriend))));
+        NewDay("RB_Scold", P3, stuck);
+
+        // Putting the new day where the last one got to. A secret heard without taking its song is heard again.
+        Spec Resume(int step, int confession, params Condition[] more) => Under(
+            more.Prepend(FactIs(Devil, TutorialStep, step)).ToArray(), Cue(Set(Knight, Confession, confession)));
+        Rule(Devil, P1, End, If(InChapter(0), FactIs(Knight, Confession, 0), NotHeard(Princess, Girlfriend)),
+            Node<SequenceComposite>(Resume(1, 1), Resume(2, 2), Resume(3, 3, Has(Girlfriend)), Resume(3, 2, Lacks(Girlfriend))));
+    }
+
+    // A speech over with the chapter unsolved: a hint at the missing step, then the day starts again.
+    private static void DayEnds()
+    {
+        void Hint(string id, Condition[] when, params Condition[] more)
+        {
+            Rule(Devil, P5, End, when.Concat(more).ToArray(), Node<SequenceComposite>(
+                PopIn(id, P5, End), DevilTalk(id, ConversationRepeat.Looping, new[] { id + "-1" })));
+        }
+
+        Condition[] clergy = If(InChapter(1), Yes(Queen, SentHome), No(Devil, PriestSolved));
+        Hint("E11", clergy, Lacks(Approved));
+        Hint("E12", clergy, Has(Approved), Lacks(NoMoney));
+        Hint("E13", clergy, Has(Approved), Has(NoMoney), Lacks(ChurchMoney));
+        Hint("E14", clergy, Has(ChurchMoney));
+        Condition[] royal = If(InChapter(2), Yes(Queen, SentHome), No(Queen, Confessed));
+        Hint("E21", royal, No(Commander, Distracted));
+        Hint("E22", royal, Yes(Commander, Distracted));
+        Hint("E31", If(InChapter(3), Yes(Queen, SentHome), No(Queen, Confessed)));
+        Hint("E32", If(InChapter(3), Yes(Knight, DeathAnnounced), Yes(Queen, Confessed)));
+
+        NewDay("RB_Day1", P5, clergy);
+        NewDay("RB_Day2", P5, If(InChapter(2), Yes(Queen, SentHome)));
+        NewDay("RB_Day3", P5, If(InChapter(3), Yes(Queen, SentHome)));
+        NewDay("RB_Day3_Death", P5, If(InChapter(3), Yes(Knight, DeathAnnounced)));
+    }
+
+    // The day starts again 2 seconds of play after these hold, which is after the Devil has had his say: time stands
+    // still while he talks. The Red Baron does it because his entries start afresh every day.
+    private static void NewDay(string id, int from, Condition[] when) =>
+        Hidden(Baron, from, End, id, DevilSpot, when, AutoOnly(id, Pause(2f), new[] { Restart() }));
+
+    // A chapter ends on a scene played out in the court. The Devil calls over a jester who is away as it starts, and
+    // tells one who never came within reach of it what happened. saw: the witness's Fact, cleared every day.
+    private static void Ending(string number, int from, int to, Condition[] playing, Condition onStage, Condition[] over,
+        string place, float reach, Role witness, FactAsset saw)
+    {
+        Moment(from, to, $"CALL{number}", playing.Append(Away(place, reach)).ToArray(), new[] { $"CALL{number}-1" });
+        Condition[] watched = playing.Append(Near(place, reach)).ToArray();
+        if (onStage != null) watched = watched.Prepend(onStage).ToArray();
+        Rule(Devil, from, to, watched, Cue(Set(witness, saw)));
+        Moment(from, to, $"RC{number}", over.Append(No(witness, saw)).ToArray(), new[] { $"RC{number}-1" });
     }
 
     // What keeps the player moving: how to play, and where to go next. A tip is said once in the game; a reminder each
@@ -66,7 +166,7 @@ internal static partial class StoryGraphBuilder
         Tip(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
             "DT02-1", "DT02-2");
         Remind(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Lacks(Girlfriend)), "DT03-1");
-        Remind(P2, End, If(InChapter(0), Yes(Devil, IntroDone), FactIs(Knight, Confession, 0)), "DT04-1");
+        Remind(P2, P3, If(InChapter(0), Yes(Devil, IntroDone), FactIs(Knight, Confession, 0)), "DT04-1");
 
         // Rewinding and the song menu. The coherence tips count on the song menu starting with 3.
         Tip(P1, End, If(NotChapter(0), NotChapter(4), WhenPlayer(s_Missed, NumberCompare.AtLeast, 1f)), "DG01-1");
@@ -98,25 +198,71 @@ internal static partial class StoryGraphBuilder
         Remind(P4, End, If(InChapter(3), Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide)), "H304-1");
     }
 
-    // A Devil scene: played when its conditions start to hold during these hours. The Sets apply once it's been heard.
-    private static void Moment(int from, int to, string id, Condition[] when, string[] ids, params Spec[] sets) =>
-        Speak(from, to, id, ConversationRepeat.OneShot, when, ids, sets);
+    // The Devil standing at the spot: an entry to put beside a scene, under the conditions the two share.
+    private static Spec PopIn(string id, int from, int to, string spot = DevilBeside)
+    {
+        s_Placed.Add(new Placed { From = from, To = to, Role = Devil, Id = "Dev_Pop_" + id, Destination = spot });
+        return ScheduleEntryNode("Dev_Pop_" + id, spot, true, null);
+    }
 
-    // Said once in the whole game.
+    // A Devil scene, said once in the whole game: he appears for it when its conditions start to hold during these
+    // hours, and is gone once it's been heard, when the Sets apply too.
+    // A rewind doesn't take back a song or a lost heart, and a scene that waits on one isn't queued again after it, so
+    // there he stands only while a Fact set along with the queueing says he is calling.
+    private static void Moment(int from, int to, string id, Condition[] when, string[] ids, params Spec[] sets)
+    {
+        FactAsset said = Fact($"Story_Said_{id}", FactType.Bool);
+        List<Spec> heard = sets.Prepend(Set(Devil, said)).ToList();
+        var scene = new List<Spec>();
+        Condition[] due = If(No(Devil, said));
+        if (ReadsSomethingUnrewound(when))
+        {
+            FactAsset calling = Fact($"Story_Calling_{id}", FactType.Bool);
+            scene.Add(Under(due, Cue(Set(Devil, calling))));
+            heard.Add(Set(Devil, calling, 0f));
+            due = If(Yes(Devil, calling));
+        }
+        scene.Add(Under(due, PopIn(id, from, to)));
+        scene.Add(DevilTalk(id, ConversationRepeat.OneShot, ids, heard.ToArray()));
+        Rule(Devil, from, to, when, Node<SequenceComposite>(scene.ToArray()));
+    }
+
+    // Whether any of these asks about the player something a rewind may not take back: anything but a distance.
+    private static bool ReadsSomethingUnrewound(Condition[] when)
+    {
+        bool Reads(Spec spec) => spec != null && (spec.Fields.Any(field => field.Value is PlayerCheck check && check != s_Distance)
+                                                  || spec.Children.Any(Reads));
+        return Reads(Under(when, null));
+    }
+
+    // A tip, the first time it's useful.
     private static void Tip(int from, int to, Condition[] when, params string[] ids) =>
-        Speak(from, to, ids[0].Split('-')[0], ConversationRepeat.OneShot, when, ids);
+        Moment(from, to, ids[0].Split('-')[0], when, ids);
 
-    // Said again each time its conditions start to hold.
+    // Said again each time its conditions start to hold, as a bubble with no Devil.
     private static void Remind(int from, int to, Condition[] when, params string[] ids) =>
         Speak(from, to, ids[0].Split('-')[0], ConversationRepeat.Looping, when, ids);
 
     private static void Speak(int from, int to, string id, ConversationRepeat repeat, Condition[] when, string[] ids,
-        params Spec[] sets)
+        params Spec[] sets) => Rule(Devil, from, to, when, DevilTalk(id, repeat, ids, sets));
+
+    // A Devil conversation that starts by itself when the conditions around it start to hold.
+    private static Spec DevilTalk(string id, ConversationRepeat repeat, string[] ids, params Spec[] sets) =>
+        DevilTalk(0f, id, repeat, ids, sets);
+
+    // One that starts these seconds of play later: time stands still for everyone else while he talks, so what has to
+    // happen first, like the Red Baron going up in smoke, needs them.
+    private static Spec DevilTalk(float wait, string id, ConversationRepeat repeat, string[] ids, params Spec[] sets)
     {
         IEnumerable<Spec> lines = Pick(ids).Select(line => SayLine(Devil, line));
-        Rule(Devil, from, to, when, Cue(Node<DevilConversationInteractionModifier>(
-            Fields(("ConversationId", id), ("AutoStarts", true), ("Repeat", repeat)), lines.Concat(sets).ToArray())));
+        Spec talk = Node<DevilConversationInteractionModifier>(
+            Fields(("ConversationId", id), ("AutoStarts", true), ("Repeat", repeat)), lines.Concat(sets).ToArray());
+        return Cue(wait > 0f ? Delayed(wait, talk) : talk);
     }
+
+    // Once the player is these meters from the NPC.
+    private static Spec OnAway(float meters, Spec set) =>
+        Node<OnPlayerModifier>(Fields(("Check", s_Distance), ("Compare", NumberCompare.AtLeast), ("Value", meters)), set);
 
     // A reset cycle: the day starts again, keeping the songs, the journal and the Devil's progress.
     private static Spec Restart() =>
