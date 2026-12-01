@@ -345,6 +345,7 @@ public class CharacterEffects : MonoBehaviour
 
     private void Smoke()
     {
+        if (state.data.characterRole != Role.Devil) return;
         if (smokeTime < 0f) return;
         smokeTime += Time.deltaTime;
         if (smokeGroup == null) smokeGroup = CreateSmoke();

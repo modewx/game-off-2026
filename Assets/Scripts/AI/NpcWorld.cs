@@ -731,7 +731,12 @@ public class NpcWorld : MonoBehaviour
 
     public void Apply(Role owner, StateEffect effect)
     {
-
+        if (effect.scriptedEvent != null)
+        {
+            Trace($"{owner} starts scripted event {effect.scriptedEvent.name}");
+            ScriptedEvents.Run(effect.scriptedEvent, owner);
+            return;
+        }
         if (effect.resetsCycle)
         {
             Trace($"{owner} asks for a cycle reset" + (effect.forgetsDevil ? ", forgetting the devil" : "") + (effect.forgetsJournal ? ", forgetting the journal" : ""));
