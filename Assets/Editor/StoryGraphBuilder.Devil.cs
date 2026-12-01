@@ -63,7 +63,7 @@ internal static partial class StoryGraphBuilder
         Ending("3", P5, End,
             If(InChapter(3), Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide), No(King, SpeechGood)), null,
             If(InChapter(3), Yes(King, SpeechGood)), StairsTop, 7f, King, SawGoodSpeech);
-        Moment(P5, End, "CK06", If(InChapter(3), Yes(King, SpeechGood)), new[] { "CK06-1" }, SetChapter(4));
+        Moment(P5, End, "CK06", If(InChapter(3), Yes(King, SpeechGood)), new[] { "CK06-1" }, SetChapter(4), Win());
 
         DayEnds();
         DevilGuidance();

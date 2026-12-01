@@ -112,11 +112,16 @@ internal static partial class StoryGraphBuilder
                 OnSong(Girlfriend, All(Replies("T06-R1", "T06-R2"), State(Princess, EmotionalState.Angry))),
                 Herring(KingKnows, "RH08"),
             }, then: "T06-Z1");
-        // Once the song lands she leaves the Duchess and goes over to him, then stays away from him.
-        Entry(Princess, P1, End, "Prn_TellOff_Ch0", Beside(KnightAlone),
-            If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff)),
-            Scene(Princess, P1, End, Beside(KnightAlone), "T08", new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-5" }, 0f,
-                State(Knight, EmotionalState.Sad), Set(Knight, ToldOff)));
+        // Once the song lands she leaves the Duchess and goes over to him, then stays away from him. The two mutter until
+        // the jester listens, and the tutorial ends on that, so its journal note can be taken.
+        Condition[] due = If(chapter, Heard(Princess, Girlfriend), No(Knight, ToldOff));
+        Entry(Princess, P1, End, "Prn_TellOff_Ch0", Beside(KnightAlone), due,
+            Hush("T08-H1"),
+            Talk(Princess, P1, End, Beside(KnightAlone), "T08", null, false,
+                new[] { "T08-1", "T08-2", "T08-3", "T08-4", "T08-J", "T08-5" },
+                Set(Princess, SawTellOff), State(Knight, EmotionalState.Sad), Set(Knight, ToldOff)));
+        Entry(Knight, P1, End, "Kn_Caught_Ch0", KnightAlone, due.Append(AtLeast(Knight, Confession, 3)).ToArray(),
+            Hush("T08-H2"), Feels(EmotionalState.Sad));
         Entry(Princess, P1, End, "Prn_Told_Ch0", Beside(SouthTable), If(chapter, Yes(Knight, ToldOff)), Hush("T08-Z1"));
 
         Entry(Duchess, P1, End, "D_Start_Ch0", Third(SouthTable), If(chapter));
@@ -156,23 +161,26 @@ internal static partial class StoryGraphBuilder
         Entry(King, P3, P4, "K_Blessed", StairsTop, If(Yes(Queen, Confessed), No(King, KingRests)),
             Timer("K_Blessed", 4f, null, Set(King, KingRests)));
         Hidden(King, P3, P4, "K_Rest", KingsRoom, If(Yes(King, KingRests)));
+        // The confession can only be listened to with him there to hear it, even if he had been taken to rest.
+        Entry(King, P3, P4, "K_Confess", Throne, If(Yes(Queen, Confessing), No(Queen, Confessed)));
         Entry(King, P3, P4, "K_P3Sober", Throne, If(Yes(Commander, Distracted), No(King, KingRests), No(Queen, Confessed)));
 
         // Phase 4: alone with the speech.
         Hidden(King, P4, P5, "K_P4", KingsRoom, null);
 
         // Phase 5: the speech, once the court has had time to gather.
-        const float gather = 7f;
         Entry(King, P5, End, "K_S1", StairsTop, null,
-            Auto(Role.Default, Pause(gather) + "\n" + Spoken("SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6"), 1),
+            Auto(Role.Default, Pause(SpeechGather) + "\n" + Spoken("SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6"), 1),
             Cue(State(Role.Default, drunk: DrunkLevel.Drunk)),
             Talk(King, P5, End, StairsTop, "SL01", FromChapter(1), false,
                 new[] { "SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6" }, Set(King, SpeechHeard)));
         Hidden(King, P5, End, "K_Dead", KingsRoom, If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)));
         Entry(King, P5, End, "K_S3", StairsTop, If(Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide)),
-            Staged(King, P5, End, StairsTop, "SL04", new[] { "SL04-1", "SL04-2", "SL04-3" }, 0f, gather, false,
+            Staged(King, P5, End, StairsTop, "SL04", new[] { "SL04-1", "SL04-2", "SL04-3" }, 0f, SpeechGather, false,
                 Set(King, SpeechGood)));
     }
+
+    private const float SpeechGather = 7f; // seconds the court has to gather before the King starts speaking
 
     private static void QueenDay()
     {
@@ -192,14 +200,21 @@ internal static partial class StoryGraphBuilder
             }, Feels(EmotionalState.Sad), then: "RA04-Z1");
         TalkEntry(Queen, P3, P4, "Q_Hold", "RA04X", CarpetNorth, If(Yes(Queen, HoldBack)), null, null,
             new[] { "RA04-X1", "RA04-X2", "RA04-X3" }, autoStarts: true);
+        // Listened to with Q like the other big moments: the lovers mutter until then, so a long confession can't be cut
+        // off by the hour.
         Entry(Queen, P3, P4, "Q_Confess", ByKing, If(Yes(Queen, Confessing), No(Queen, Confessed)),
-            Scene(Queen, P3, P4, null, "RA05", new[] { "RA05-1", "RA05-2", "RA05-3", "RA05-4", "RA05-5", "RA05-6", "RA05-7", "RA05-8" }, 0f,
+            Hush("RA05-H1"),
+            Talk(Queen, P3, P4, ByKing, "RA05", null, false,
+                new[] { "RA05-1", "RA05-2", "RA05-3", "RA05-4", "RA05-5", "RA05-6", "RA05-7", "RA05-8" },
                 State(King, EmotionalState.Happy, DrunkLevel.Sober), State(Queen, EmotionalState.Happy),
                 State(Knight, EmotionalState.Happy), Set(Queen, Confessed)));
         Entry(Queen, P3, P4, "Q_After", ByKing, If(Yes(Queen, Confessed)));
 
-        // Phase 5: the end of the speech. She cuts in as soon as it has been listened to.
-        Entry(Queen, P5, End, "Q_CutIn", ByKing, null, After("Q_CutIn", 36f, new[] { "SL01-7" }, Set(Queen, SentHome)));
+        // Phase 5: the end of the speech. She cuts in as soon as it has been listened to, else once the King has said it
+        // all: the time to gather, the time its lines take and a breath.
+        float speech = Pick("SL01-1", "SL01-2", "SL01-3", "SL01-4", "SL01-5", "SL01-6").Sum(line => Seconds(line.text));
+        Entry(Queen, P5, End, "Q_CutIn", ByKing, null,
+            After("Q_CutIn", SpeechGather + speech + 2f, new[] { "SL01-7" }, Set(Queen, SentHome)));
         Entry(Queen, P5, End, "Q_CutInNow", ByKing, If(Yes(King, SpeechHeard)),
             After("Q_CutInNow", 0f, new[] { "SL01-7" }, Set(Queen, SentHome)));
         TalkEntry(Queen, P5, End, "Q_S2", "SL02", ByKing, If(Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)),
@@ -227,7 +242,7 @@ internal static partial class StoryGraphBuilder
 
         Entry(Knight, P3, P4, "Kn_P3", Beside(CarpetNorth), null,
             Timer("Kn_P3", 35f, new[] { "RA04-H2" }, Set(Knight, RestStep, 1)), Feels(EmotionalState.Sad));
-        Entry(Knight, P3, P4, "Kn_Confess", Beside(ByKing), If(Yes(Queen, Confessing), No(Queen, Confessed)));
+        Entry(Knight, P3, P4, "Kn_Confess", Beside(ByKing), If(Yes(Queen, Confessing), No(Queen, Confessed)), Hush("RA05-H2"));
         Entry(Knight, P3, P4, "Kn_After", Beside(ByKing), If(Yes(Queen, Confessed)));
         Entry(Knight, P3, P4, "Kn_Rest", Beside(ByKing), If(FactIs(Knight, RestStep, 1), No(Commander, Distracted)),
             Scene(Knight, P3, P4, null, "RA07", new[] { "RA07-1", "RA07-2", "RA07-3", "RA07-4" }, 0f,
@@ -293,7 +308,7 @@ internal static partial class StoryGraphBuilder
         // From chapter 3 he has something to shout across the room at the Inquisitor first.
         Entry(Commander, P1, P4, "C_Boasting_Ch3", Beside(NorthTableLeft), boasting.Prepend(InChapter(3)).ToArray(), Brags(),
             Auto(Role.Default, Spoken("CK02-1"), 1, AutoSayMode.Reply),
-            Ready(Commander)(Auto(Inquisitor, Pause(Seconds(Get("CK02-1").text)) + "\n" + Spoken("CK02-2"), 1, AutoSayMode.Reply,
+            Ready(Commander)(Auto(Inquisitor, Pause(Pick("CK02-1").Sum(line => Seconds(line.text))) + "\n" + Spoken("CK02-2"), 1, AutoSayMode.Reply,
                 ChatterStart.Whenever)));
 
         // After the song he answers them again, between stays at the table. Each wait only fires once a day, so the rounds
@@ -467,6 +482,7 @@ internal static partial class StoryGraphBuilder
 
         // Chancellor and Treasurer: glum unless the King can still be reached.
         Dancer(Chancellor, 2, "Ch_Dance", null);
+        Dancer(Chancellor, 2, "Ch_Reform", If(blessed, NotHeard(Treasurer, Approved)), Hush("SD2-H2"));
         Talker(Treasurer, 3, "T_Vents_P4", "CB10R", If(Heard(Treasurer, Approved)), null, null, s_Vents, null,
             autoStarts: true);
         Talker(Treasurer, 3, "T_Dance", "CB10B", null, Hush("CB10B-H1"), FromChapter(1), new[] { "CB10B-Q1", "CB10B-Q2" },

@@ -1,55 +1,55 @@
 {
-  "source": "Writing Script tab, 2026-11-30 12:56 + second pass 2026-11-30 17:00",
+  "source": "Writing Script tab, 2026-12-01: second pass of filled final lines, proofread",
   "lines": [
     {
       "id": "T01-1",
       "speaker": "Red Baron",
-      "text": "Magnificent! The entertainment has arrived! And just in time too...",
+      "text": "Magnificent! The master of entertainment has arrived. And just in time...",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T01-2",
       "speaker": "Red Baron",
-      "text": "Hah! \"Just in time\". You won't get it yet, but you will.",
+      "text": "Hah! \"Just in time\". Time is a weird soup. You'll see.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Transforms; time stops",
-      "final": false
+      "final": true
     },
     {
       "id": "T01-3",
       "speaker": "Devil",
-      "text": "See? Time stopped. Nobody in this room can see or hear me but you.",
+      "text": "Did you notice? Time stopped and with it, a shift happened: you can see the true me.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T01-4",
       "speaker": "Devil",
-      "text": "Life in this kingdom has become predictable. \"Meh\", even. Tonight, you can change that.",
+      "text": "This Kingdom has fallen into predictability. Like an old \"meh\" tune that repeats itself.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T01-5",
       "speaker": "Devil",
-      "text": "See those two lovebirds? Go listen in.",
+      "text": "But tonight you can change that. Let's begin with those two lovebirds. Go listen in on them.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "→ T02",
-      "final": false
+      "final": true
     },
     {
       "id": "T01-5a",
@@ -59,52 +59,52 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Same moment as T01",
-      "final": false
+      "final": true
     },
     {
       "id": "T02-H1",
-      "speaker": "Knight",
-      "text": "...no other king...",
-      "bubble": "Normal",
-      "delivery": "Hushed autosay",
-      "reward": "",
-      "result": "",
-      "final": false
-    },
-    {
-      "id": "T02-H2",
-      "speaker": "Princess",
-      "text": "...mon Dieu... armour...",
-      "bubble": "Normal",
-      "delivery": "Hushed autosay",
-      "reward": "",
-      "result": "",
-      "final": false
-    },
-    {
-      "id": "T02-H3",
       "speaker": "Knight",
       "text": "...my oath...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "T02-H2",
+      "speaker": "Princess",
+      "text": "...mon Dieu... quel Chevalier...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
+      "reward": "",
+      "result": "",
+      "final": true
+    },
+    {
+      "id": "T02-H3",
+      "speaker": "Knight",
+      "text": "...no other Kingdom...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "T02-Q1",
       "speaker": "Knight",
-      "text": "And so I said to the crowd, \"No other king will ever be alike!\"",
+      "text": "–but the true reward of my undefeated joust was the smile on my King and the people's cheers!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T02-Q2",
       "speaker": "Princess",
-      "text": "Oh mon Dieu, eloquent and handsome... and under the same armour!",
+      "text": "Oh mon Dieu, eloquent, handsome... and fully armoured!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
@@ -114,17 +114,17 @@
     {
       "id": "T02-Q3",
       "speaker": "Princess",
-      "text": "We don't have chevaliers of your sort in my kingdom.",
+      "text": "My Kingdom could do with a chevalier like you...",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T02-Q4",
       "speaker": "Knight",
-      "text": "My lady, that's kind of you to say. But surely you do...",
+      "text": "My lady, that's kind of you to say. But surely you have knights of your own?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
@@ -164,12 +164,12 @@
     {
       "id": "T02-Q7",
       "speaker": "Knight",
-      "text": "Oh... heh... yeah, I don't know. My oath is to my King and Queen...",
+      "text": "Oh... heh... yeah, I don't know. I have an oath, which ties me to my King and Queen...",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T02-Q8",
@@ -189,7 +189,7 @@
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T03-2",
@@ -199,7 +199,7 @@
       "delivery": "Devil",
       "reward": "",
       "result": "→ T04",
-      "final": false
+      "final": true
     },
     {
       "id": "T03-2a",
@@ -209,117 +209,147 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Same moment as T03",
-      "final": false
+      "final": true
     },
     {
       "id": "T04-1",
       "speaker": "Knight",
-      "text": "Father! Got a minute? A short one. A confession-sized one.",
+      "text": "Father! Got a minute? A short one.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "T04-1a",
+      "speaker": "Knight",
+      "text": "A confession-sized one.",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "T04-2",
       "speaker": "Priest",
-      "text": "A confession? Someone wants a confession? From me?",
+      "text": "A confession...? From me?",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T04-3",
       "speaker": "Knight",
-      "text": "Not out here. Somewhere private. The bathroom.",
+      "text": "But not out here. Somewhere private.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "T04-3a",
+      "speaker": "Knight",
+      "text": "Upper chambers. The bathroom.",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "T04-4",
       "speaker": "Priest",
-      "text": "The Lord has heard stranger requests. After you, my son.",
+      "text": "The Lord has heard stranger requests.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Both walk to the door → T05",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "T04-4a",
+      "speaker": "Priest",
+      "text": "After you, my son.",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "T05-H1",
       "speaker": "Knight",
-      "text": "...so alone...",
+      "text": "...what a burden...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-H2",
       "speaker": "Priest",
-      "text": "...flesh is weak...",
+      "text": "...A confession, huh?...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-H3",
       "speaker": "Knight",
-      "text": "...one night...",
+      "text": "...but we were lonely...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q1",
       "speaker": "Priest",
-      "text": "In the name of our Father Almighty... go on.",
+      "text": "In the name of our Father Almighty, get the guilt off your chest.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q2",
       "speaker": "Knight",
-      "text": "I need to get a burden off my chest.",
+      "text": "It is that, Father. I am burdened with guilt.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q3",
       "speaker": "Knight",
-      "text": "It happened all too sudden. We both felt alone, you see?",
+      "text": "It happened all too suddenly. We both felt alone, you see?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q4",
       "speaker": "Knight",
-      "text": "One night took to another, and we took comfort in each other's company.",
+      "text": "One night led to another, and we took comfort in each other's company.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q5",
@@ -329,7 +359,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q5a",
@@ -339,7 +369,7 @@
       "delivery": "Devil · in the talk",
       "reward": "",
       "result": "First listen only",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q6",
@@ -349,7 +379,7 @@
       "delivery": "Q",
       "reward": "Gets: Knight has a girlfriend",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q7",
@@ -359,7 +389,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-Q8",
@@ -369,17 +399,17 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T05-A1",
       "speaker": "Knight",
-      "text": "Father, I can't. I think I'll go cry a bit.",
+      "text": "Father, I can't tell you more. I think I'll go cry a bit now.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Knight leaves → T06",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-H1",
@@ -389,7 +419,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-H2",
@@ -399,7 +429,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q1",
@@ -409,27 +439,27 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q2",
       "speaker": "Princess",
-      "text": "Oui, I thought so too. But he was a bit... far away?",
+      "text": "Oui, I thought so too. But he seemed a bit... uninterested?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q3",
       "speaker": "Duchess",
-      "text": "How lamentable. He seemed such a PROMISCUOUS young man.",
+      "text": "Nonsense, my dear. He seems like such a PROMISCUOUS young man.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-J",
@@ -439,17 +469,17 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q4",
       "speaker": "Princess",
-      "text": "I don't understand. We're both hot. Single.",
+      "text": "Don't you mean prometteur? I thought so too. We're both hot. Single.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q4a",
@@ -459,7 +489,7 @@
       "delivery": "Devil · in the talk",
       "reward": "",
       "result": "First listen only",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q4b",
@@ -469,74 +499,114 @@
       "delivery": "Devil · in the talk",
       "reward": "",
       "result": "First listen only",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-Q5",
       "speaker": "Princess",
-      "text": "Could he be single?",
+      "text": "Mon Dieu... He IS single, right?",
       "bubble": "Shiny",
       "delivery": "Q",
       "reward": "Sing: Knight has a girlfriend",
       "result": "→ T06-R1",
-      "final": false
+      "final": true
     },
     {
       "id": "T06-R1",
       "speaker": "Princess",
-      "text": "Mon Dieu. I hadn't considered he might already have someone spéciale.",
+      "text": "I hadn't considered he might already have someone spéciale.",
       "bubble": "Normal",
       "delivery": "Shiny reply",
+      "reward": "",
+      "result": "",
+      "final": true
+    },
+    {
+      "id": "T06-R2",
+      "speaker": "Duchess",
+      "text": "And maybe even a paramour! How positively scrumptious. I simply must... circulate.",
+      "bubble": "Normal",
+      "delivery": "Shiny reply",
+      "reward": "",
+      "result": "→ T08",
+      "final": true
+    },
+    {
+      "id": "T08-H1",
+      "speaker": "Princess",
+      "text": "...one little question...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
       "final": false
     },
     {
-      "id": "T06-R2",
-      "speaker": "Duchess",
-      "text": "A paramour! How positively scrumptious. I simply must... circulate.",
+      "id": "T08-H2",
+      "speaker": "Knight",
+      "text": "...too complicated...",
       "bubble": "Normal",
-      "delivery": "Shiny reply",
+      "delivery": "Hushed autosay",
       "reward": "",
-      "result": "→ T08",
+      "result": "",
       "final": false
     },
     {
       "id": "T08-1",
       "speaker": "Princess",
-      "text": "Chevalier. One little question. Who is she?",
+      "text": "Chevalier. I have one little question for you. Is there a she who has your heart?",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T08-2",
       "speaker": "Knight",
-      "text": "Who is... what? Who told you?",
+      "text": "Who is... what?! Absolutely not! I, I don't–",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "T08-2a",
+      "speaker": "Knight",
+      "text": "*Sigh*... Am I that obvious?",
+      "bubble": "Normal",
+      "delivery": "Q conversation",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "T08-3",
       "speaker": "Princess",
-      "text": "You let me flirt like a fool, and you have somebody.",
+      "text": "Zut! Why would you let me flirt? I feel like a total fool now...",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "T08-4",
       "speaker": "Knight",
-      "text": "It's complicated!",
+      "text": "My lady, I am sorry, but it's too complicated!",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
+      "reward": "",
+      "result": "",
+      "final": true
+    },
+    {
+      "id": "T08-J",
+      "speaker": "Knight",
+      "text": "The Knight has a complicated relationship. With whom, though?",
+      "bubble": "Journal",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
       "final": false
@@ -544,52 +614,72 @@
     {
       "id": "T08-5",
       "speaker": "Princess",
-      "text": "Complicated is a word for liars with nice hair. Adieu.",
+      "text": "Complicated is a word for liars with nice hair, which perfectly describes you.",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "→ DS1",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "T08-5a",
+      "speaker": "Princess",
+      "text": "Adieu, chevalier.",
+      "bubble": "Normal",
+      "delivery": "Q conversation",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "DS1-1",
       "speaker": "Devil",
-      "text": "See what you did, just by paying attention?",
+      "text": "Look at you, a Jester getting the gist of things!",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "DS1-1a",
+      "speaker": "Devil",
+      "text": "All kinds of tweaks can be done just by paying attention and singing a few tunes. Hah!",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "DS1-2",
       "speaker": "Devil",
-      "text": "Now, the main course. Our Father Almighty looks glum. Let's see who broke him.",
+      "text": "Wanna see another nice tweak I have up my sleeve? Why don't you go see the Priest?",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Chapter 1 · cycle resets",
-      "final": false
+      "final": true
     },
     {
       "id": "PR1-1",
       "speaker": "Devil",
-      "text": "Look around. Same morning, same wine. Nobody remembers a thing. Except you.",
+      "text": "And pay attention! We're off to the same morning. Nobody but you remembers a thing.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "PR1-1a",
       "speaker": "Devil",
-      "text": "Our Holy Father pines for a full church. Fix it. I'm told it's good for you.",
+      "text": "The Holy Father whines for a full church. Why don't you fix it?",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Same moment as PR1-1",
-      "final": false
+      "final": true
     },
     {
       "id": "PR1-1b",
@@ -599,67 +689,77 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Same moment as PR1-1",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-H1",
       "speaker": "Priest",
-      "text": "...every mass...",
+      "text": "...The people... Every mass...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-H2",
       "speaker": "King",
-      "text": "...full bellies...",
+      "text": "...Full bellies... Some booze...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-Q1",
       "speaker": "Priest",
-      "text": "Your Majesty, the bishop asked after you again.",
+      "text": "Your Majesty, the bishop has been asking after you.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-Q2",
       "speaker": "King",
-      "text": "The bishop can ask all he likes.",
+      "text": "The point being...?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-Q3",
+      "speaker": "Priest",
+      "text": "He's worried. WE'RE worried, you see.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
+    },
+    {
+      "id": "CB01-Q3a",
       "speaker": "Priest",
       "text": "You used to attend every mass. The people notice.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-Q4",
       "speaker": "King",
-      "text": "The people notice full bellies, Father, not sermons.",
+      "text": "\"The people\" would have to go in the first place to notice.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB01-Q5",
@@ -679,27 +779,27 @@
       "delivery": "Q",
       "reward": "",
       "result": "Priest walks to the gallery",
-      "final": false
+      "final": true
     },
     {
       "id": "CB02-H1",
       "speaker": "Priest",
-      "text": "...nobody sits...",
+      "text": "...People losing faith...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB02-H2",
       "speaker": "Priest",
-      "text": "...send me an idea...",
+      "text": "...send me a sign...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB02-Q1",
@@ -714,32 +814,42 @@
     {
       "id": "CB02-Q2",
       "speaker": "Priest",
-      "text": "I used to have full rows. Up, down, up, down. Beautiful.",
+      "text": "The Church used to be brimming. Full rows, up and down.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB02-Q3",
       "speaker": "Priest",
-      "text": "Now nobody sits and nobody stands. What's a man for, if nobody stands?",
+      "text": "Now, barely anyone attends holy mass. Nobody sits, nobody stands.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB02-Q3a",
+      "speaker": "Priest",
+      "text": "What's a man of faith if there's no one to hear?",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB02-Q4",
       "speaker": "Priest",
-      "text": "If You've got an idea, any idea, send it my way.",
+      "text": "Almighty Father, please... Send me a sign...",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB02-Q5",
@@ -754,72 +864,82 @@
     {
       "id": "CB03-H1",
       "speaker": "King",
-      "text": "...good couple...",
+      "text": "...power couple...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB03-H2",
       "speaker": "Chancellor",
-      "text": "...if you'd hear...",
+      "text": "...the Kingdom needs you...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB03-Q1",
       "speaker": "King",
-      "text": "Chancellor! And how is our dear Treasurer?",
+      "text": "*Hic!* Chancellor! Good to see you. How is our dear Treasurer?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB03-Q2",
       "speaker": "Chancellor",
-      "text": "Busy with the ledgers, Sire. And correct, as usual.",
+      "text": "Busy, nose-deep in the papers and documents of the folks, Sire.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB03-Q3",
       "speaker": "King",
-      "text": "You two make such a good couple. She worries so much!",
+      "text": "Oh, that busy nose of hers... What a power couple you two are. *Hic!*",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB03-Q3a",
+      "speaker": "King",
+      "text": "But you shouldn't worry much...!",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB03-Q4",
       "speaker": "Chancellor",
-      "text": "She has reasons. If you would hear them today–",
+      "text": "Oh, we have some reasons to. We'd love to run past you a couple of thoughts–",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB03-Q5",
       "speaker": "King",
-      "text": "Later, later! Today is for celebrating.",
+      "text": "Later, later, Chancellor! Today is for celebrating.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB03-Q6",
@@ -834,42 +954,42 @@
     {
       "id": "CB04-H1",
       "speaker": "Commander",
-      "text": "...massive project...",
+      "text": "...my sick pitch...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-H2",
       "speaker": "King",
-      "text": "...my cup...",
+      "text": "...who was this guy?...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q1",
       "speaker": "Commander",
-      "text": "Your Basedness! I've got a project. Massive. Absolutely jacked.",
+      "text": "Your Basedness! I've got a project you're gonna love. Massive. Jacked. Badass.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q2",
       "speaker": "King",
-      "text": "Mm. Is my cup in it?",
+      "text": "Does it include a full cup?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q3",
@@ -884,32 +1004,52 @@
     {
       "id": "CB04-Q4",
       "speaker": "King",
-      "text": "Splendid. Riveting. Wine.",
+      "text": "As splendid and riveting as WINE?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q5",
       "speaker": "Commander",
-      "text": "Is that a yes on the banners, or–",
+      "text": "Huh? Is that, like, a yes or–",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q6",
       "speaker": "King",
-      "text": "You're my cupbearer now, boy. Bring me wine, and keep it coming!",
+      "text": "It is a \"go fill my cup, lad\". You're the new cupbearer.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB04-Q6b",
+      "speaker": "King",
+      "text": "Bring me the good old ripe grape and keep it coming!",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
+    },
+    {
+      "id": "CB04-Q6a",
+      "speaker": "Commander",
+      "text": "Gotcha... I mean, of course, Your Basedness, Sire! I am right on it.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB04-Q7",
@@ -919,7 +1059,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q8",
@@ -929,7 +1069,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB04-Q9",
@@ -939,47 +1079,47 @@
       "delivery": "Q",
       "reward": "",
       "result": "→ CB05, CB06",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-1",
       "speaker": "King",
-      "text": "Boy! More wine!",
+      "text": "Cupbearer! More wine!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-2",
       "speaker": "Commander",
-      "text": "Coming, Your Basedness!",
+      "text": "Yes, Your Basedness, coming right up!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-3",
       "speaker": "King",
-      "text": "My cup, boy. It's lonely.",
+      "text": "My cup feels empty, boy...",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-4",
       "speaker": "Commander",
-      "text": "On it, big dog!",
+      "text": "Not on my watch, Sire!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-5",
@@ -989,47 +1129,57 @@
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-6",
       "speaker": "Commander",
-      "text": "Yep. Totally. Right now.",
+      "text": "Yes. Totally down for it, Sire.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-7",
       "speaker": "King",
-      "text": "Where IS that soggy boot?",
+      "text": "Where's that soggy boot? I have an empty cup!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB05-8",
       "speaker": "Commander",
-      "text": "...Love that nickname, Sire.",
+      "text": "What a nickname. What a rhyme. Incredible, Your Basedness.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Loops",
-      "final": false
+      "final": true
     },
     {
       "id": "CB06-H1",
       "speaker": "Commander",
-      "text": "...nailed it...",
+      "text": "...he didn't say no...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB06-H1a",
+      "speaker": "Commander",
+      "text": "...which is like saying yes...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB06-H2",
@@ -1054,32 +1204,42 @@
     {
       "id": "CB06-Q1",
       "speaker": "Commander",
-      "text": "So I walk up to the King. Eye contact. Firm. Alpha.",
+      "text": "So I walked up to the King. Firm, alpha energy.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB06-Q2",
       "speaker": "Duchess",
-      "text": "How audacious. Do continue, I'm positively nauseous with anticipation.",
+      "text": "Aren't you the audacious one, dear!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB06-Q2a",
+      "speaker": "Duchess",
+      "text": "And what happened next? I'm positively nauseous with anticipation.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB06-Q3",
       "speaker": "Commander",
-      "text": "And boom. Nailed it. The King approved my project.",
+      "text": "BOOM. What happened was that I nailed it. I got A-pproved by our big dog, the King.",
       "bubble": "Song",
       "delivery": "Q",
       "reward": "Gets: The King approved my project",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB06-J",
@@ -1094,22 +1254,22 @@
     {
       "id": "CB06-Q4",
       "speaker": "Duchess",
-      "text": "And did he bestow the... remuneration? The funds, darling?",
+      "text": "And has he granted the... remuneration? You have the required funds, dear?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB06-Q5",
       "speaker": "Commander",
-      "text": "The funding. Ha. Yeah. Funding is, uh, taken care of.",
+      "text": "Oh yeah. The stash. The dough. The coin. Yeah, it is taken care of.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB06-Q6",
@@ -1119,7 +1279,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB06-Q7",
@@ -1129,7 +1289,7 @@
       "delivery": "Q",
       "reward": "Sing: The kingdom has no money / Forgiveness+",
       "result": "No money → CB09 · Forgiveness+ → CB13 [A] · other songs: see RH01–03",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-H1",
@@ -1139,7 +1299,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-H2",
@@ -1149,17 +1309,27 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-Q1",
       "speaker": "Chancellor",
-      "text": "He's in a good mood. I think this is our chance.",
+      "text": "Hun, His Majesty looks in a good mood.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB07-Q1a",
+      "speaker": "Chancellor",
+      "text": "We should approach the throne. This might be our chance.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB07-Q2",
@@ -1169,47 +1339,57 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-Q3",
       "speaker": "Chancellor",
-      "text": "The numbers don't lie. Your tax reform could save this kingdom.",
+      "text": "You, more than anyone, know that numbers don't lie.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB07-Q3a",
+      "speaker": "Chancellor",
+      "text": "The Kingdom is in dire need of your tax reform.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB07-Q4",
       "speaker": "Treasurer",
-      "text": "Our reform. I merely did the mathematics.",
+      "text": "OUR reform. I only did the mathematics; the rest was all you.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-Q5",
       "speaker": "Treasurer",
-      "text": "The treasury is nearly empty. We can't go on like this.",
+      "text": "The treasury is nearly empty. The Kingdom can't afford this squandering.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-Q6",
       "speaker": "Chancellor",
-      "text": "Then he'll have to listen to you.",
+      "text": "His Majesty must listen to you.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-Q7",
@@ -1219,7 +1399,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB07-Q8",
@@ -1229,7 +1409,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-H1",
@@ -1239,7 +1419,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-H2",
@@ -1249,17 +1429,27 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q1",
       "speaker": "Treasurer",
-      "text": "Your Majesty, section one. The treasury holds forty-one crowns and a button.",
+      "text": "Your Majesty, section one.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB08-Q1a",
+      "speaker": "Treasurer",
+      "text": "The treasury holds forty-one crowns, three golden teeth and... an ivory button.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB08-J",
@@ -1269,77 +1459,77 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q2",
       "speaker": "King",
-      "text": "A fine button.",
+      "text": "It is a fiery fine button. *Hic*",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q3",
       "speaker": "Treasurer",
-      "text": "Under my reform, the burden moves from the baker to whoever owns the bakery.",
+      "text": "By implementing this reform, the burden shifts from the baker to whoever owns the bakery.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q4",
       "speaker": "King",
-      "text": "Sooo... mo' money, less problems, right?",
+      "text": "Soo... *Hic* Moar money, no problem, right?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q5",
       "speaker": "Treasurer",
-      "text": "That is not... no. Section two.",
+      "text": "That is... No. No, no. Please go to Section Two, third paragraph...",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q6",
       "speaker": "King",
-      "text": "Sure, you do you. Try getting THAT past the council.",
+      "text": "Sure, Chresur– Treasurer. *hic* Best if you try to– to get to– *Hic*",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q7",
       "speaker": "Treasurer",
-      "text": "Majesty. The kingdom has no money.",
+      "text": "Your Majesty. This Kingdom has run out of money.",
       "bubble": "Song",
       "delivery": "Q",
       "reward": "Gets: The kingdom has no money",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q8",
       "speaker": "Chancellor",
-      "text": "Come away, love. He isn't hearing us.",
+      "text": "Don't wear yourself out, hun. He isn't really hearing us.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08-Q9",
@@ -1349,7 +1539,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "→ CB10",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-H1",
@@ -1359,7 +1549,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-H2",
@@ -1369,17 +1559,17 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q1",
       "speaker": "King",
-      "text": "Wait. Say that again. Slower. The part with the button.",
+      "text": "Hold up. Say that again. Slower. The part with the button.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q2",
@@ -1389,7 +1579,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q3",
@@ -1399,37 +1589,47 @@
       "delivery": "Q",
       "reward": "Gets: The kingdom has no money",
       "result": "💡 also learnable here",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q4",
+      "speaker": "King",
+      "text": "Gracious Goodness. How long has this been going on?",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
+    },
+    {
+      "id": "CB08B-Q4a",
       "speaker": "King",
       "text": "...You've been right this whole time, haven't you?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q5",
       "speaker": "Chancellor",
-      "text": "She has.",
+      "text": "Certainly she has, Your Majesty. For a time now.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q6",
       "speaker": "King",
-      "text": "Then show me everything. I want it in my speech.",
+      "text": "Then keep the show coming. I want it in my speech.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB08B-Q7",
@@ -1439,17 +1639,17 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-R1",
       "speaker": "Duchess",
-      "text": "No money? But darling, you said it was all consummated.",
+      "text": "How come there's no money? But, dear, wasn't it all consummated?",
       "bubble": "Normal",
       "delivery": "Shiny reply",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-H1",
@@ -1459,7 +1659,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-H2",
@@ -1469,17 +1669,17 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-Q1",
       "speaker": "Commander",
-      "text": "Well, yeah, there's still some deets to nail down.",
+      "text": "Yeah, 'bout that, there's still some deets to nail down.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-Q2",
@@ -1489,7 +1689,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-Q3",
@@ -1499,7 +1699,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-Q4",
@@ -1509,7 +1709,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB09-Q5",
@@ -1519,7 +1719,7 @@
       "delivery": "Q",
       "reward": "Sing: The Church is Money",
       "result": "Too early before P4 (RH04); the real answer is at CB11",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-H1",
@@ -1529,7 +1729,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-H2",
@@ -1539,37 +1739,37 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-Q1",
       "speaker": "Treasurer",
-      "text": "Forty-one crowns, and he drinks thirty of them.",
+      "text": "Only forty-one crowns left and a King determined to drink all of them...",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "P2 variant",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-Q2",
       "speaker": "Chancellor",
-      "text": "You were magnificent.",
+      "text": "Hun, you were magnificent.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-Q3",
       "speaker": "Treasurer",
-      "text": "Magnificence doesn't balance a ledger.",
+      "text": "A magnificent performance won't balance a ledger.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-Q4",
@@ -1589,7 +1789,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "P2 variant",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-Q5",
@@ -1599,7 +1799,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "P3 variant",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-Q6",
@@ -1609,17 +1809,17 @@
       "delivery": "Q",
       "reward": "Sing: The King approved my project",
       "result": "→ CB10-R1",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-R1",
       "speaker": "Treasurer",
-      "text": "Approve? Naturally. He'll fund any nonsense.",
+      "text": "Approve? Naturally. He'll fund any nonsense. Especially the bottom of his cup.",
       "bubble": "Normal",
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-R2",
@@ -1629,7 +1829,7 @@
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-R3",
@@ -1639,7 +1839,7 @@
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-R4",
@@ -1649,17 +1849,17 @@
       "delivery": "Shiny reply (Q)",
       "reward": "Gets: The Church is Money",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10-R5",
       "speaker": "Chancellor",
-      "text": "The church sits on large reserves",
+      "text": "The church is richer than it lets on",
       "bubble": "Journal",
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10B-H1",
@@ -1669,7 +1869,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10B-Q1",
@@ -1679,7 +1879,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB10B-Q2",
@@ -1689,7 +1889,7 @@
       "delivery": "Q",
       "reward": "Sing: The King approved my project",
       "result": "→ CB10-R1",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-H1",
@@ -1699,17 +1899,17 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "Boasting version",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-Q1",
       "speaker": "Commander",
-      "text": "When my project drops, this dance gets fireworks. Funded ones.",
+      "text": "When my project drops, this dance gets fireworks. Fully funded fire entertainment!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "Boasting version",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-J",
@@ -1719,7 +1919,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "Boasting version",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-Q2",
@@ -1729,7 +1929,7 @@
       "delivery": "Q",
       "reward": "Sing: The kingdom has no money",
       "result": "→ caught-out version below",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-H2",
@@ -1739,17 +1939,17 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "Caught-out version",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-Q3",
       "speaker": "Commander",
-      "text": "Banners cost money. Fireworks cost money. Dances cost money.",
+      "text": "Banners cost coin. Fireworks cost coin. Dances, booze... It's all just coin!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "Caught-out version",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-Q4",
@@ -1759,7 +1959,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB11-Q5",
@@ -1769,7 +1969,7 @@
       "delivery": "Q",
       "reward": "Sing: The Church is Money",
       "result": "→ CB12",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-R1",
@@ -1779,17 +1979,17 @@
       "delivery": "Shiny reply",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-R2",
       "speaker": "Duchess",
-      "text": "Where are you... absconding?",
+      "text": "Commander! Where are you... absconding?",
       "bubble": "Normal",
       "delivery": "Shiny reply",
       "reward": "",
       "result": "Commander walks to the Priest",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-H1",
@@ -1799,7 +1999,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-H2",
@@ -1809,67 +2009,77 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q1",
       "speaker": "Commander",
-      "text": "Father. Bro. What if forgiveness had a premium tier?",
+      "text": "Holy Father, sacred Bro. Think \"forgiveness\" but with a premium tier.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q2",
       "speaker": "Priest",
-      "text": "A what?",
+      "text": "A what? With a what?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q3",
       "speaker": "Commander",
-      "text": "Forgiveness Plus. Monthly. Skip the line, sins pre-cleared.",
+      "text": "The name's Forgiveness Plus. A monthly experience to... experience God!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CB12-Q3a",
+      "speaker": "Commander",
+      "text": "Skip the line, sins pre-cleared, direct connection to God.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CB12-Q4",
       "speaker": "Priest",
-      "text": "Would people come? Would they sit? Would they stand?",
+      "text": "Would people come? Would they sit and stand, and sit and stand?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q5",
       "speaker": "Commander",
-      "text": "Packed house, every week. Now, my banners–",
+      "text": "My sacred Bro, it'd be a packed house, Sunday bein' the jewel of the crown. Now, my banners–",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q6",
       "speaker": "Priest",
-      "text": "I've thought of it. Forgiveness Plus. Just now. Entirely without you.",
+      "text": "Forgiveness Plus, huh? I've thought of it. Just now. Entirely without you.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q7",
@@ -1879,7 +2089,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q8",
@@ -1889,7 +2099,7 @@
       "delivery": "Q",
       "reward": "Gets: Forgiveness+",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB12-Q9",
@@ -1899,7 +2109,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "Priest cheers up",
-      "final": false
+      "final": true
     },
     {
       "id": "CB13-1",
@@ -1909,47 +2119,47 @@
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CB13-2",
       "speaker": "Commander",
-      "text": "Duchess, hold that thought. Forever.",
+      "text": "Babe, Duchess. Can you hold that thought? Forever, if possible.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Commander walks to the Priest",
-      "final": false
+      "final": true
     },
     {
       "id": "CB13-3",
       "speaker": "Duchess",
-      "text": "Gladly. I feel positively... emancipated.",
+      "text": "Certainly, dear.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Duchess is free to mingle",
-      "final": false
+      "final": true
     },
     {
       "id": "CB13-4",
       "speaker": "King",
-      "text": "Boy! ...Boy? Huh. Might as well ease up on the wine.",
+      "text": "Cupbearer!... Cupbearer? Well... I suppose I should take it easy with the wine.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Wine calls stop",
-      "final": false
+      "final": true
     },
     {
       "id": "CB13-5",
       "speaker": "Queen",
-      "text": "I think that's wise, my love.",
+      "text": "I feel like you already had enough, my love.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-H1",
@@ -1959,67 +2169,77 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-H2",
       "speaker": "King",
-      "text": "...fine day...",
+      "text": "...that smile...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-Q1",
       "speaker": "Queen",
-      "text": "You seem in good spirits. I've missed that smile.",
+      "text": "Look at you, so spirited and chin up.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RA01-Q1a",
+      "speaker": "Queen",
+      "text": "God, how I missed seeing you smile.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "RA01-Q2",
       "speaker": "King",
-      "text": "And why shouldn't I be? It's a fine day!",
+      "text": "No other way to be with a day like this! Cupbearer!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-Q3",
       "speaker": "Queen",
-      "text": "Perhaps go gently on the wine, darling.",
+      "text": "Just one cup wouldn't hurt, my love.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-Q4",
       "speaker": "King",
-      "text": "Nonsense! A king needs high spirits for his speech!",
+      "text": "One for enjoyment, and two for bravado! I need my high spirits to deliver a speech!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-Q5",
       "speaker": "Queen",
-      "text": "Of course. I can't wait to hear it.",
+      "text": "And I can't wait to hear it.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA01-Q6",
@@ -2029,87 +2249,87 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA02-1",
       "speaker": "Queen",
-      "text": "Forgive me, my love. I need some air.",
+      "text": "Forgive me, my love. I... I need to take some fresh air.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA02-2",
       "speaker": "King",
-      "text": "Take all of it. I've got wine.",
+      "text": "Love, you go do you. I have my cup to keep me company.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA02-3",
       "speaker": "Knight",
-      "text": "Your Majesty, allow me to escort you to the... air.",
+      "text": "Your Majesty, allow me to escort you to... the fresh air.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA02-4",
       "speaker": "Queen",
-      "text": "How terribly dutiful of you.",
+      "text": "Goodness gracious, what a dutiful knight you are.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA02-5",
       "speaker": "Knight",
-      "text": "I've been working very hard on my duty.",
+      "text": "You know me– My oath, I mean.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Both leave",
-      "final": false
+      "final": true
     },
     {
       "id": "RA03-1",
       "speaker": "King",
-      "text": "Did you know a crown is just a hat that argues?",
+      "text": "A crown is as much a gift as it is a burden, isn't it?",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA03-2",
       "speaker": "King",
-      "text": "I was going to fix things. Which things? All the things.",
+      "text": "A young me thought he could fix things. Every single thing! No matter how small or big...",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA03-3",
       "speaker": "King",
-      "text": "Boy! The room is moving. Make it stop, you gravy boat.",
+      "text": "Oh boy! Who moved the rug under my feet? Stop this at once, you gravy boat!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-H1",
@@ -2119,7 +2339,7 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-H2",
@@ -2129,37 +2349,37 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-Q1",
       "speaker": "Queen",
-      "text": "Look at him. We did that.",
+      "text": "How could we do that...? Just look at him.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-Q2",
       "speaker": "Knight",
-      "text": "He's my best friend. I'd take a sword for him.",
+      "text": "He's more than just my King. He's my best friend. I'd die by the sword if he asked me!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-Q3",
       "speaker": "Queen",
-      "text": "If he ever found out, it would break him.",
+      "text": "We can't let him know. Never. It would break him.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-J",
@@ -2169,7 +2389,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-Q4",
@@ -2179,7 +2399,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-Q5",
@@ -2189,27 +2409,27 @@
       "delivery": "Q",
       "reward": "Sing: King knows and approves",
       "result": "After [A] → RA05 · else RA04-X1",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-X1",
       "speaker": "Queen",
-      "text": "Knows? Look at him. He doesn't know which floor he's on.",
+      "text": "He can't even tell left from right, or white from red wine. How could he know?",
       "bubble": "Normal",
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "No [A]",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-X2",
       "speaker": "Knight",
-      "text": "Another time. When he can actually hear us.",
+      "text": "Maybe we should come clean. But not in this state. When he can actually hear us.",
       "bubble": "Normal",
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "Hold back",
-      "final": false
+      "final": true
     },
     {
       "id": "RA04-X3",
@@ -2219,97 +2439,157 @@
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
+      "final": true
+    },
+    {
+      "id": "RA05-H1",
+      "speaker": "Queen",
+      "text": "...come clean...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
+      "reward": "",
+      "result": "",
+      "final": false
+    },
+    {
+      "id": "RA05-H2",
+      "speaker": "Knight",
+      "text": "...we're... us...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
+      "reward": "",
+      "result": "",
       "final": false
     },
     {
       "id": "RA05-1",
       "speaker": "Queen",
-      "text": "My love, there is something we must tell you.",
+      "text": "My love. I–",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RA05-1a",
+      "speaker": "Queen",
+      "text": "I must come clean about something.",
+      "bubble": "Normal",
+      "delivery": "Q conversation",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "RA05-2",
       "speaker": "Knight",
-      "text": "It's us. We're... us.",
+      "text": "Both of US have to tell you something. We're... us.",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA05-3",
       "speaker": "King",
-      "text": "Oh, thank heavens. I thought it was the taxes.",
+      "text": "Oh, praised be. I am not sure I could hear anything more related to taxes.",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RA05-3a",
+      "speaker": "Queen",
+      "text": "My love? We've been... unfaithful to you! And you–",
+      "bubble": "Normal",
+      "delivery": "Q conversation",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "RA05-4",
       "speaker": "King",
-      "text": "I know. You've both been kind to me while I was away in my own head. You have my blessing.",
+      "text": "My dearest, I know. I was the first to fail, as a husband and as a king.",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RA05-4a",
+      "speaker": "King",
+      "text": "I give you two my blessing. My two favorite people...",
+      "bubble": "Normal",
+      "delivery": "Q conversation",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "RA05-5",
       "speaker": "King",
-      "text": "And, who knows, maybe I could join in every now and then.",
+      "text": "We all could... I dunno... be together? As in, I could join in every now and then...?",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA05-6",
       "speaker": "Queen",
-      "text": "Hmmm, I mean–",
+      "text": "Oh! Hmm... I suppose–",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA05-7",
       "speaker": "Knight",
-      "text": "That'd be AWESOME!",
+      "text": "That'd be ABSOLUTELY FANTASTIC!",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA05-8",
       "speaker": "King",
-      "text": "Now. I have a speech to get right. Alone.",
+      "text": "Now, now. I have a speech to get right. If you could please excuse me.",
       "bubble": "Normal",
-      "delivery": "Autosay (full)",
+      "delivery": "Q conversation",
       "reward": "",
       "result": "King goes alone in P4",
-      "final": false
+      "final": true
     },
     {
       "id": "DS3-1",
       "speaker": "Devil",
-      "text": "Look at him. Glowing. A speech to write, a heart full to bursting...",
+      "text": "What a turn of events!",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "DS3-1a",
+      "speaker": "Devil",
+      "text": "A happy trouple and a much-needed speech to lift up the Court's spirits...",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "DS3-2",
@@ -2319,7 +2599,7 @@
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "DS3-J",
@@ -2329,87 +2609,97 @@
       "delivery": "Devil · waits for Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA06-1",
       "speaker": "King",
-      "text": "All this making sense has worn me out. Lie me down before the speech.",
+      "text": "Making sense while attempting to be grandiloquent has worn me out.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RA06-1a",
+      "speaker": "King",
+      "text": "I need to lie down before the speech...",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "RA06-2",
       "speaker": "Knight",
-      "text": "Say no more, buddy. Big arm. Up we go.",
+      "text": "Sir, say no more! Here, give me your arm and... Up we go!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "To his room, Bern_Main_SouthDoor_Left",
-      "final": false
+      "final": true
     },
     {
       "id": "RA07-1",
       "speaker": "Queen",
-      "text": "He can't give a speech like this.",
+      "text": "He's in no state to give a speech.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA07-2",
       "speaker": "Knight",
-      "text": "Come on, champ. Nap first, speech after.",
+      "text": "Come on up, champ. Just a nap, then a speech.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA07-3",
       "speaker": "King",
-      "text": "Only if you tell me I'm great.",
+      "text": "Only if you tell me how great I am.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "RA07-4",
       "speaker": "Knight",
-      "text": "You're so great.",
+      "text": "You're the greatest of them all. The greatest!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "To his room, Bern_Main_SouthDoor_Left",
-      "final": false
+      "final": true
     },
     {
       "id": "RA08-1",
       "speaker": "Queen",
-      "text": "A lovely tune. I shall dance it for two.",
+      "text": "I simply cannot skip a dance like this. Even if I must do so all by myself...",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-H1",
       "speaker": "Knight",
-      "text": "...every other Tuesday...",
+      "text": "...Just like every other Tuesday...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-H2",
@@ -2419,67 +2709,67 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-Q1",
       "speaker": "Knight",
-      "text": "So... is this alright? Dancing in front of people?",
+      "text": "Do you think this is OK? Us dancing... in front of everyone?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-Q2",
       "speaker": "Queen",
-      "text": "He did say. Mind my feet.",
+      "text": "He said so himself. Now, mind my feet, if you please.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-Q3",
       "speaker": "Knight",
-      "text": "And the arrangement. Do I get every other Tuesday?",
+      "text": "About our arrangement... Do I get every other Tuesday, or...?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-Q4",
       "speaker": "Queen",
-      "text": "We shall draw up a calendar. A tasteful one.",
+      "text": "We shall discuss a calendar that works for all. A tasteful one, of course.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-Q5",
       "speaker": "Knight",
-      "text": "And he joins... now and then?",
+      "text": "He truly means it, right? The \"joining us\" part every now and then?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-Q6",
       "speaker": "Queen",
-      "text": "We are not discussing 'now and then' on the dance floor.",
+      "text": "We are certainly not discussing the joining part on the dance floor!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD1-J",
@@ -2489,7 +2779,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD2-H1",
@@ -2499,37 +2789,47 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "SD2-H2",
+      "speaker": "Chancellor",
+      "text": "...the right moment...",
+      "bubble": "Normal",
+      "delivery": "Hushed autosay",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "SD2-Q1",
       "speaker": "Treasurer",
-      "text": "He asked me to go over section two. Voluntarily.",
+      "text": "He VOLUNTARILY asked me to go over section two. Voluntarily!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD2-Q2",
       "speaker": "Chancellor",
-      "text": "I told you he'd hear it sober.",
+      "text": "I told you, hun. He truly cares when he's not blitzed.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD2-Q3",
       "speaker": "Treasurer",
-      "text": "If he delivers it tonight, the baker keeps his bread.",
+      "text": "If he delivers this reform tonight, the baker keeps their bread.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD2-J",
@@ -2539,27 +2839,27 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD3-H1",
       "speaker": "Priest",
-      "text": "...standing room...",
+      "text": "...a full room...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD3-Q1",
       "speaker": "Priest",
-      "text": "Forty people stood. Then they sat. Then they stood again!",
+      "text": "A full-attendance Mass of people sitting and standing, and sitting and standing in a loop!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD3-Q2",
@@ -2569,7 +2869,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD3-Q3",
@@ -2579,7 +2879,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD3-J",
@@ -2589,7 +2889,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD4-H1",
@@ -2599,37 +2899,47 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD4-Q1",
       "speaker": "Duchess",
-      "text": "Observe the Inquisitor. Skulking. Quite... suspenseful.",
+      "text": "I've been keeping an eye on the Inquisitor. Skulking.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "SD4-Q1a",
+      "speaker": "Duchess",
+      "text": "The suspense he's got me in... very atrocious!",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "SD4-Q2",
       "speaker": "Princess",
-      "text": "He did not dance once. He went toward the left stairs.",
+      "text": "He did not partake in the Royal Ball Royale dance. He went straight for the stairs.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD4-Q3",
       "speaker": "Duchess",
-      "text": "Where the King is composing? How indiscreet.",
+      "text": "Where the King is composing his speech thing? Dear, how very indiscreet.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD4-J",
@@ -2639,7 +2949,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SD5-1",
@@ -2649,107 +2959,117 @@
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "He goes in; sets up S2",
-      "final": false
+      "final": true
     },
     {
       "id": "SL01-1",
       "speaker": "King",
-      "text": "Friends. Nobles. Large candle.",
+      "text": "So, it's just like *hic* friends, nobles. A complete court. And a laaarge candle. *Hic*",
       "bubble": "Normal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL01-2",
       "speaker": "King",
-      "text": "I wanted a kingdom where the baker eats his own bread.",
+      "text": "We deserrrve a Kingdom with bakers who eat bread, and people who have *hic* buttons!",
       "bubble": "Journal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "Journal: the King's vision",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "SL01-2a",
+      "speaker": "King",
+      "text": "Ivory buttons. Section two.",
+      "bubble": "Normal",
+      "delivery": "Autosay (full) · Q collects",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "SL01-3",
       "speaker": "King",
-      "text": "I'm on your side. All of you who go without.",
+      "text": "And yes, I'm on your side. Those of you who go without. *Hic*!",
       "bubble": "Song",
       "delivery": "Autosay (full) · Q collects",
       "reward": "Gets: He's on your side",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL01-4",
       "speaker": "King",
-      "text": "And my wife... my best friend... I see you. It's alright. Truly.",
+      "text": "And my Qu–Queen! My wife... my best friend... I see you. It's alright. Truly.",
       "bubble": "Journal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "Journal: the King knows",
-      "final": false
+      "final": true
     },
     {
       "id": "SL01-5",
       "speaker": "King",
-      "text": "Be happy, you two. I mean it.",
+      "text": "You two deserve happy. To be happy, you two. I *hic* mean it.",
       "bubble": "Song",
       "delivery": "Autosay (full) · Q collects",
       "reward": "Gets: King knows and approves",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL01-6",
       "speaker": "King",
-      "text": "In conclusion: hat.",
+      "text": "In conclusion...! A burden is a gift. Or a hat.",
       "bubble": "Normal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL01-7",
       "speaker": "Queen",
-      "text": "And on that note, the evening is over. Good night, everyone!",
+      "text": "Which takes us to... the end. Good night, everyone!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "Queen cuts in; → DS2 if the Priest is solved, else the day ends",
-      "final": false
+      "final": true
     },
     {
       "id": "DS2-1",
       "speaker": "Devil",
-      "text": "Beautiful. Incoherent. Did you catch the good bits?",
+      "text": "Reflexive. Incoherent. Simply beautiful. Did you catch the good bits?",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "DS2-S1",
       "speaker": "Devil",
-      "text": "I'm on your side. All of you who go without.",
+      "text": "And yes, I'm on your side. Those of you who go without.",
       "bubble": "Song",
       "delivery": "Devil · waits for Q",
       "reward": "Gets: He's on your side",
       "result": "Echo of S1",
-      "final": false
+      "final": true
     },
     {
       "id": "DS2-S2",
       "speaker": "Devil",
-      "text": "Be happy, you two. I mean it.",
+      "text": "You two deserve happy. To be happy, you two. I mean it.",
       "bubble": "Song",
       "delivery": "Devil · waits for Q",
       "reward": "Gets: King knows and approves",
       "result": "Echo of S1",
-      "final": false
+      "final": true
     },
     {
       "id": "DS2-S3",
@@ -2759,7 +3079,7 @@
       "delivery": "Devil · waits for Q",
       "reward": "Gets: Forgiveness+",
       "result": "Echo of CB12",
-      "final": false
+      "final": true
     },
     {
       "id": "DS2-2",
@@ -2769,17 +3089,17 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Chapter 2 · cycle resets",
-      "final": false
+      "final": true
     },
     {
       "id": "SL02-1",
       "speaker": "Queen",
-      "text": "Everyone, please. Stay where you are.",
+      "text": "Everyone, if you please. Please stay where you are.",
       "bubble": "Normal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL02-2",
@@ -2789,37 +3109,37 @@
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "Journal: the King was alone",
-      "final": false
+      "final": true
     },
     {
       "id": "SL02-3",
       "speaker": "Queen",
-      "text": "He will not be giving it.",
+      "text": "He won't be here giving his speech. This is a disaster...",
       "bubble": "Normal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL02-4",
       "speaker": "Knight",
-      "text": "I should have been at his door.",
+      "text": "I should have been by his door, guarding the entrance.",
       "bubble": "Normal",
       "delivery": "Autosay (full) · Q collects",
       "reward": "",
       "result": "→ DS4",
-      "final": false
+      "final": true
     },
     {
       "id": "DS4-1",
       "speaker": "Devil",
-      "text": "And there it is. You made him happy enough to be alone.",
+      "text": "There you have it, Jester. A happy enough man to be alone. All thanks to you.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "DS4-J",
@@ -2829,67 +3149,87 @@
       "delivery": "Devil · waits for Q",
       "reward": "",
       "result": "Journal: the King was alone (same as SL02-2)",
-      "final": false
+      "final": true
     },
     {
       "id": "DS4-2",
       "speaker": "Devil",
-      "text": "Somebody didn't want that speech given. See the sweaty gentleman by the statue?",
+      "text": "Maybe that speech was stirring something or someone...",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Chapter 3 · cycle resets",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "DS4-2a",
+      "speaker": "Devil",
+      "text": "See that nervous gentleman by the Statue?",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "PR2-1",
       "speaker": "Devil",
-      "text": "He's alive again. Wine in hand. For now.",
+      "text": "He's alive again, wine in hand. For the time being...",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "PR2-1a",
       "speaker": "Devil",
-      "text": "Same recipe: dry king, bold lovebirds. Then learn what the sweaty man wants.",
+      "text": "The recipe is the same: dry king, bold lovebirds.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Same moment as PR2-1",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "PR2-1b",
+      "speaker": "Devil",
+      "text": "Learning what that nervous gentleman wants is the last ingredient you need.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "SL04-1",
       "speaker": "King",
-      "text": "I love you all. Even you. Especially despite you.",
+      "text": "A King is nothing without the people. I owe myself to and love you all. Even you.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL04-2",
       "speaker": "King",
-      "text": "By royal decree, the Treasurer's reform begins tonight.",
+      "text": "By royal decree, the Treasurer's Reform is effective as of tonight.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SL04-3",
       "speaker": "King",
-      "text": "And I promise to be here for it. Awake. Mostly sober.",
+      "text": "I'll be here to see it through. Awake. Mostly sober. You have my word.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "→ CK06",
-      "final": false
+      "final": true
     },
     {
       "id": "CK01-H1",
@@ -2899,47 +3239,57 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK01-Q1",
       "speaker": "Duchess",
-      "text": "Have you perused the Inquisitor? So much more... voluminous.",
+      "text": "You should peruse the Inquisitor, dear. I notice he's much more... voluminous and anxious as of late.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK01-Q2",
       "speaker": "Princess",
-      "text": "And he arrests nobody. All day he only... sweats.",
+      "text": "That Inquisitor... so shaky and sweaty. How can he arrest anyone?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK01-Q3",
       "speaker": "Princess",
-      "text": "The Inquisitor is gaining weight and arresting fewer people",
+      "text": "The Inquisitor is gaining weight and making fewer arrests",
       "bubble": "Journal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK02-1",
       "speaker": "Commander",
-      "text": "Looking comfy, Inquisitor. Arrest anyone this year, or just snacks?",
+      "text": "What's the count of heretics, Inquisitor?",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CK02-1a",
+      "speaker": "Commander",
+      "text": "Or are snacks the only thing you're arresting now?",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CK02-2",
@@ -2949,7 +3299,7 @@
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK03-H1",
@@ -2959,47 +3309,47 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK03-H2",
       "speaker": "Inquisitor",
-      "text": "...somebody has to...",
+      "text": "...get to the door...",
       "bubble": "Normal",
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK03-Q1",
       "speaker": "Inquisitor",
-      "text": "T-tonight. For the baker. For everyone who can't buy bread.",
+      "text": "T-tonight. For the baker and anyone who can't buy bread.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK03-Q2",
       "speaker": "Inquisitor",
-      "text": "The Knight can't guard him forever.",
+      "text": "His Knight can't guard him forever.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK03-Q3",
       "speaker": "Inquisitor",
-      "text": "When the music starts, nobody watches a door.",
+      "text": "Once the band sings its first note, every door loses its importance.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK03-Q4",
@@ -3009,27 +3359,27 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK04-1",
       "speaker": "Knight",
-      "text": "Who's there? We're napping.",
+      "text": "Who's there? We're nap– I mean, I am napping!",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK04-2",
       "speaker": "Inquisitor",
-      "text": "S-sorry. Wrong door. As you were.",
+      "text": "A-apologies. Wrong door, heh. As you were.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK04B-H1",
@@ -3039,27 +3389,27 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK04B-Q1",
       "speaker": "Knight",
-      "text": "Someone tried the door while he napped. Said sorry and left.",
+      "text": "Someone tried the door while he took a nap. Said their apologies and left.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK04B-Q2",
       "speaker": "Queen",
-      "text": "Sorry? Who apologises to a door?",
+      "text": "How bizarre. Who would apologise to a door?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK04B-J",
@@ -3069,7 +3419,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK05-H1",
@@ -3079,37 +3429,57 @@
       "delivery": "Hushed autosay",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK05-Q1",
       "speaker": "Inquisitor",
-      "text": "W-who's there? A jester. You. You're looking right at me.",
+      "text": "W-who's there...?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CK05-Q1a",
+      "speaker": "Inquisitor",
+      "text": "The court's jester. You. You're looking right at me.",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CK05-Q2",
       "speaker": "Inquisitor",
-      "text": "Go dance, fool. This is no joke.",
+      "text": "Go dance, fool. Nothing in here is a joke. Or a song.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK05-Q3",
       "speaker": "Inquisitor",
-      "text": "He drinks while they starve. Somebody has to.",
+      "text": "Look at him! Well-fed and drunk as a skunk.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CK05-Q3a",
+      "speaker": "Inquisitor",
+      "text": "While we peasants go to sleep on our empty bellies. Somebody has to...",
+      "bubble": "Normal",
+      "delivery": "Q",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CK05-Q4",
@@ -3119,7 +3489,7 @@
       "delivery": "Q",
       "reward": "Sing: He's on your side",
       "result": "→ CK05-R1",
-      "final": false
+      "final": true
     },
     {
       "id": "CK05-R1",
@@ -3129,17 +3499,27 @@
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK05-R2",
       "speaker": "Inquisitor",
-      "text": "Then he doesn't need a knife. He needs someone to help him say it again. Sober.",
+      "text": "It's not a knife that he needs then. Maybe he just needs help?",
       "bubble": "Normal",
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "[D]",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CK05-R2a",
+      "speaker": "Inquisitor",
+      "text": "Someone to remind him of that. And keep him sober.",
+      "bubble": "Normal",
+      "delivery": "Shiny reply (Q)",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "CK05-R3",
@@ -3149,67 +3529,87 @@
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "CK06-1",
       "speaker": "Devil",
-      "text": "A king awake and a country with a plan. How dreadfully satisfying. I may be sick.",
+      "text": "A sober, kind king and his sovereign, organized kingdom.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Win ending; sets chapter 4",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "CK06-1a",
+      "speaker": "Devil",
+      "text": "How dreadfully satisfying. I'm gonna be sick.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "DT01-1",
       "speaker": "Devil",
-      "text": "To the privy, up in the gallery! Confessions are wasted on only one listener.",
+      "text": "Go up the gallery and on to the privy, Jester. Confessions are wasted on only one listener.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · the Knight is heading to confess",
-      "final": false
+      "final": true
     },
     {
       "id": "DT02-1",
       "speaker": "Devil",
-      "text": "A scandal, in verse. Press P whenever you want to admire your collection.",
+      "text": "Press P whenever you want to admire your collection of scandals turned into verses.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · has the girlfriend song, not sung yet",
-      "final": false
+      "final": true
     },
     {
       "id": "DT02-2",
       "speaker": "Devil",
-      "text": "Now: who adores gossip? South table, if my nose is right. It is.",
+      "text": "We already know who's the gossip handler of the bunch, right?",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Same moment as DT02-1",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "DT02-2a",
+      "speaker": "Devil",
+      "text": "South table, if my nose is right. Which it is.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "DT03-1",
       "speaker": "Devil",
-      "text": "You let that lyric slip away. Hold R, wind time back, and pocket it.",
+      "text": "You let that lyric slip away. Hold R, wind time back, and save it in your pocket.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each time · left the confession without the song",
-      "final": false
+      "final": true
     },
     {
       "id": "DT04-1",
       "speaker": "Devil",
-      "text": "Still sightseeing? Lovebirds, south table. Stand close and press Q.",
+      "text": "Are you still caught up in sightseeing? Lovebirds, south table. Stand close and press Q.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each day at P2 · flirting not heard yet",
-      "final": false
+      "final": true
     },
     {
       "id": "DG01-1",
@@ -3219,127 +3619,177 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Once, from chapter 1 · a bubble was missed",
-      "final": false
+      "final": true
     },
     {
       "id": "DG02-1",
       "speaker": "Devil",
-      "text": "Careful. That one raised eyebrows. Two more like it and you're caught.",
+      "text": "Now, that was a minor goof-up. It raised a couple of eyebrows.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · first wrong song",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "DG02-1a",
+      "speaker": "Devil",
+      "text": "Two more like it and you're caught.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "DG03-1",
       "speaker": "Devil",
-      "text": "One more sour note and it's the dungeon. Hold C to restart the evening.",
+      "text": "Just one more sour note and you're off to the dungeon. Hold C to restart the evening.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each time · one wrong song left",
-      "final": false
+      "final": true
     },
     {
       "id": "H101-1",
       "speaker": "Devil",
-      "text": "Approved'! A woman who counts every coin would choke on that. Find her.",
+      "text": "Approved! A woman who counts every coin would choke on that. Go find her.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · has 'approved', not the church song",
-      "final": false
+      "final": true
     },
     {
       "id": "H102-1",
       "speaker": "Devil",
-      "text": "No money'. Delicious. Sing it to a man who swears he's fully funded.",
+      "text": "No money. How delectable. Sing it to a man who swears he's fully funded.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · has 'no money', Commander not caught",
-      "final": false
+      "final": true
     },
     {
       "id": "H103-1",
       "speaker": "Devil",
-      "text": "The church has sacks of silver! A broke braggart simply must hear of it.",
+      "text": "What the church lacks in attendance, it makes up for in coin!",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · has the church song, Commander not caught",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "H103-1a",
+      "speaker": "Devil",
+      "text": "A broken braggart might find this interesting.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "H104-1",
       "speaker": "Devil",
-      "text": "Look at him deflate. Now find him a fortune. Someone knows where one sleeps.",
+      "text": "Look how deflated he got. Why don't you lend a hand and find him a fortune?",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each time · Commander caught, no church song",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "H104-1a",
+      "speaker": "Devil",
+      "text": "Someone knows where one sleeps.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "H105-1",
       "speaker": "Devil",
-      "text": "Look at him deflate. He'll fret at the dance at eight. Bring him that church.",
+      "text": "Look how deflated he got. He'll fret at the dance at eight. Bring him that church.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each time · Commander caught, has the church song",
-      "final": false
+      "final": true
     },
     {
       "id": "H106-1",
       "speaker": "Devil",
-      "text": "A full house for the Father! Stay for the royal speech. I insist.",
+      "text": "Full church on labour day, truly a sight for the Father's sore eyes.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once · Priest solved",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "H106-1a",
+      "speaker": "Devil",
+      "text": "Stay for the royal speech. I insist.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "H111-1",
       "speaker": "Devil",
-      "text": "Evening again. Hear the coin-counter at six, then sing her that royal 'yes'.",
+      "text": "Evening again. When the coin-counter hits six, entertain her with that royal 'yes'.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each new evening · has 'approved', no church song",
-      "final": false
+      "final": true
     },
     {
       "id": "H112-1",
       "speaker": "Devil",
-      "text": "Evening again. Break the braggart early, then sing him the church at the dance.",
+      "text": "Evening. Again. Break the braggart early, then sing him the church at the dance.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each new evening · has the church song",
-      "final": false
+      "final": true
     },
     {
       "id": "H121-1",
       "speaker": "Devil",
-      "text": "Six o'clock. The Treasurer is about to face the King. Do go and listen.",
+      "text": "Six o'clock. The Treasurer is about to face the King.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each day at P2 · no 'no money' song yet",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "H121-1a",
+      "speaker": "Devil",
+      "text": "You can be a Jester and a reporter. Go listen.",
+      "bubble": "Devil",
+      "delivery": "Devil",
+      "reward": "",
+      "result": "",
+      "final": true
     },
     {
       "id": "H141-1",
       "speaker": "Devil",
-      "text": "Eight, and the dance begins! Your deflated braggart is between the tables.",
+      "text": "Eight o'clock. The Royal Ball Royale begins. Your deflated braggart is between the tables.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each day at P4 · caught, has the church song",
-      "final": false
+      "final": true
     },
     {
       "id": "H151-1",
@@ -3349,37 +3799,37 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Each day at P5 · Priest not solved",
-      "final": false
+      "final": true
     },
     {
       "id": "H201-1",
       "speaker": "Devil",
-      "text": "A sober king might listen. Pry his cupbearer away: sing at his boast.",
+      "text": "Chances of a sober king listening are higher. Pry his cupbearer away; sing at his boast.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Each new evening, chapter 2",
-      "final": false
+      "final": true
     },
     {
       "id": "H202-1",
       "speaker": "Devil",
-      "text": "Sober at last! The lovebirds creep back at seven. Be on the carpet.",
+      "text": "Sober at last! The lovebirds creep back at seven. Be sure to get on the carpet.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 2–3 · each time the Commander is drawn away",
-      "final": false
+      "final": true
     },
     {
       "id": "H203-1",
       "speaker": "Devil",
-      "text": "Too late, he's poured all evening. Sing it at the first boast, before six.",
+      "text": "Too late, he's got his kingdom dry. Sing it at the first boast, before six.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 2–3 · Forgiveness+ sung too late",
-      "final": false
+      "final": true
     },
     {
       "id": "H204-1",
@@ -3389,7 +3839,7 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 2–3 · at P3, King sober, no confession",
-      "final": false
+      "final": true
     },
     {
       "id": "H205-1",
@@ -3399,47 +3849,47 @@
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 2–3 · at P3, King still drinking",
-      "final": false
+      "final": true
     },
     {
       "id": "H301-1",
       "speaker": "Devil",
-      "text": "Nobody watches a door'? His Majesty's door, at eight. Don't miss it.",
+      "text": "There's an unguarded door? Try His Majesty's door, eight sharp. Don't miss it.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Once, ch 3 · heard the Inquisitor's plan",
-      "final": false
+      "final": true
     },
     {
       "id": "H302-1",
       "speaker": "Devil",
-      "text": "Our nervous friend is at the royal door. Give him one good reason, in song.",
+      "text": "Our nervous friend is at the royal door. Give him one good reason, in the form of a song.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 3 · at P4, confessed, Inquisitor not swayed",
-      "final": false
+      "final": true
     },
     {
       "id": "H303-1",
       "speaker": "Devil",
-      "text": "No confession tonight, so nothing changes. Still, watch that door.",
+      "text": "No confession tonight, so nothing changes. Don't let that door out of your sight, though.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 3 · at P4, no confession",
-      "final": false
+      "final": true
     },
     {
       "id": "H304-1",
       "speaker": "Devil",
-      "text": "You soft-hearted fool, it worked. Stay for the speech. I'll try not to cry.",
+      "text": "You soft-headed fool. It worked! Stay for the speech. I promise not to cry (no, I don't).",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "Ch 3 · Inquisitor swayed",
-      "final": false
+      "final": true
     },
     {
       "id": "RH01",
@@ -3449,7 +3899,7 @@
       "delivery": "Red herring reply",
       "reward": "Sing: The King approved my project",
       "result": "On the CB06 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH02",
@@ -3464,62 +3914,72 @@
     {
       "id": "RH03",
       "speaker": "Commander",
-      "text": "Church? Money? Bro, later. I'm busy being funded.",
+      "text": "Church? Money? Bro, I do not have the bandwidth (whatever that is).",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The Church is Money",
       "result": "On the CB06 shiny",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RH03a",
+      "speaker": "Commander",
+      "text": "I'm busy being funded.",
+      "bubble": "Normal",
+      "delivery": "Red herring reply",
+      "reward": "Sing: The Church is Money",
+      "result": "On the CB06 shiny",
+      "final": true
     },
     {
       "id": "RH04",
       "speaker": "Commander",
-      "text": "Church? Nah, they never share.",
+      "text": "Church? Talk about miserly!",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The Church is Money",
       "result": "On the CB09 shiny (before P4)",
-      "final": false
+      "final": true
     },
     {
       "id": "RH05",
       "speaker": "Treasurer",
-      "text": "Yes. We know. Painfully.",
+      "text": "We're well aware. Painfully aware.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The kingdom has no money",
       "result": "On the CB10 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH06",
       "speaker": "Chancellor",
-      "text": "Don't get her started again.",
+      "text": "Please, don't get her started again.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The Church is Money",
       "result": "On the CB10 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH07",
       "speaker": "Commander",
-      "text": "Approved! Dance with me, jester.",
+      "text": "Approved! Sing that louder, Jester!",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The King approved my project",
       "result": "On a CB11 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH08",
       "speaker": "Princess",
-      "text": "The King knows what? Tell me everything.",
+      "text": "The King knows WHAT? Tell me everything.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: King knows and approves",
       "result": "On the T06 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH09",
@@ -3554,42 +4014,42 @@
     {
       "id": "RH12",
       "speaker": "Inquisitor",
-      "text": "Forgiveness for a fee? That is exactly what I'm fighting.",
+      "text": "Forgiveness for a fee? That's exactly why I do what I do.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: Forgiveness+",
       "result": "On the CK05 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH13",
       "speaker": "Inquisitor",
-      "text": "Exactly! That is why he has to go.",
+      "text": "Precisely! That's why he has to go.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The kingdom has no money",
       "result": "On the CK05 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH14",
       "speaker": "Inquisitor",
-      "text": "Knows what? I don't want to know.",
+      "text": "Knows what? Forget it. I don't want to know.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: King knows and approves",
       "result": "On the CK05 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH15",
       "speaker": "Commander",
-      "text": "Premium? Later, bro. His Majesty's thirsty.",
+      "text": "Premium? Later, bro. His Majesty is thirsty.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: Forgiveness+",
       "result": "On the CB06 shiny, too late: [A] must happen in P1",
-      "final": false
+      "final": true
     },
     {
       "id": "T02-Z1",
@@ -3844,12 +4304,12 @@
     {
       "id": "AMB-2",
       "speaker": "Devil",
-      "text": "Short version: time stopped, and only you can see the real me.",
+      "text": "Long story short: time stopped, and only you can see the real me.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "AMB-3",
@@ -4094,32 +4554,32 @@
     {
       "id": "DN01-1",
       "speaker": "Queen",
-      "text": "Nobles, the dance begins! To the floor, all of you.",
+      "text": "Nobles, let us commence the Royal Ball Royale. Please gather on the dance floor.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SP01-1",
       "speaker": "Queen",
-      "text": "Friends, gather round. His Majesty will give his speech.",
+      "text": "Let us gather together. His Majesty the King will give his speech.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SP02-1",
       "speaker": "Queen",
-      "text": "Everyone, to the throne. Now, please.",
+      "text": "Everyone, to the throne, should you be so kind.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPD-Prn-H1",
@@ -4164,12 +4624,12 @@
     {
       "id": "SPD-Du-Q1",
       "speaker": "Duchess",
-      "text": "Darling, did you hear? 'Be happy, you two.' Which two?",
+      "text": "Darling, did you hear? 'To be happy, you two.' Which two?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPD-Du-Q2",
@@ -4344,12 +4804,12 @@
     {
       "id": "SPX-Prn-Q1",
       "speaker": "Princess",
-      "text": "He went to write alone. A king should never be alone.",
+      "text": "He was writing alone? Unguarded? Très alarming.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPX-Prn-Q2",
@@ -4464,12 +4924,12 @@
     {
       "id": "SPX-Ch-Q1",
       "speaker": "Chancellor",
-      "text": "She had the figures ready for him. All week.",
+      "text": "She had the figures ready for him. For a full week now.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPX-Ch-Q2",
@@ -4554,22 +5014,22 @@
     {
       "id": "SPG-Du-Q1",
       "speaker": "Duchess",
-      "text": "A sober king and all in love. Whatever shall I gossip about?",
+      "text": "A sober king and everybody in love. What's left for me to gossip about?!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPG-Du-Q2",
       "speaker": "Duchess",
-      "text": "Well. The Princess is still single.",
+      "text": "Well. That darling young woman from a faraway land... The Princess is still single.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPG-Co-H1",
@@ -4736,37 +5196,37 @@
     {
       "id": "Story_KnightGirlfriend",
       "title": "Knight has a girlfriend",
-      "lyrics": "Oh, armour bright and cheeks aflame,\na knight went whispering a name.\nHe swears his oath, he swears it twice,\nyet someone warms him, someone nice.\nThe chevalier is spoken for!"
+      "lyrics": "Shiny armour, wandering eye,\nour knight's been busy, don't ask why.\nHands off, ladies: spoken for!"
     },
     {
       "id": "Story_KingApproved",
       "title": "The King approved my project",
-      "lyrics": "I flexed, I bowed, I made my pitch,\nthe royal nod, without a hitch!\nThe banners rise, the crowd goes wild,\nthe King said yes! (He barely smiled.)\nApproved, approved, my glorious thing!"
+      "lyrics": "I pitched, I flexed, he barely heard,\nI'll take that hiccup as his word.\nApproved, baby! Banners up!"
     },
     {
       "id": "Story_NoMoney",
       "title": "The kingdom has no money",
-      "lyrics": "Count the coins, there's forty-one,\na button, and the year's not done.\nThe baker's flour, the lute's old string,\nwe owe them all. Oh, pity the King.\nThe kingdom's purse is thin as air!"
+      "lyrics": "Forty-one crowns and a button, wow.\nWho's paying for wine? Nobody now.\nSurprise, we're broke!"
     },
     {
       "id": "Story_ChurchMoney",
       "title": "The Church is Money",
-      "lyrics": "Sacks beneath the altar stone,\nsilver for a pious groan.\nCandles cost and so do prayers,\nheaven sells it by the stairs.\nThe church is money, clink amen!"
+      "lyrics": "Pass the plate and pass it twice,\nsalvation's lovely at that price.\nThe church is money. Clink, amen!"
     },
     {
       "id": "Story_Forgiveness",
       "title": "Forgiveness+",
-      "lyrics": "Rise up, sit down, the premium plan,\nabsolve your sins, as many you can!\nA monthly fee, a shorter line,\nyour soul is polished, looking fine.\nForgiveness plus! Now take your seat!"
+      "lyrics": "Why queue for mercy? Pay the fee,\nsins wiped clean, first month free!\nForgiveness Plus: skip the line!"
     },
     {
       "id": "Story_KingKnows",
       "title": "King knows and approves",
-      "lyrics": "I saw you two, I saw it all,\nthe stolen dance, the quiet hall.\nNo rage, no sword, no bitter thing,\nbe happy, says your loving King.\nHe knows, and knowing, wishes well."
+      "lyrics": "You two weren't sneaky, not one bit,\nthe King has seen the whole of it.\nHe knows, and darlings, he approves!"
     },
     {
       "id": "Story_OnYourSide",
       "title": "He's on your side",
-      "lyrics": "To every hand that kneads the bread,\nto every child that goes unfed:\nthe crown is heavy, still he tries,\nlook past the wine into his eyes.\nHe's on your side, he's on your side."
+      "lyrics": "Sure, he's pickled, sure, he's slow,\nbut he frets for folks without the dough.\nSulk all you like: he's on your side."
     }
   ]
 }
