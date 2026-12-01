@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Unity.Behavior;
 using UnityEditor;
 using UnityEngine;
@@ -78,7 +79,7 @@ internal static partial class StoryGraphBuilder
     // ---------------------------------------------------------------- data and assets
 
     [Serializable] private class Data { public List<Line> lines = new(); public List<SongText> songs = new(); }
-    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result; }
+    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where; }
     [Serializable] private class SongText { public string id, title, lyrics; }
 
     private static readonly Dictionary<string, Line> s_Lines = new();
@@ -118,6 +119,7 @@ internal static partial class StoryGraphBuilder
         Data data = JsonUtility.FromJson<Data>(File.ReadAllText(k_Data));
         foreach (Line line in data.lines)
         {
+            line.text = WithKeys(line.text);
             s_Lines[line.id] = line;
             s_Order.Add(line.id);
         }
@@ -417,7 +419,14 @@ internal static partial class StoryGraphBuilder
 
     private static Role SpeakerOf(Line line) => line.speaker == "Red Baron" ? Baron : (Role)Enum.Parse(typeof(Role), line.speaker);
 
-    private static float Seconds(string text) => Mathf.Clamp(1.4f + text.Length * 0.045f, 2.2f, 5.5f);
+    // How long a line takes to read: its letters, not the tags around them.
+    private static float Seconds(string text) =>
+        Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 5.5f);
+
+    // A key named in the script as [Q], [Space] and so on shows larger, bold and white, which stands out on the Devil's
+    // dark bubble.
+    private static string WithKeys(string text) => Regex.Replace(text ?? "", @"\[(Q|E|R|F|P|C|Space|Shift)\]",
+        "<size=135%><color=#FFFFFF><b>$1</b></color></size>");
 
     private static string JournalTitle(Line line)
     {
@@ -427,13 +436,21 @@ internal static partial class StoryGraphBuilder
         return char.ToUpper(title[0]) + title.Substring(1);
     }
 
+    // What the journal records for a journal line: its title (the line itself unless the script names one) with the
+    // script's note on where and when under it, so the player can find that person again. The bubble shows only the line.
+    private static string JournalNote(Line line)
+    {
+        string title = JournalTitle(line);
+        return string.IsNullOrEmpty(line.where) ? title : $"{title ?? line.text}\n<size=80%><i>{line.where}</i></size>";
+    }
+
     // One conversation line: Say, Say Multi (another speaker) or Devil Says, which shows over the player.
     private static Spec SayLine(Role host, Line line)
     {
         Role speaker = SpeakerOf(line);
         BubbleType type = line.bubble == "Journal" ? BubbleType.Journal : line.bubble == "Song" ? BubbleType.Song
             : line.bubble == "Devil" ? BubbleType.Devil : BubbleType.Basic;
-        string journal = type == BubbleType.Journal ? JournalTitle(line) : null;
+        string journal = type == BubbleType.Journal ? JournalNote(line) : null;
         if (speaker == Devil && type != BubbleType.Song)
             return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal)));
         if (type == BubbleType.Devil) type = BubbleType.Basic;
@@ -591,11 +608,16 @@ internal static partial class StoryGraphBuilder
     private static Spec OnSong(Song song, params Spec[] reactions) =>
         Node<OnSongModifier>(Fields(("Song", song), ("MakeLastLineCanReply", true), ("AllListenersHear", true)), reactions);
 
+    // Seconds each answer to a song stays up; quick ones are for where the player is about to follow the speaker.
+    private const float Reply = 3.5f, QuickReply = 2.5f;
+
     // Spoken answers to a song, shown over their speakers, in order.
-    private static Spec[] Replies(params string[] ids)
+    private static Spec[] Replies(params string[] ids) => Replies(Reply, ids);
+
+    private static Spec[] Replies(float seconds, params string[] ids)
     {
         Line[] lines = Pick(ids).ToArray();
-        return Timelines(lines, lines.Select(_ => 3.5f).ToArray())
+        return Timelines(lines, lines.Select(_ => seconds).ToArray())
             .Select(said => Auto(said.Key, said.Value, 1, AutoSayMode.Reply, ChatterStart.Whenever)).ToArray();
     }
 

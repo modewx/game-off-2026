@@ -90,6 +90,7 @@ public class SpeechBubble : MonoBehaviour
     private bool shiny;
     private Image timerTrack;
     private Image timerFill;
+    private CanvasGroup group; // only once something fades the bubble
     private Transform speaker;
     private Vector3 headOffset;
     private bool measured;
@@ -322,6 +323,17 @@ public class SpeechBubble : MonoBehaviour
         if (letters == shownLetters) return;
         for (int i = Mathf.Min(letters, shownLetters); i < Mathf.Max(letters, shownLetters); i++) textAnimator.SetVisibilityChar(i, i < letters);
         shownLetters = letters;
+    }
+
+    // the whole bubble: box, text, name, timer and sparkles
+    public void SetAlpha(float alpha)
+    {
+        if (group == null)
+        {
+            if (alpha >= 1f) return;
+            group = gameObject.AddComponent<CanvasGroup>();
+        }
+        group.alpha = alpha;
     }
 
     // 0 to 1 as the line runs out, negative hides the bar (lines that wait for the player)
