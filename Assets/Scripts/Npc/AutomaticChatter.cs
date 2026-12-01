@@ -171,6 +171,14 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
             return;
         }
         if (IsRunning()) Tick();
+        // far: only the bubble fades, the chatter goes on so rules waiting on it still see it end
+        // gone once fully faded, so it doesn't push other bubbles around or hold the Q prompt up
+        float opacity = Player.ChatterRange != null ? Player.ChatterRange.Opacity(transform.position) : 1f;
+        if (opacity <= 0f)
+        {
+            Hide();
+            return;
+        }
 
         Playback current = Current();
         if (current == null || !current.speaking || current.Lines == null || current.Lines.Count == 0)
@@ -203,6 +211,7 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
             shownIndex = current.index;
         }
         bubble.Reveal(Clock - current.since); // rewinding takes the letters away
+        bubble.SetAlpha(opacity);
         bubble.PlaceAbove(transform);
     }
 

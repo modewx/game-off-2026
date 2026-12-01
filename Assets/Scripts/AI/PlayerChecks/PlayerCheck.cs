@@ -19,6 +19,7 @@ public static class Player
     private static SongMenu s_Songs;
     private static PlayerFall s_Fall;
     private static Rewind s_Rewind;
+    private static ChatterRange s_ChatterRange;
     private static Transform s_Body;
 
     public static ConversationRunner Runner => s_Runner != null ? s_Runner : s_Runner = Object.FindAnyObjectByType<ConversationRunner>();
@@ -30,6 +31,7 @@ public static class Player
     public static SongMenu Songs => s_Songs != null ? s_Songs : s_Songs = Runner != null ? Runner.GetComponent<SongMenu>() : null;
     public static PlayerFall Fall => s_Fall != null ? s_Fall : s_Fall = Runner != null ? Runner.GetComponent<PlayerFall>() : null;
     public static Rewind Rewind => s_Rewind != null ? s_Rewind : s_Rewind = Runner != null ? Runner.GetComponent<Rewind>() : null;
+    public static ChatterRange ChatterRange => s_ChatterRange != null ? s_ChatterRange : s_ChatterRange = Runner != null ? Runner.GetComponent<ChatterRange>() : null;
 }
 
 // A When Player or On Player: its check's measure, from Who or At, compared to a value.
