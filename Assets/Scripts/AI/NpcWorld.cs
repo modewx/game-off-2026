@@ -25,6 +25,8 @@ public class NpcWorld : MonoBehaviour
     [SerializeField] public List<Role> KeepAcrossCycles = new() { Role.Devil };
     [Tooltip("On: a song an NPC in Keep Across Cycles heard stays sung in that entry in later cycles, so it can't be sung there again. Off: it can be sung again each cycle.")]
     [SerializeField] public bool KeptNpcsRememberSongs = true;
+    [Tooltip("Seconds the screen takes to fade to black before a requested reset (the Reset Cycle node, rewinding to the cycle's start), and to come back after. 0: resets at once.")]
+    [SerializeField] public float ResetFadeSeconds = 0.7f;
 
     private static NpcWorld s_Instance;
     // The one placed in the scene, or a new one when there's none.
@@ -45,6 +47,7 @@ public class NpcWorld : MonoBehaviour
 
     private int m_CycleNumber = -1;
     private bool m_ResetRequested;
+    private bool m_ResetFading; // the screen is going black for the requested reset
     private bool m_ForgetsDevil, m_ForgetsJournal; // the requested reset's
     private bool m_ForgotDevil; // the last reset's
     private int m_Epoch;        // the Rewind.Epoch it last saw
@@ -379,9 +382,23 @@ public class NpcWorld : MonoBehaviour
         // being listened to (e.g. one whose On Song resets the cycle), or it would carry on into the new cycle
         if (m_ResetRequested && !(Player.Runner != null && Player.Runner.Listening))
         {
+            // the world stops while the screen goes black, and nothing applies meanwhile. already black (the reset key's
+            // own fade): at once, and that fade brings it back
+            if (!m_ResetFading && ResetFadeSeconds > 0f && ScreenFade.Alpha < 1f)
+            {
+                m_ResetFading = true;
+                CharacterTime.SetState(TimeState.Frozen);
+                ScreenFade.To(1f, ResetFadeSeconds);
+            }
+            if (m_ResetFading && ScreenFade.Alpha < 1f) return;
+
             bool devil = m_ForgetsDevil, journal = m_ForgetsJournal;
             m_ResetRequested = m_ForgetsDevil = m_ForgetsJournal = false;
             ResetCycle(devil, journal);
+            if (!m_ResetFading) return;
+            m_ResetFading = false;
+            CharacterTime.SetState(TimeState.Running);
+            ScreenFade.To(0f, ResetFadeSeconds);
             return;
         }
 

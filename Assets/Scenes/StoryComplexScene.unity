@@ -770,6 +770,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 742927507708162731, guid: 0d56361a452274d4684dce5bfb46238e, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 1395419328804826464, guid: 0d56361a452274d4684dce5bfb46238e, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -1603,6 +1607,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1913033583161104668, guid: 864d720c87f19fd419a828ebd5d7fb38, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 2562885419775992579, guid: 864d720c87f19fd419a828ebd5d7fb38, type: 3}
       propertyPath: m_Name
       value: 2DCharacter_Template_Commander
@@ -2315,6 +2323,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1841811235}
     m_Modifications:
+    - target: {fileID: 477207221711883091, guid: 169c15984be76514e9ae6dbc5015d8d1, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 844547628253700400, guid: 169c15984be76514e9ae6dbc5015d8d1, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -2849,6 +2861,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1841811235}
     m_Modifications:
+    - target: {fileID: 17918203810942633, guid: 689e9307608f6af4e85020a55a781ab4, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 943687077252080842, guid: 689e9307608f6af4e85020a55a781ab4, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -3352,6 +3368,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 969076684954263265, guid: d8886dc342342f144a35e0edcc4f5644, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 1468231486319640874, guid: d8886dc342342f144a35e0edcc4f5644, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -3599,6 +3619,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1926382988407203884, guid: 51416765657978e4789348016599aa62, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 2568921243104219699, guid: 51416765657978e4789348016599aa62, type: 3}
       propertyPath: m_Name
       value: 2DCharacter_Template_Duchess
@@ -4956,6 +4980,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8079453384014674765, guid: fe22f02de4be59a40bef06dee9a150be, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8477,6 +8505,18 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1100000000000000005, guid: 5a9c3e7f1d2b46a8b0f4d6e8c1a39b72, type: 3}
+      propertyPath: fadeSeconds
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1100000000000000005, guid: 5a9c3e7f1d2b46a8b0f4d6e8c1a39b72, type: 3}
+      propertyPath: blackSeconds
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1500000000000000001, guid: 5a9c3e7f1d2b46a8b0f4d6e8c1a39b72, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9119,6 +9159,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7166922567011837396, guid: 9b513e1ad516b5247966249be2c035b6, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 7949144701027618743, guid: 9b513e1ad516b5247966249be2c035b6, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -9202,6 +9246,7 @@ MonoBehaviour:
   DynamicNpcsParent: {fileID: 0}
   KeepAcrossCycles: 0c000000i
   KeptNpcsRememberSongs: 1
+  ResetFadeSeconds: 0.7
 --- !u!4 &1557952514
 Transform:
   m_ObjectHideFlags: 0
@@ -11050,6 +11095,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1504370749133194200, guid: dd053399e9916db41842222352bf290a, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 1857620353854220731, guid: dd053399e9916db41842222352bf290a, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -11997,6 +12046,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1841811235}
     m_Modifications:
+    - target: {fileID: 25414361791563334, guid: 4dd0d82aa1b17a74f92263f87b52ced3, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 972008811656195109, guid: 4dd0d82aa1b17a74f92263f87b52ced3, type: 3}
       propertyPath: m_CastShadows
       value: 1
@@ -13466,6 +13519,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7117401189086938541, guid: d7a70afbf86703140b1c873ed9c1d220, type: 3}
+      propertyPath: bubblePrefab
+      value: 
+      objectReference: {fileID: 2754895972298779701, guid: cc64a83eee4a35d4f8f0b9f58327217b, type: 3}
     - target: {fileID: 8061751524963839950, guid: d7a70afbf86703140b1c873ed9c1d220, type: 3}
       propertyPath: m_CastShadows
       value: 1

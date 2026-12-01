@@ -10,6 +10,8 @@ public class ScreenFade : MonoBehaviour
     private float seconds;
     private float wait;
 
+    public static float Alpha => instance != null ? instance.group.alpha : 0f;
+
     public static void To(float alpha, float seconds = 0f, float wait = 0f)
     {
         if (instance == null) instance = ScreenFade.Create();
