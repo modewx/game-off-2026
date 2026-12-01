@@ -19,9 +19,13 @@ public static class Player
     private static SongMenu s_Songs;
     private static PlayerFall s_Fall;
     private static Rewind s_Rewind;
+    private static Transform s_Body;
 
     public static ConversationRunner Runner => s_Runner != null ? s_Runner : s_Runner = Object.FindAnyObjectByType<ConversationRunner>();
     public static Transform Transform => Runner != null ? Runner.transform : null;
+    // where the player shows: the Jester sprite sits well off the controller's root; the root when a scene has no Jester
+    public static Transform Body => s_Body != null ? s_Body : s_Body = Transform == null ? null
+        : Transform.Find("2DCharacter_Template_Jester") is Transform jester ? jester : Transform;
     public static EffectApplier Effects => s_Effects != null ? s_Effects : s_Effects = Runner != null ? Runner.GetComponent<EffectApplier>() : null;
     public static SongMenu Songs => s_Songs != null ? s_Songs : s_Songs = Runner != null ? Runner.GetComponent<SongMenu>() : null;
     public static PlayerFall Fall => s_Fall != null ? s_Fall : s_Fall = Runner != null ? Runner.GetComponent<PlayerFall>() : null;

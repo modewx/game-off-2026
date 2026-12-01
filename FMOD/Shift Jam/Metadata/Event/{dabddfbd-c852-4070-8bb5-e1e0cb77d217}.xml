@@ -122,9 +122,6 @@
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{f669de51-b518-4f40-a69e-bb9775db0fd3}">
-		<property name="volume">
-			<value>-1</value>
-		</property>
 		<property name="name">
 			<value>Audio 1</value>
 		</property>
@@ -156,9 +153,6 @@
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{7294fa75-995a-448a-84f1-884e1ca32db4}">
-		<property name="volume">
-			<value>-1.5</value>
-		</property>
 		<property name="name">
 			<value>Audio 2</value>
 		</property>
@@ -176,6 +170,7 @@
 		<relationship name="effects">
 			<destination>{8648eef3-c66e-42b9-9055-529feac52e16}</destination>
 			<destination>{10796fb9-0a43-4218-b015-ae313d5756fa}</destination>
+			<destination>{ef4f7845-a344-4304-bcd8-61ff6d275d49}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{b145685a-a3bd-4ddc-b05d-cd912f3d2d77}" />
@@ -218,6 +213,11 @@
 		</property>
 		<property name="mix">
 			<value>20</value>
+		</property>
+	</object>
+	<object class="ThreeEQEffect" id="{ef4f7845-a344-4304-bcd8-61ff6d275d49}">
+		<property name="highGain">
+			<value>-5</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{e1d7cbc2-7071-4925-9306-2c851d6323b9}">

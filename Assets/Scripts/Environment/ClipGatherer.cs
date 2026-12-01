@@ -5,8 +5,6 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider))]
 public class ClipGatherer : MonoBehaviour
 {
-    private static readonly int ClipId = Shader.PropertyToID("_Clip");
-
     [Tooltip("Zone to feed. Leave empty to use the ClipZone on a parent.")]
     [SerializeField] ClipZone zone;
 
@@ -27,8 +25,8 @@ public class ClipGatherer : MonoBehaviour
     {
         var t = transform;
         var extents = Vector3.Scale(box.size * 0.5f, t.lossyScale);
-        foreach (var c in Physics.OverlapBox(t.TransformPoint(box.center), extents, t.rotation, ~0, QueryTriggerInteraction.Ignore))
-            OnTriggerEnter(c);
+        //foreach (var c in Physics.OverlapBox(t.TransformPoint(box.center), extents, t.rotation, ~0, QueryTriggerInteraction.Ignore))
+        //    OnTriggerEnter(c);
     }
 
     void OnTriggerEnter(Collider other)
@@ -61,11 +59,11 @@ public class ClipGatherer : MonoBehaviour
     bool Skip(Collider other) => zone == null || other.GetComponent<ClipZone>() != null || other.GetComponent<ClipGatherer>() != null
         || other.GetComponentInParent<InputMover>() != null;
 
-    // geo: renderers under the collider whose material has _Clip
+    // geo: renderers under the collider whose material is listed in ClipMaterials
     List<Renderer> RenderersOf(Collider other)
     {
         other.GetComponentsInChildren(true, found);
-        found.RemoveAll(r => r.sharedMaterial == null || !r.sharedMaterial.HasProperty(ClipId));
+        found.RemoveAll(r => !ClipMaterials.Fadeable(r));
         return found;
     }
 }

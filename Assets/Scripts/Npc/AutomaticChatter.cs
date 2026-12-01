@@ -92,7 +92,7 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
     private Playback song;     // from a Say Auto under On Song; said before the chain
     private List<AutomaticLine> shownLines; // the line in the bubble
     private int shownIndex;
-    private int cycle;         // the NpcWorld.Cycle it last saw
+    private int cycle;         // NpcWorld.Cycle it last saw
     private readonly Track<ChatterState> m_History = new();
     private List<Saying> m_Restored; // the snapshot last put back, so scrubbing rebuilds only when it changes
 
@@ -165,7 +165,7 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
             cycle = NpcWorld.Instance.Cycle;
             if (NpcWorld.Instance.Resets(schedule.role)) Forget();
         }
-        if (Muted || TalkingOnSchedule())
+        if (Muted || TalkingOnSchedule() || Player.Songs != null && Player.Songs.Singing)
         {
             Hide();
             return;
@@ -197,7 +197,7 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
         // by line, not by playback: a rewind rebuilds the playbacks, and the same line keeps its bubble
         if (current.dirty || current.Lines != shownLines || current.index != shownIndex)
         {
-            bubble.Show(new ConversationLine { text = current.Lines[current.index].text }, revealed: true);
+            bubble.Show(new ConversationLine { text = current.Lines[current.index].text, speaker = schedule.role }, revealed: true);
             current.dirty = false;
             shownLines = current.Lines;
             shownIndex = current.index;
@@ -387,7 +387,7 @@ public class AutomaticChatter : MonoBehaviour, IRewindable
         p.until = Clock + (p.Lines[line].seconds > 0f ? p.Lines[line].seconds : defaultSeconds);
     }
 
-    // a reset cycle: what was being said is out of context, so the next Tick builds the chain from the new rules
+    // new cycle: what was being said is out of context, next Tick rebuilds the chain from the new rules
     private void Forget()
     {
         chain.Clear();

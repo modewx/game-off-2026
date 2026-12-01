@@ -8,35 +8,39 @@ public class Clippable : MonoBehaviour
 
     public float clip;
 
-    [Tooltip("Sprites with a _Clip material, found at start (inactive frames included). Empty means nothing can fade.")]
+    [Tooltip("Sprites listed in ClipMaterials, found at start (inactive frames included). Empty means nothing can fade.")]
     [SerializeField] List<Renderer> renderers = new List<Renderer>();
+
     private MaterialPropertyBlock block;
+    // created on first use: a recompile during play mode resets fields without running Awake again
+    private MaterialPropertyBlock Block => block ??= new MaterialPropertyBlock();
     private float applied;
     private bool reported;
 
     void Awake()
     {
         GetComponentsInChildren(true, renderers);
-        renderers.RemoveAll(r => r.sharedMaterial == null || !r.sharedMaterial.HasProperty(ClipId));
-        if (renderers.Count == 0) Debug.LogWarning($"[Clip] {name} has no sprite with a _Clip material", this);
-        block = new MaterialPropertyBlock();
+        renderers.RemoveAll(r => !ClipMaterials.Fadeable(r));
+        if (renderers.Count == 0) Debug.LogWarning($"[Clip] {name} has no sprite listed in ClipMaterials", this);
     }
 
     // rewritten every frame while faded, in case something else resets the sprites' property blocks
     void LateUpdate()
     {
         if (clip <= 0f && applied <= 0f) return;
+        bool swap = (clip > 0f) != (applied > 0f);
         foreach (var r in renderers)
         {
             if (r == null) continue;
-            r.GetPropertyBlock(block);
-            if (!reported && applied > 0f && r.gameObject.activeInHierarchy && !Mathf.Approximately(block.GetFloat(ClipId), applied))
+            if (swap) ClipMaterials.Use(r, clip > 0f);
+            r.GetPropertyBlock(Block);
+            if (!reported && applied > 0f && r.gameObject.activeInHierarchy && !Mathf.Approximately(Block.GetFloat(ClipId), applied))
             {
                 reported = true;
-                Debug.LogWarning($"[Clip] {name}: {r.name} lost _Clip ({block.GetFloat(ClipId):0.00} instead of {applied:0.00})", this);
+                Debug.LogWarning($"[Clip] {name}: {r.name} lost _Clip ({Block.GetFloat(ClipId):0.00} instead of {applied:0.00})", this);
             }
-            block.SetFloat(ClipId, clip);
-            r.SetPropertyBlock(block);
+            Block.SetFloat(ClipId, clip);
+            r.SetPropertyBlock(Block);
         }
         if ((int)(clip * 4f) != (int)(applied * 4f)) Debug.Log($"[Clip] {name} clip {clip:0.00} on {renderers.Count} sprites");
         applied = clip;

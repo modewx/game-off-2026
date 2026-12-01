@@ -8,6 +8,8 @@ public class PlayerSounds : ScriptableObject
     public EventReference convStart, convNextLine, absorbPerformance, absorbJournal;
     public EventReference coherenceLoss, finalCoherenceLoss;
     public EventReference pauseTime, unpauseTime, fastForward;
+    [Tooltip("The jester landing a fall: the impact, then its loop while stunned.")]
+    public EventReference highFall;
     [Header("UI")]
     public EventReference openPerfMenu, closePerfMenu, selectPerf;
     [Tooltip("Played as the pause menu opens and closes. The Pause Snapshot is held from code, so their own snapshot commands aren't needed.")]

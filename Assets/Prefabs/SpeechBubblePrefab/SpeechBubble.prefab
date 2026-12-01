@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5052798237995575838}
   - component: {fileID: 5345054058060881009}
   - component: {fileID: 2715840376921626438}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -70,7 +70,7 @@ MonoBehaviour:
   m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: b3c2fa82746b4485924a8edf28681cd6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -224,7 +224,7 @@ GameObject:
   - component: {fileID: 1769813139096424928}
   - component: {fileID: 2487903296704529621}
   - component: {fileID: 1076229233217502885}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -270,7 +270,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: aef0c36ab4fc45a2abb6567e13572187, type: 2}
   m_Color: {r: 0.90800005, g: 0.89851147, b: 0.856244, a: 0.9019608}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -302,7 +302,7 @@ GameObject:
   - component: {fileID: 3261806719579622736}
   - component: {fileID: 2754895972298779701}
   - component: {fileID: 7565020296472294825}
-  m_Layer: 5
+  m_Layer: 8
   m_Name: SpeechBubble
   m_TagString: Untagged
   m_Icon: {fileID: 0}

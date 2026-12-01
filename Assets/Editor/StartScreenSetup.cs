@@ -1,0 +1,120 @@
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+// Tools > Start Screen > Build Start Screen Scene: makes the start scene from the title PSB and puts it first in Build
+// Settings, so builds open on it. it shows the PSB's flattened image, since the PSD importer's layers lose the blend
+// modes, clipping masks and layer effects the art is made with. run it again after repainting the PSB
+internal static class StartScreenSetup
+{
+    private const string k_Scene = "Assets/Scenes/StartScreen.unity";
+    private const string k_Art = "Assets/Art/StartScreen/Jest till midnight.psb";
+    private const string k_Flat = "Assets/Art/StartScreen/Jest till midnight (flattened).png";
+    private const string k_Font = "Assets/Fonts/CrimsonText SDF - Bold.asset";
+    private const string k_Unlit = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
+
+    [MenuItem("Tools/Start Screen/Build Start Screen Scene")]
+    private static void Build()
+    {
+        if (File.Exists(k_Scene) && !EditorUtility.DisplayDialog("Start Screen", $"Replace {k_Scene}?", "Replace", "Cancel")) return;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() || !WriteFlattened()) return;
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var cam = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
+        cam.tag = "MainCamera";
+        cam.orthographic = true;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Color.black;
+        cam.transform.position = new Vector3(0f, 0f, -10f);
+        // the art shows as painted: no post-processing, volumes, anti-aliasing, shadows or depth
+        var view = cam.GetUniversalAdditionalCameraData();
+        view.renderPostProcessing = false;
+        view.volumeLayerMask = 0;
+        view.antialiasing = AntialiasingMode.None;
+        view.renderShadows = false;
+        view.requiresDepthOption = CameraOverrideOption.Off;
+
+        var art = new GameObject("Title Art").AddComponent<SpriteRenderer>();
+        art.sprite = AssetDatabase.LoadAssetAtPath<UnityEngine.Sprite>(k_Flat); // the project has its own Sprite
+        art.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(k_Unlit);
+        Bounds bounds = art.bounds;
+
+        // under the title, on the left of the art
+        var prompt = new GameObject("Press Any Key").AddComponent<TextMeshPro>();
+        prompt.text = "Press any key";
+        prompt.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(k_Font);
+        prompt.fontSize = 6f;
+        prompt.color = new Color(1f, 0.92f, 0.78f);
+        prompt.alignment = TextAlignmentOptions.Center;
+        prompt.sortingOrder = 100; // over the art
+        prompt.rectTransform.sizeDelta = new Vector2(8f, 1.5f);
+        prompt.transform.position = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, 0.32f), Mathf.Lerp(bounds.min.y, bounds.max.y, 0.3f), -1f);
+
+        var fields = new SerializedObject(cam.gameObject.AddComponent<StartScreen>());
+        fields.FindProperty("art").objectReferenceValue = art;
+        fields.FindProperty("prompt").objectReferenceValue = prompt;
+        fields.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorSceneManager.SaveScene(scene, k_Scene);
+        EditorBuildSettings.scenes = EditorBuildSettings.scenes.Where(entry => entry.path != k_Scene)
+            .Prepend(new EditorBuildSettingsScene(k_Scene, true)).ToArray();
+        Debug.Log($"[StartScreen] Built {k_Scene}, first of {EditorBuildSettings.scenes.Length} scenes in Build Settings.");
+    }
+
+    // writes photoshop's own flattened copy of the image, saved in the file when "maximize compatibility" is on
+    private static bool WriteFlattened()
+    {
+        using var reader = new BinaryReader(File.OpenRead(k_Art));
+        long Read(int bytes) { long value = 0; for (int i = 0; i < bytes; i++) value = value << 8 | reader.ReadByte(); return value; }
+        reader.ReadBytes(4);
+        bool big = Read(2) == 2; // a psb's lengths are wider than a psd's
+        reader.ReadBytes(6);
+        int channels = (int)Read(2), height = (int)Read(4), width = (int)Read(4), depth = (int)Read(2), mode = (int)Read(2);
+        reader.BaseStream.Seek(Read(4), SeekOrigin.Current); // color mode data
+        reader.BaseStream.Seek(Read(4), SeekOrigin.Current); // image resources
+        reader.BaseStream.Seek(Read(big ? 8 : 4), SeekOrigin.Current); // layers
+        bool rle = Read(2) == 1;
+        if (depth != 8 || mode != 3 || channels < 3)
+        {
+            Debug.LogError($"[StartScreen] {k_Art} needs to be 8-bit RGB, it's {depth}-bit in color mode {mode}.");
+            return false;
+        }
+
+        if (rle) reader.ReadBytes(channels * height * (big ? 4 : 2)); // row lengths
+        var planes = new byte[3][];
+        for (int c = 0; c < planes.Length; c++)
+        {
+            var plane = planes[c] = rle ? new byte[width * height] : reader.ReadBytes(width * height);
+            for (int i = 0; rle && i < plane.Length;)
+            {
+                int run = (sbyte)reader.ReadByte();
+                if (run >= 0) for (int k = 0; k <= run; k++) plane[i++] = reader.ReadByte();
+                else if (run > -128) { byte value = reader.ReadByte(); for (int k = 0; k <= -run; k++) plane[i++] = value; }
+            }
+        }
+
+        var pixels = new Color32[width * height];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            int from = (height - 1 - i / width) * width + i % width; // psd rows go top down, a texture's bottom up
+            pixels[i] = new Color32(planes[0][from], planes[1][from], planes[2][from], 255);
+        }
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        texture.SetPixels32(pixels);
+        File.WriteAllBytes(k_Flat, texture.EncodeToPNG());
+        Object.DestroyImmediate(texture);
+
+        AssetDatabase.ImportAsset(k_Flat);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(k_Flat);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.mipmapEnabled = false;
+        importer.textureCompression = TextureImporterCompression.Uncompressed; // compression bands the gradients
+        importer.SaveAndReimport();
+        return true;
+    }
+}
