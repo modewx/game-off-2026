@@ -1,5 +1,5 @@
 {
-  "source": "Writing Script tab, 2026-12-01: all filled final lines, proofread",
+  "source": "Writing Script tab, 2026-12-01: second pass of filled final lines, proofread",
   "lines": [
     {
       "id": "T01-1",
@@ -2924,7 +2924,7 @@
     {
       "id": "SD4-Q2",
       "speaker": "Princess",
-      "text": "He did not partake in the Royal Royal Royal Ball dance. He went straight for the stairs.",
+      "text": "He did not partake in the Royal Ball Royale dance. He went straight for the stairs.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
@@ -3784,7 +3784,7 @@
     {
       "id": "H141-1",
       "speaker": "Devil",
-      "text": "Eight o'clock. The Royal Royal Royal Ball begins. Your deflated braggart is between the tables.",
+      "text": "Eight o'clock. The Royal Ball Royale begins. Your deflated braggart is between the tables.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -3914,62 +3914,72 @@
     {
       "id": "RH03",
       "speaker": "Commander",
-      "text": "Church? Money? Bro, later. I'm busy being funded.",
+      "text": "Church? Money? Bro, I do not have the bandwidth (whatever that is).",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The Church is Money",
       "result": "On the CB06 shiny",
-      "final": false
+      "final": true
+    },
+    {
+      "id": "RH03a",
+      "speaker": "Commander",
+      "text": "I'm busy being funded.",
+      "bubble": "Normal",
+      "delivery": "Red herring reply",
+      "reward": "Sing: The Church is Money",
+      "result": "On the CB06 shiny",
+      "final": true
     },
     {
       "id": "RH04",
       "speaker": "Commander",
-      "text": "Church? Nah, they never share.",
+      "text": "Church? Talk about miserly!",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The Church is Money",
       "result": "On the CB09 shiny (before P4)",
-      "final": false
+      "final": true
     },
     {
       "id": "RH05",
       "speaker": "Treasurer",
-      "text": "Yes. We know. Painfully.",
+      "text": "We're well aware. Painfully aware.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The kingdom has no money",
       "result": "On the CB10 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH06",
       "speaker": "Chancellor",
-      "text": "Don't get her started again.",
+      "text": "Please, don't get her started again.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The Church is Money",
       "result": "On the CB10 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH07",
       "speaker": "Commander",
-      "text": "Approved! Dance with me, jester.",
+      "text": "Approved! Sing that louder, Jester!",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The King approved my project",
       "result": "On a CB11 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH08",
       "speaker": "Princess",
-      "text": "The King knows what? Tell me everything.",
+      "text": "The King knows WHAT? Tell me everything.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: King knows and approves",
       "result": "On the T06 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH09",
@@ -4004,42 +4014,42 @@
     {
       "id": "RH12",
       "speaker": "Inquisitor",
-      "text": "Forgiveness for a fee? That is exactly what I'm fighting.",
+      "text": "Forgiveness for a fee? That's exactly why I do what I do.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: Forgiveness+",
       "result": "On the CK05 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH13",
       "speaker": "Inquisitor",
-      "text": "Exactly! That is why he has to go.",
+      "text": "Precisely! That's why he has to go.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: The kingdom has no money",
       "result": "On the CK05 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH14",
       "speaker": "Inquisitor",
-      "text": "Knows what? I don't want to know.",
+      "text": "Knows what? Forget it. I don't want to know.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: King knows and approves",
       "result": "On the CK05 shiny",
-      "final": false
+      "final": true
     },
     {
       "id": "RH15",
       "speaker": "Commander",
-      "text": "Premium? Later, bro. His Majesty's thirsty.",
+      "text": "Premium? Later, bro. His Majesty is thirsty.",
       "bubble": "Normal",
       "delivery": "Red herring reply",
       "reward": "Sing: Forgiveness+",
       "result": "On the CB06 shiny, too late: [A] must happen in P1",
-      "final": false
+      "final": true
     },
     {
       "id": "T02-Z1",
@@ -4294,12 +4304,12 @@
     {
       "id": "AMB-2",
       "speaker": "Devil",
-      "text": "Short version: time stopped, and only you can see the real me.",
+      "text": "Long story short: time stopped, and only you can see the real me.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "AMB-3",
@@ -4544,32 +4554,32 @@
     {
       "id": "DN01-1",
       "speaker": "Queen",
-      "text": "Nobles, the dance begins! To the floor, all of you.",
+      "text": "Nobles, let us commence the Royal Ball Royale. Please gather on the dance floor.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SP01-1",
       "speaker": "Queen",
-      "text": "Friends, gather round. His Majesty will give his speech.",
+      "text": "Let us gather together. His Majesty the King will give his speech.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SP02-1",
       "speaker": "Queen",
-      "text": "Everyone, to the throne. Now, please.",
+      "text": "Everyone, to the throne, should you be so kind.",
       "bubble": "Normal",
       "delivery": "Autosay (full)",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPD-Prn-H1",
@@ -4614,12 +4624,12 @@
     {
       "id": "SPD-Du-Q1",
       "speaker": "Duchess",
-      "text": "Darling, did you hear? 'Be happy, you two.' Which two?",
+      "text": "Darling, did you hear? 'To be happy, you two.' Which two?",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPD-Du-Q2",
@@ -4794,12 +4804,12 @@
     {
       "id": "SPX-Prn-Q1",
       "speaker": "Princess",
-      "text": "He went to write alone. A king should never be alone.",
+      "text": "He was writing alone? Unguarded? Très alarming.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPX-Prn-Q2",
@@ -4914,12 +4924,12 @@
     {
       "id": "SPX-Ch-Q1",
       "speaker": "Chancellor",
-      "text": "She had the figures ready for him. All week.",
+      "text": "She had the figures ready for him. For a full week now.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPX-Ch-Q2",
@@ -5004,22 +5014,22 @@
     {
       "id": "SPG-Du-Q1",
       "speaker": "Duchess",
-      "text": "A sober king and all in love. Whatever shall I gossip about?",
+      "text": "A sober king and everybody in love. What's left for me to gossip about?!",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPG-Du-Q2",
       "speaker": "Duchess",
-      "text": "Well. The Princess is still single.",
+      "text": "Well. That darling young woman from a faraway land... The Princess is still single.",
       "bubble": "Normal",
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "final": false
+      "final": true
     },
     {
       "id": "SPG-Co-H1",
@@ -5186,37 +5196,37 @@
     {
       "id": "Story_KnightGirlfriend",
       "title": "Knight has a girlfriend",
-      "lyrics": "Oh, armour bright and cheeks aflame,\na knight went whispering a name.\nHe swears his oath, he swears it twice,\nyet someone warms him, someone nice.\nThe chevalier is spoken for!"
+      "lyrics": "Shiny armour, wandering eye,\nour knight's been busy, don't ask why.\nHands off, ladies: spoken for!"
     },
     {
       "id": "Story_KingApproved",
       "title": "The King approved my project",
-      "lyrics": "I flexed, I bowed, I made my pitch,\nthe royal nod, without a hitch!\nThe banners rise, the crowd goes wild,\nthe King said yes! (He barely smiled.)\nApproved, approved, my glorious thing!"
+      "lyrics": "I pitched, I flexed, he barely heard,\nI'll take that hiccup as his word.\nApproved, baby! Banners up!"
     },
     {
       "id": "Story_NoMoney",
       "title": "The kingdom has no money",
-      "lyrics": "Count the coins, there's forty-one,\na button, and the year's not done.\nThe baker's flour, the lute's old string,\nwe owe them all. Oh, pity the King.\nThe kingdom's purse is thin as air!"
+      "lyrics": "Forty-one crowns and a button, wow.\nWho's paying for wine? Nobody now.\nSurprise, we're broke!"
     },
     {
       "id": "Story_ChurchMoney",
       "title": "The Church is Money",
-      "lyrics": "Sacks beneath the altar stone,\nsilver for a pious groan.\nCandles cost and so do prayers,\nheaven sells it by the stairs.\nThe church is money, clink amen!"
+      "lyrics": "Pass the plate and pass it twice,\nsalvation's lovely at that price.\nThe church is money. Clink, amen!"
     },
     {
       "id": "Story_Forgiveness",
       "title": "Forgiveness+",
-      "lyrics": "Rise up, sit down, the premium plan,\nabsolve your sins, as many you can!\nA monthly fee, a shorter line,\nyour soul is polished, looking fine.\nForgiveness plus! Now take your seat!"
+      "lyrics": "Why queue for mercy? Pay the fee,\nsins wiped clean, first month free!\nForgiveness Plus: skip the line!"
     },
     {
       "id": "Story_KingKnows",
       "title": "King knows and approves",
-      "lyrics": "I saw you two, I saw it all,\nthe stolen dance, the quiet hall.\nNo rage, no sword, no bitter thing,\nbe happy, says your loving King.\nHe knows, and knowing, wishes well."
+      "lyrics": "You two weren't sneaky, not one bit,\nthe King has seen the whole of it.\nHe knows, and darlings, he approves!"
     },
     {
       "id": "Story_OnYourSide",
       "title": "He's on your side",
-      "lyrics": "To every hand that kneads the bread,\nto every child that goes unfed:\nthe crown is heavy, still he tries,\nlook past the wine into his eyes.\nHe's on your side, he's on your side."
+      "lyrics": "Sure, he's pickled, sure, he's slow,\nbut he frets for folks without the dough.\nSulk all you like: he's on your side."
     }
   ]
 }
