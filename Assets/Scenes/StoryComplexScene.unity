@@ -1986,7 +1986,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: -0.12679751, y: 0.8716916, z: -0.30611634, w: -0.36106643}
-  m_LocalPosition: {x: 3.1250298, y: 7.712, z: 8.272031}
+  m_LocalPosition: {x: 13.68403, y: 7.7119994, z: 5.9840307}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3057,6 +3057,7 @@ MonoBehaviour:
   - {fileID: 1889812665}
   - {fileID: 1889812660}
   - {fileID: 1889812669}
+  clippables: []
   fullyClippedPoint: {x: 0, y: 0, z: 0.76}
   noClipPoint: {x: 0, y: 0, z: 3}
   speed: 0
@@ -3093,7 +3094,8 @@ Transform:
   m_LocalPosition: {x: -2.2, y: 0.97, z: -8.49}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1518996265}
   m_Father: {fileID: 966325352}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &555945542
@@ -4456,6 +4458,73 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 989e046aaad8545cdb397455d8ee0525, type: 3}
+--- !u!1 &743250963
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 743250964}
+  - component: {fileID: 743250965}
+  - component: {fileID: 743250966}
+  m_Layer: 7
+  m_Name: CullerGatherer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &743250964
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743250963}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 4.25, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2057860830}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &743250965
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743250963}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 16.6, y: 1.97, z: 7.56}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &743250966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743250963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95489c3a72093af47bbfda1adeae00ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClipGatherer
+  zone: {fileID: 0}
 --- !u!1 &749510238
 GameObject:
   m_ObjectHideFlags: 0
@@ -6027,6 +6096,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClipZone
   targets:
   - {fileID: 1921699192}
+  clippables: []
   fullyClippedPoint: {x: 0.39, y: 0, z: 0.76}
   noClipPoint: {x: 2.28, y: 0, z: 0.81}
   speed: 0
@@ -8546,6 +8616,73 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bbb273ec01914a5c91f954330c7360a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavigationTarget
+--- !u!1 &1518996264
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1518996265}
+  - component: {fileID: 1518996267}
+  - component: {fileID: 1518996266}
+  m_Layer: 7
+  m_Name: CullerGatherer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1518996265
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518996264}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 4.25, z: 2.3600006}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 555945541}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1518996266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518996264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95489c3a72093af47bbfda1adeae00ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClipGatherer
+  zone: {fileID: 0}
+--- !u!65 &1518996267
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518996264}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 16.6, y: 1.97, z: 7.56}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1542210603
 GameObject:
   m_ObjectHideFlags: 0
@@ -11130,7 +11267,7 @@ Transform:
   m_GameObject: {fileID: 1994712861}
   serializedVersion: 2
   m_LocalRotation: {x: -0.12679751, y: 0.8716916, z: -0.30611634, w: -0.36106643}
-  m_LocalPosition: {x: 3.1250298, y: 7.712, z: 8.272031}
+  m_LocalPosition: {x: 13.68403, y: 7.7119994, z: 5.9840307}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11342,6 +11479,7 @@ MonoBehaviour:
   - {fileID: 1889812671}
   - {fileID: 1889812670}
   - {fileID: 1889812655}
+  clippables: []
   fullyClippedPoint: {x: 0, y: 0, z: -2.94}
   noClipPoint: {x: 0, y: 0, z: -3.71}
   speed: 0
@@ -11378,7 +11516,8 @@ Transform:
   m_LocalPosition: {x: -2.2, y: 0.97, z: 7.62}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 743250964}
   m_Father: {fileID: 966325352}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2057860831
@@ -11568,13 +11707,13 @@ GameObject:
   - component: {fileID: 2126221834}
   - component: {fileID: 2126221835}
   - component: {fileID: 2126221836}
-  - component: {fileID: 2126221837}
   - component: {fileID: 2126221838}
   - component: {fileID: 2126221839}
   - component: {fileID: 2126221840}
   - component: {fileID: 2126221841}
   - component: {fileID: 2126221842}
   - component: {fileID: 2126221843}
+  - component: {fileID: 2126221837}
   m_Layer: 0
   m_Name: Main Character
   m_TagString: Untagged
@@ -11804,7 +11943,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f0bfc320d8d446aa954f71796aa6c64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FastForwardInput
-  fastScale: 4
+  initialVelocity: 2
+  acceleration: 1.31
+  maxVelocity: 106.6
 --- !u!114 &2126221838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11911,7 +12052,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 859f8557cb93a164ea2b405fed1ec442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rewind
-  speed: 3
+  initialVelocity: 1.09
+  acceleration: 0.61
+  maxVelocity: 21.9
   sampleSeconds: 0.1
   reFillCoherenceOnPartialRewind: 0
 --- !u!4 &705742320837593536 stripped

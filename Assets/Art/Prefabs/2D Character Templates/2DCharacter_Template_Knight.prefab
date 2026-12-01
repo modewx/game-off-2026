@@ -60,6 +60,46 @@ PrefabInstance:
       propertyPath: m_Name
       value: 2DCharacter_Template_Knight
       objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data1
+      value: -1176752830
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data2
+      value: 1293826463
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data3
+      value: 1984658598
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data4
+      value: 262778351
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Path
+      value: event:/SFX/Characters/Conv Grunts/Knight Conv Start
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data1
+      value: -1290939722
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data2
+      value: 1148974242
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data3
+      value: 1753504915
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data4
+      value: 161839429
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Path
+      value: event:/SFX/Characters/Conv Grunts/Knight Conv End
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

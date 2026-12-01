@@ -110,3 +110,32 @@ MonoBehaviour:
       Data3: -491296120
       Data4: 1693937054
     Path: event:/UI/Unpause Game
+  mainTheme:
+    forward:
+      Guid:
+        Data1: 786535657
+        Data2: 1190331556
+        Data3: 780460189
+        Data4: -1599598582
+      Path: event:/Music/Main Theme
+    reverse:
+      Guid:
+        Data1: 2061661242
+        Data2: 1193978531
+        Data3: -73741404
+        Data4: -925317734
+      Path: event:/Music/Main Theme Reverse
+  pauseSnapshot:
+    Guid:
+      Data1: -1998801044
+      Data2: 1082209469
+      Data3: -525057133
+      Data4: 585306280
+    Path: snapshot:/Pause Game
+  fastForwardSnapshot:
+    Guid:
+      Data1: 1361120344
+      Data2: 1215949524
+      Data3: 1075080323
+      Data4: 2084296740
+    Path: snapshot:/Fast Forward

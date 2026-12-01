@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 // hold to go back in time: the clock, npc states, waits, triggers, heard conversations, idle chatter, the conversation
 // being listened to, the player's state and everyone's position follow, sounds play back reversed, and play goes on from there.
@@ -11,9 +12,14 @@ public class Rewind : MonoBehaviour
 {
     public static float Now { get; private set; } // history clock: unscaled, stopped while scrubbing or in the song menu
     public static int Epoch { get; private set; } // bumped when play goes on after a rewind
+    public static float RewindSpeed { get; private set; } // seconds of history per second while rewinding, else 0
 
-    [Tooltip("Seconds of history per second held.")]
-    [SerializeField] float speed = 3f;
+    [Tooltip("Seconds of history per second, the moment it's pressed.")]
+    [SerializeField, FormerlySerializedAs("speed")] float initialVelocity = 3f;
+    [Tooltip("Seconds of history per second, gained per second held.")]
+    [SerializeField] float acceleration = 3f;
+    [Tooltip("Seconds of history per second it builds up to.")]
+    [SerializeField] float maxVelocity = 12f;
     [SerializeField] float sampleSeconds = 0.1f;
     [Tooltip("On: a rewind gives back the coherence lost after the moment it goes back to. Off: lost coherence stays lost, and only rewinding to the cycle's start, which resets the cycle, refills it.")]
     [SerializeField] bool reFillCoherenceOnPartialRewind = false;
@@ -23,6 +29,7 @@ public class Rewind : MonoBehaviour
     private InputAction m_Action;
     private bool m_WaitForRelease; // a rewind reached the cycle's start and reset it; holding on does nothing more
     private float m_NextSample;
+    private float m_RewindSince; // unscaled time the rewind began; its speed builds from there
     private int m_Cycle = -1;
     private readonly Track<float> m_Clock = new();
     private readonly Track<int> m_Heard = new();
@@ -34,6 +41,7 @@ public class Rewind : MonoBehaviour
     {
         Now = 0f;
         Epoch = 0;
+        RewindSpeed = 0f;
     }
 
     // read each frame: a release message is lost when PlayerInput switches device mid-hold
@@ -52,8 +60,13 @@ public class Rewind : MonoBehaviour
         bool listening = Player.Runner != null && Player.Runner.Listening; // time is paused or frozen then, but rewinds too
         if (held && !m_WaitForRelease && (rewinding || listening || CharacterTime.World == TimeState.Running))
         {
-            if (!rewinding) CharacterTime.SetState(TimeState.Rewinding);
-            Now = Mathf.Max(0f, Now - speed * Time.unscaledDeltaTime);
+            if (!rewinding)
+            {
+                CharacterTime.SetState(TimeState.Rewinding);
+                m_RewindSince = Time.unscaledTime;
+            }
+            RewindSpeed = Velocity(Time.unscaledTime - m_RewindSince);
+            Now = Mathf.Max(0f, Now - RewindSpeed * Time.unscaledDeltaTime);
             Restore(Now); // nothing ticks while scrubbing, it only shows
             if (Now > 0f) return;
             // back at the cycle's start: a reset cycle that keeps progress, which also refills coherence
@@ -63,6 +76,7 @@ public class Rewind : MonoBehaviour
             NpcWorld.Instance.RequestReset();
             return;
         }
+        RewindSpeed = 0f;
         if (rewinding) Resume();
         if (Now >= m_NextSample)
         {
@@ -71,6 +85,8 @@ public class Rewind : MonoBehaviour
         }
         Now += Time.unscaledDeltaTime;
     }
+
+    private float Velocity(float heldSeconds) => Mathf.Min(maxVelocity, initialVelocity + acceleration * heldSeconds);
 
     // a new cycle: rewinding stops at its start
     private void Restart()

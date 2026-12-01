@@ -88,8 +88,6 @@
 			<destination>{72282f6d-2d70-4620-be95-b3f0a380c4f5}</destination>
 			<destination>{0c27ac70-f0a6-43c5-aec5-c2a6e5a5ca13}</destination>
 			<destination>{eb4b3944-ef96-40a4-87fb-5695ca927896}</destination>
-			<destination>{bb4cab04-a69c-4760-a768-ce267f5726bc}</destination>
-			<destination>{ee1bc3ad-619f-4799-86cf-14774eebb1bb}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{71d670d7-973d-4a00-94d4-2a49a080a8a0}</destination>
@@ -98,8 +96,6 @@
 	<object class="Timeline" id="{98168e70-83b9-4321-a597-9d32c553a07a}">
 		<relationship name="modules">
 			<destination>{5e2dfb28-89dd-4cb5-b3cb-a600216ccb8d}</destination>
-			<destination>{bb4cab04-a69c-4760-a768-ce267f5726bc}</destination>
-			<destination>{ee1bc3ad-619f-4799-86cf-14774eebb1bb}</destination>
 		</relationship>
 		<relationship name="markers">
 			<destination>{4e4dc930-aebd-43bf-ad80-93e622a63e96}</destination>
@@ -115,7 +111,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{5f81555c-4e29-472d-b15a-d241a9034637}">
 		<property name="volume">
-			<value>-20</value>
+			<value>-42</value>
 		</property>
 		<relationship name="effectChain">
 			<destination>{0f2770dd-ae9b-41d3-9883-b6eb1d46960e}</destination>
@@ -244,37 +240,6 @@
 		<property name="length">
 			<value>0</value>
 		</property>
-	</object>
-	<object class="CommandSound" id="{bb4cab04-a69c-4760-a768-ce267f5726bc}">
-		<property name="length">
-			<value>2.1000000000000001</value>
-		</property>
-		<property name="commandType">
-			<value>4</value>
-		</property>
-		<property name="targetValue">
-			<value>1</value>
-		</property>
-		<relationship name="commandTarget">
-			<destination>{4408f628-ba9d-4fc0-8add-3a6fbfbe790b}</destination>
-		</relationship>
-	</object>
-	<object class="CommandSound" id="{ee1bc3ad-619f-4799-86cf-14774eebb1bb}">
-		<property name="start">
-			<value>2.1000000000000001</value>
-		</property>
-		<property name="length">
-			<value>1.2838767771820607</value>
-		</property>
-		<property name="commandType">
-			<value>4</value>
-		</property>
-		<property name="targetValue">
-			<value>-1</value>
-		</property>
-		<relationship name="commandTarget">
-			<destination>{4408f628-ba9d-4fc0-8add-3a6fbfbe790b}</destination>
-		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{71d670d7-973d-4a00-94d4-2a49a080a8a0}">
 		<property name="name">

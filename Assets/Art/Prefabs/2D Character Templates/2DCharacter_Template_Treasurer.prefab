@@ -88,6 +88,46 @@ PrefabInstance:
       propertyPath: m_Name
       value: 2DCharacter_Template_Treasurer
       objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data1
+      value: 1357964587
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data2
+      value: 1128226359
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data3
+      value: 555083705
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data4
+      value: 1042675728
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Path
+      value: event:/SFX/Characters/Conv Grunts/Treasurer Conv Start
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data1
+      value: -2049313528
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data2
+      value: 1190553635
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data3
+      value: 1467640738
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data4
+      value: 1319509112
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Path
+      value: event:/SFX/Characters/Conv Grunts/Treasurer Conv End
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

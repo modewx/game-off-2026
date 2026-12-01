@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Shader Graphs_SG_SpriteLit_Characters
-  m_Shader: {fileID: -6465566751694194690, guid: 733d59603d496574a939661a48757889, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: d4fdaa80e2594fd28231288a993b76f5, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -97,12 +97,14 @@ Material:
     - PixelSnap: 0
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
+    - _AlphaMin: 0.5
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _Clip: 0
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1

@@ -121,9 +121,12 @@ public class SongMenu : MonoBehaviour
         TakeEffect(song);
     }
 
+    // the one whose bubble was answered ends its say: on its mood if the song worked, badly if it cost coherence
     private void TakeEffect(Song song)
     {
-        if (Advances(song))
+        bool worked = Advances(song);
+        CharacterVoice.Of(listeners[0])?.Farewell(lost: !worked);
+        if (worked)
         {
             failedSong = null;
             Sang = true;
