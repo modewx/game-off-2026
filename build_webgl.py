@@ -122,6 +122,12 @@ def main():
     parser.add_argument("--scene", type=scene, action="append",
                         help="scene to build, by path or name; repeat for more (default: the enabled scenes in Build Settings)")
     parser.add_argument("--dev", action="store_true", help="development build")
+    parser.add_argument("--compression", choices=["gzip", "brotli", "disabled"], default="gzip",
+                        help="file compression (default gzip). Brotli is smallest, but without the fallback it only loads "
+                             "where the host sends Content-Encoding: br, which itch.io doesn't")
+    parser.add_argument("--no-fallback", action="store_true",
+                        help="leave out the loader's own decompressor: a bit smaller and quicker to start, but compressed "
+                             "files then only load on hosts that send Content-Encoding headers (serve_webgl.py does)")
     parser.add_argument("--unity", help="Unity version or path to Unity.exe (default: the project's version)")
     parser.add_argument("-v", "--verbose", action="store_true", help="print Unity's whole log")
     args = parser.parse_args()
@@ -138,6 +144,9 @@ def main():
         command.append("-webglDisableEscExit")
     if args.dev:
         command.append("-webglDev")
+    command += ["-webglCompression", args.compression]
+    if args.no_fallback:
+        command.append("-webglNoFallback")
 
     print(f"Building with {unity} (log: {LOG})")
     code = run(command, args.verbose)
