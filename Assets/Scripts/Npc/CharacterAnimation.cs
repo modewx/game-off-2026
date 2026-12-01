@@ -106,12 +106,13 @@ public class CharacterAnimation : MonoBehaviour
         bool teleported = moved.sqrMagnitude > teleportDistance * teleportDistance;
         // the Devil follows the player, not a conversation, so wherever it's put it looks at them
         bool watches = state != null && state.data.characterRole == Role.Devil;
-        bool talking = state != null && (watches || state.data.navigationState == NavigationState.Talking) && Player.Transform != null;
+        bool talking = state != null && (watches || state.data.navigationState == NavigationState.Talking) && Player.Body != null;
         Vector3 direction = Vector3.zero;
         if (walking) direction = velocity;
         else if (!watches && TryGetPartners(position, out Vector3 partners)) direction = partners - position;
-        else if (talking) direction = Player.Transform.position - position;
+        else if (talking) direction = Player.Body.position - position;
 
+        // the side on screen: the camera's right, not world or Main Character x, which run diagonally under its 135 turn
         Camera camera = Camera.main;
         float side = camera != null ? Vector3.Dot(direction, camera.transform.right) : 0f;
         bool clear = Mathf.Abs(side) > (walking ? minTurnSpeed : minLookOffset);
