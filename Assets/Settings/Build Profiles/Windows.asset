@@ -20,8 +20,11 @@ MonoBehaviour:
     rid: 4518708706821799936
   m_ActivePlatformGuid: 
   m_AdditionalPlatformBuildSettings: []
-  m_OverrideGlobalSceneList: 0
-  m_Scenes: []
+  m_OverrideGlobalSceneList: 1
+  m_Scenes:
+  - m_enabled: 1
+    m_path: Assets/Scenes/StoryComplexScene.unity
+    m_guid: acca081be3fc041799cd305f8a5ffb5b
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
