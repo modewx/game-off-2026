@@ -28,6 +28,7 @@ internal static partial class StoryGraphBuilder
     private const string k_Data = "Assets/Data/Story/StoryLines.json";
     private const string k_Facts = "Assets/Data/Facts";
     private const string k_Checks = "Assets/Data/PlayerChecks";
+    private const string k_Win = "Assets/Data/ScriptedEvents/Win.asset";
     internal const string ScenePath = "Assets/Scenes/StoryComplexScene.unity";
 
     private const Role King = Role.King, Queen = Role.Queen, Knight = Role.Knight, Princess = Role.Princess, Priest = Role.Priest,
@@ -87,6 +88,7 @@ internal static partial class StoryGraphBuilder
     private static PlayerCheck s_Distance, s_Coherence, s_Missed;
     private static readonly Dictionary<Song, PlayerCheck> s_HasSong = new();
     private static NpcNavMeshSettings s_NavSettings;
+    private static ScriptedEvent s_Win;
 
     private static Song Girlfriend, Approved, NoMoney, ChurchMoney, Forgiveness, KingKnows, OnYourSide;
     private static StorylineAsset[] Chapter; // 0 tutorial, 1 Clergy Blues, 2 Royal Affair, 3 Communist King, 4 won
@@ -149,6 +151,12 @@ internal static partial class StoryGraphBuilder
         }
         s_HasSong.Clear();
         foreach (Song song in s_Songs.Values) s_HasSong[song] = HasSong(song);
+        s_Win = AssetDatabase.LoadAssetAtPath<ScriptedEvent>(k_Win);
+        if (s_Win == null)
+        {
+            Debug.LogError($"[Story] No Win scripted event at {k_Win}.");
+            return false;
+        }
 
         Chapter = new[] { "Story_Ch0_Tutorial", "Story_Ch1_ClergyBlues", "Story_Ch2_RoyalAffair", "Story_Ch3_CommunistKing", "Story_Ch4_Won" }
             .Select(StorylineAssets.FindOrCreate).ToArray();
@@ -601,6 +609,10 @@ internal static partial class StoryGraphBuilder
 
     private static Spec SetChapter(int chapter) =>
         Node<SetStorylineAction>(Fields(("Who", Devil), ("ToStoryline", Chapter[chapter]), ("WaitForInteraction", true)));
+
+    // The screen fades to black and the credits roll.
+    private static Spec Win() =>
+        Node<ScriptedEventAction>(Fields(("Event", s_Win), ("WaitForInteraction", true)));
 
     private static Spec State(Role who, EmotionalState emotion = EmotionalState.NoValue, DrunkLevel drunk = DrunkLevel.NoValue,
         Activity activity = Activity.NoValue)

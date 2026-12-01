@@ -76,9 +76,11 @@ internal static class RuleGraphBuilder
         foreach ((string name, object value) in spec.Fields)
         {
             if (value == null) continue;
-            // A check asset is a subclass of its field's type. SetField would store it under its own type, which the
-            // field doesn't accept.
+            // A check or scripted event asset is a subclass of its field's type. SetField would store it under its own
+            // type, which the field doesn't accept.
             if (value is PlayerCheck check) node.GetOrCreateField(name, typeof(PlayerCheck)).LocalValue.ObjectValue = check;
+            else if (value is ScriptedEvent scripted)
+                node.GetOrCreateField(name, typeof(ScriptedEvent)).LocalValue.ObjectValue = scripted;
             else node.SetField(name, value);
             assigned.Add((node, name));
         }
