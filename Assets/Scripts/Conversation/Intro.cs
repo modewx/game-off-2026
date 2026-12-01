@@ -16,7 +16,8 @@ public class Intro : MonoBehaviour
     IEnumerator Start()
     {
         ScreenFade.To(1f);
-        CharacterTime.SetState(TimeState.Frozen); // frozen, not paused: GameMix low-passes the music under it, like the pause menu
+        CharacterTime.SetState(TimeState.Frozen); // frozen, not paused: GameMix holds the pause snapshot, like the pause menu
+        GameMix.SetTheme(PlayerSounds.Get.introTheme);
         lyrics.Play(song);
         yield return new WaitWhile(() => lyrics.Playing);
         if (stars != null) stars.Die(blackSeconds);
@@ -26,6 +27,7 @@ public class Intro : MonoBehaviour
             yield return null;
         }
         CharacterTime.SetState(TimeState.Running);
+        GameMix.SetTheme(null);
         ScreenFade.To(0f, fadeSeconds);
         Destroy(gameObject);
     }

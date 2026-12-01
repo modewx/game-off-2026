@@ -9,10 +9,18 @@ public class GameMix : MonoBehaviour
     private int epoch;
     private bool pauseMenu;
     private EventInstance music, fastForward, pausedMix, fastMix;
+    private PlayerSounds.Theme musicTheme;
     private bool musicReversed;
+    private static PlayerSounds.Theme? s_Theme; // null: the main theme
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => s_Theme = null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create() => DontDestroyOnLoad(new GameObject(nameof(GameMix), typeof(GameMix)));
+
+    // the music under everything from now on, e.g. the intro's; null, or a theme with no event: back to the main theme
+    public static void SetTheme(PlayerSounds.Theme? theme) => s_Theme = theme;
 
     void Update()
     {
@@ -20,7 +28,7 @@ public class GameMix : MonoBehaviour
         bool fast = Time.timeScale > 1f;
         float speed = MusicSpeed();
         RuntimeManager.StudioSystem.setParameterByName("Speed", speed);
-        PlayTheme(sounds.mainTheme, speed < 0f);
+        PlayTheme(s_Theme is { } theme && !theme.forward.IsNull ? theme : sounds.mainTheme, speed < 0f);
         Hold(ref pausedMix, sounds.pauseSnapshot, CharacterTime.World == TimeState.Frozen); // the pause menu and Devil lines
         Hold(ref fastMix, sounds.fastForwardSnapshot, fast);
         Pause();
@@ -47,24 +55,27 @@ public class GameMix : MonoBehaviour
         return rewind > 0f ? -speed : speed;
     }
 
-    // the reverse plays while time runs back, from the mirrored spot, so the music turns around where it is
+    // the reverse plays while time runs back, from the mirrored spot, so the music turns around where it is; another
+    // theme starts from its top as the last one fades out
     private void PlayTheme(PlayerSounds.Theme theme, bool reversed)
     {
         reversed &= !theme.reverse.IsNull;
-        if (music.isValid() && reversed == musicReversed) return;
+        bool same = music.isValid() && theme.forward.Guid.Equals(musicTheme.forward.Guid);
+        if (same && reversed == musicReversed) return;
         EventReference sound = reversed ? theme.reverse : theme.forward;
         if (sound.IsNull) return;
         EventInstance next = RuntimeManager.CreateInstance(sound);
-        if (music.isValid())
+        if (same)
         {
             music.getTimelinePosition(out int at);
             next.getDescription(out EventDescription description);
             description.getLength(out int length);
             next.setTimelinePosition(Mathf.Max(0, length - at));
-            Hold(ref music, default, false);
         }
+        if (music.isValid()) Hold(ref music, default, false);
         next.start();
         music = next;
+        musicTheme = theme;
         musicReversed = reversed;
     }
 

@@ -17,6 +17,8 @@ public class PlayerSounds : ScriptableObject
     [Header("Music and snapshots")]
     [Tooltip("Loops from the first scene on, under everything. Its reverse, a copy of it on the reversed audio, plays while rewinding.")]
     public Theme mainTheme;
+    [Tooltip("Plays instead of the main theme while the intro is on. Empty: the main theme plays.")]
+    public Theme introTheme;
     [Tooltip("Held while time is frozen: the pause menu and Devil lines.")]
     public EventReference pauseSnapshot;
     [Tooltip("Held while fast forwarding.")]
