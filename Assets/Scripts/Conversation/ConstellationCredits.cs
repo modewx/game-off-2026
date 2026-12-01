@@ -20,6 +20,8 @@ public class ConstellationCredits : MonoBehaviour
     [SerializeField] float starGrowSeconds = 1f;
     [Tooltip("A star is as wide as its text's font size times this.")]
     [SerializeField] float starPerFontSize = 0.8f;
+    [Tooltip("Each star's size is also multiplied by a random value in this.")]
+    [SerializeField] Vector2 starScale = new(0.4f, 1.8f);
     [SerializeField] Color starColor = new(1f, 0.97f, 0.85f);
     [SerializeField] float twinkleSpeed = 2f;
     [Header("Authors")]
@@ -58,8 +60,10 @@ public class ConstellationCredits : MonoBehaviour
         public float font, grow = 1f, diameter;
         public Vector2 size;
         public Rect rect; // star plus grown text
+        public Vector2 starOffset, textOffset; // from rect's center
         public float starAt, textAt, typeRate, fadeAt = float.MaxValue;
         public Vector2 seed;
+        public float tilt = Random.Range(0f, 90f); // the cross looks the same every 90 degrees
         public Image star;
         public TMP_Text label;
     }
@@ -98,7 +102,7 @@ public class ConstellationCredits : MonoBehaviour
         int stars = Random.Range(starCount.x, starCount.y + 1);
         for (int i = 0; i < stars; i++)
         {
-            float diameter = Range(contributionSize) * starPerFontSize;
+            float diameter = Range(contributionSize) * starPerFontSize * Range(starScale);
             var spot = new Vector2(Random.Range(area.xMin, area.xMax), Random.Range(area.yMin, area.yMax));
             pieces.Add(new Piece { diameter = diameter, rect = new Rect(spot, Vector2.one * diameter), seed = Seed(),
                 starAt = firstStarDelay + Random.value * starSpreadSeconds });
@@ -108,7 +112,7 @@ public class ConstellationCredits : MonoBehaviour
         var shown = new List<Cluster>();
         foreach (var author in Shuffled(data.authors))
         {
-            var cluster = Arrange(author);
+            var cluster = Arrange(author, inner.size);
             t += Range(clusterDelay);
             var at = Fit(cluster, inner, shown, ref t);
             foreach (var piece in cluster.pieces) piece.rect.center += at;
@@ -122,8 +126,8 @@ public class ConstellationCredits : MonoBehaviour
         endsAt = thanksAt + fadeSeconds + thanksSeconds;
     }
 
-    // the name in the middle and its contributions around it, at their final sizes
-    private Cluster Arrange(CreditsData.Author author)
+    // the name in the middle and its contributions around it, measured at their picked font sizes, no bigger than limit
+    private Cluster Arrange(CreditsData.Author author, Vector2 limit)
     {
         var cluster = new Cluster();
         var name = Measure(author.authorName, Range(nameSize), Range(nameGrow), 100000f, Color.white);
@@ -134,23 +138,41 @@ public class ConstellationCredits : MonoBehaviour
         float radius = name.rect.size.magnitude / 2f + gap;
         foreach (var line in author.contributions)
         {
-            var piece = Measure(line, Range(contributionSize), 1f, maxLineWidth, contributionColor);
-            piece.rect.center = Around(piece.rect.size, taken, radius);
+            var piece = Measure(line, Range(contributionSize), 1f, Mathf.Min(maxLineWidth, limit.x / 2f), contributionColor);
+            piece.rect.center = Around(piece.rect.size, taken, cluster.bounds, limit, radius);
             taken.Add(piece.rect);
             cluster.pieces.Add(piece);
-            cluster.bounds = Rect.MinMaxRect(Mathf.Min(cluster.bounds.xMin, piece.rect.xMin), Mathf.Min(cluster.bounds.yMin, piece.rect.yMin),
-                Mathf.Max(cluster.bounds.xMax, piece.rect.xMax), Mathf.Max(cluster.bounds.yMax, piece.rect.yMax));
+            cluster.bounds = Union(cluster.bounds, piece.rect);
         }
         return cluster;
     }
 
-    // a free spot around the name for a star and its text of this size
-    private Vector2 Around(Vector2 size, List<Rect> taken, float radius)
+    // of the free spots on a ring round the name, one that keeps the cluster small and inside limit, the ring growing when crowded
+    private Vector2 Around(Vector2 size, List<Rect> taken, Rect bounds, Vector2 limit, float radius)
     {
-        // TODO(human): try random angles at the radius, keep the first spot Free() accepts, grow the radius when crowded
-        var last = taken[^1];
-        return new Vector2(radius + size.x / 2f, last.yMin - gap - size.y / 2f);
+        const int steps = 16;
+        float start = Random.Range(0f, Mathf.PI * 2f);
+        for (float reach = radius; ; reach += Mathf.Max(gap, 8f))
+        {
+            bool anywhere = reach > limit.magnitude; // nothing fits inside limit, so just find room
+            Vector2 best = default;
+            float smallest = float.MaxValue;
+            for (int i = 0; i < steps; i++)
+            {
+                float angle = start + i * Mathf.PI * 2f / steps;
+                var center = new Vector2(Mathf.Cos(angle) * (reach + size.x / 2f), Mathf.Sin(angle) * (reach + size.y / 2f));
+                var rect = new Rect(center - size / 2f, size);
+                var grown = Union(bounds, rect);
+                if (!Free(rect, taken) || (!anywhere && (grown.width > limit.x || grown.height > limit.y))) continue;
+                float score = grown.width * grown.height * Random.Range(1f, 1.3f);
+                if (score < smallest) (smallest, best) = (score, center);
+            }
+            if (smallest < float.MaxValue) return best;
+        }
     }
+
+    private static Rect Union(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin),
+        Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
 
     // somewhere on screen clear of the clusters still showing at t, else t waits for one of them to go
     private Vector2 Fit(Cluster cluster, Rect inner, List<Cluster> shown, ref float t)
@@ -226,23 +248,36 @@ public class ConstellationCredits : MonoBehaviour
         measure.fontSize = font;
         var size = measure.GetPreferredValues(text, width, 0f);
         var piece = new Piece { text = text, color = color, font = font, grow = grow, size = new Vector2(size.x + 1f, size.y),
-            diameter = font * grow * starPerFontSize, seed = Seed() };
-        piece.rect.size = new Vector2(piece.diameter * 1.4f + piece.size.x * grow, Mathf.Max(piece.diameter, piece.size.y * grow));
+            diameter = font * grow * starPerFontSize * Range(starScale), seed = Seed() };
+        // the star just outside a random point of the grown text's edge, the footprint wrapping both
+        var half = piece.size * grow / 2f;
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+        bool side = half.x * Mathf.Abs(way.y) < half.y * Mathf.Abs(way.x);
+        var edge = way * Mathf.Min(half.x / Mathf.Max(Mathf.Abs(way.x), 1e-4f), half.y / Mathf.Max(Mathf.Abs(way.y), 1e-4f));
+        var star = edge + (side ? new Vector2(Mathf.Sign(way.x), 0f) : new Vector2(0f, Mathf.Sign(way.y))) * (piece.diameter * 0.6f);
+        var reach = Vector2.one * piece.diameter / 2f;
+        var min = Vector2.Min(-half, star - reach);
+        var max = Vector2.Max(half, star + reach);
+        piece.rect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        piece.textOffset = -piece.rect.center;
+        piece.starOffset = star - piece.rect.center;
         return piece;
     }
 
-    // the star on the left of its footprint, the text right of it
     private void Build(Piece piece)
     {
         piece.star = new GameObject("Star", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         piece.star.transform.SetParent(transform, false);
         piece.star.sprite = shape;
         piece.star.raycastTarget = false;
-        piece.star.rectTransform.anchoredPosition = new Vector2(piece.rect.xMin + piece.diameter / 2f, piece.rect.center.y);
+        piece.star.rectTransform.anchoredPosition = piece.rect.center + piece.starOffset;
+        piece.star.rectTransform.localRotation = Quaternion.Euler(0f, 0f, piece.tilt);
         if (piece.text == null) return;
         piece.label = NewText(piece.text, piece.font, piece.color);
+        piece.label.rectTransform.pivot = Vector2.one * 0.5f;
         piece.label.rectTransform.sizeDelta = piece.size;
-        piece.label.rectTransform.anchoredPosition = new Vector2(piece.rect.xMin + piece.diameter * 1.4f, piece.rect.center.y);
+        piece.label.rectTransform.anchoredPosition = piece.rect.center + piece.textOffset;
     }
 
     private TMP_Text NewText(string text, float font, Color color)
