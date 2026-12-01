@@ -4,6 +4,9 @@
 		<property name="name">
 			<value>SFX</value>
 		</property>
+		<relationship name="masters">
+			<destination>{0b437715-965e-4249-85a1-f894fbd4498d}</destination>
+		</relationship>
 		<relationship name="mixer">
 			<destination>{f479374d-4b1a-42ff-bfc3-abdd2cb7b79e}</destination>
 		</relationship>
