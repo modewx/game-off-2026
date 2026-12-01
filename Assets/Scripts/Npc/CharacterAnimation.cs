@@ -9,6 +9,8 @@ public class CharacterAnimation : MonoBehaviour
     [SerializeField] float minTurnSpeed = 0.2f;
     [SerializeField] float minLookOffset = 0.15f;
     [SerializeField] float turnDelay = 0.25f;
+    [Tooltip("Moved farther than this in one frame: it was placed there (the Devil, a teleport), so it faces its way at once.")]
+    [SerializeField] float teleportDistance = 1f;
 
     private Animator animator;
     private CharacterTime time;
@@ -31,7 +33,7 @@ public class CharacterAnimation : MonoBehaviour
         effects = GetComponent<CharacterEffects>();
         time = System.Array.Find(GetComponentsInParent<CharacterTime>(), candidate => candidate.enabled);
         state = GetComponentInParent<InternalState>();
-        if (animator != null) animator.Play(0, 0, Random.value);
+        if (animator != null && animator.isActiveAndEnabled) animator.Play(0, 0, Random.value); // the Devil's is off
 
         body = transform.Find("Main");
         if (body != null) bodyWidth = Mathf.Abs(body.localScale.x);
@@ -49,7 +51,7 @@ public class CharacterAnimation : MonoBehaviour
 
     private void Animate(bool frozen)
     {
-        if (animator == null) return;
+        if (animator == null || !animator.isActiveAndEnabled) return; // the Devil's is off: no triggers to a stopped animator
         animator.speed = frozen ? 0f : current != null ? current.speed : 1f;
         if (frozen || state == null || animationSet == null) return;
 
@@ -101,10 +103,13 @@ public class CharacterAnimation : MonoBehaviour
         Vector3 velocity = moved / Time.deltaTime;
         bool walking = (state == null || state.data.navigationState is NavigationState.Walking or NavigationState.Running)
                        && velocity.sqrMagnitude > minTurnSpeed * minTurnSpeed;
-        bool talking = state != null && state.data.navigationState == NavigationState.Talking && Player.Transform != null;
+        bool teleported = moved.sqrMagnitude > teleportDistance * teleportDistance;
+        // the Devil follows the player, not a conversation, so wherever it's put it looks at them
+        bool watches = state != null && state.data.characterRole == Role.Devil;
+        bool talking = state != null && (watches || state.data.navigationState == NavigationState.Talking) && Player.Transform != null;
         Vector3 direction = Vector3.zero;
         if (walking) direction = velocity;
-        else if (TryGetPartners(position, out Vector3 partners)) direction = partners - position;
+        else if (!watches && TryGetPartners(position, out Vector3 partners)) direction = partners - position;
         else if (talking) direction = Player.Transform.position - position;
 
         Camera camera = Camera.main;
@@ -113,12 +118,13 @@ public class CharacterAnimation : MonoBehaviour
         if (clear && Mathf.Sign(side) != facing)
         {
             wantedFor += Time.deltaTime;
-            if (walking || wantedFor >= turnDelay) facing = Mathf.Sign(side);
+            if (walking || teleported || wantedFor >= turnDelay) facing = Mathf.Sign(side);
         }
         else wantedFor = 0f;
 
+        // mirrored by scale, not turned: Main stays at 180, the side the shader's normals (0, 0, NormalSign) light
         float target = artFacesRight ? facing : -facing;
-        flip = Mathf.MoveTowards(flip, target, Time.deltaTime * 2f / turnSeconds);
+        flip = teleported ? target : Mathf.MoveTowards(flip, target, Time.deltaTime * 2f / turnSeconds);
         Vector3 scale = body.localScale;
         scale.x = bodyWidth * flip;
         body.localScale = scale;

@@ -20,6 +20,8 @@ public class SongLyrics : MonoBehaviour
     [Header("Sparkles")]
     [Tooltip("Empty: a plain diamond.")]
     [SerializeField] UnityEngine.Sprite sparkleSprite;
+    [Tooltip("Empty: UI/Default, hidden behind walls like the scene.")]
+    [SerializeField] Material sparkleMaterial;
     [SerializeField] Color sparkleColor = new(1f, 0.97f, 0.75f);
     [SerializeField] int sparkleCount = 10;
     [SerializeField] float sparkleSize = 26f;
@@ -89,6 +91,7 @@ public class SongLyrics : MonoBehaviour
         var sparkle = new GameObject("Sparkle", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         sparkle.transform.SetParent(label.transform, false);
         sparkle.sprite = sparkleSprite;
+        sparkle.material = sparkleMaterial;
         sparkle.color = sparkleColor;
         sparkle.raycastTarget = false;
         sparkle.rectTransform.sizeDelta = Vector2.one * sparkleSize;

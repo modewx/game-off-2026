@@ -1,3 +1,5 @@
+using FMOD.Studio;
+using FMODUnity;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -19,6 +21,7 @@ public class PlayerFall : MonoBehaviour
     private bool airborne;
     private float highest;
     private bool stunned;
+    private EventInstance fallSound; // the impact, then a loop held while stunned
 
     void Start()
     {
@@ -35,9 +38,11 @@ public class PlayerFall : MonoBehaviour
         if (CharacterTime.World == TimeState.Rewinding)
         {
             airborne = false;
+            StopFallSound();
             return;
         }
         if (Stunned != stunned) Stun(Stunned);
+        if (!Stunned) StopFallSound();
 
         bool nowGrounded = controller.isGrounded;
         float y = transform.position.y;
@@ -63,6 +68,27 @@ public class PlayerFall : MonoBehaviour
         if (runner != null) runner.state.landedAt = Rewind.Now;
         Stun(true);
         if (effects != null) effects.Fall(stunSeconds);
+        PlayFallSound();
+    }
+
+    void OnDisable() => StopFallSound();
+
+    // only on a landing, so a rewind ending inside a stun doesn't fall again; not through Sfx, its loop is held here
+    private void PlayFallSound()
+    {
+        StopFallSound();
+        if (PlayerSounds.Get.highFall.IsNull) return;
+        fallSound = RuntimeManager.CreateInstance(PlayerSounds.Get.highFall);
+        RuntimeManager.AttachInstanceToGameObject(fallSound, gameObject);
+        fallSound.start();
+    }
+
+    private void StopFallSound()
+    {
+        if (!fallSound.isValid()) return;
+        fallSound.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);
+        fallSound.release();
+        fallSound.clearHandle();
     }
 
     // also when a rewind ends inside or outside a stun

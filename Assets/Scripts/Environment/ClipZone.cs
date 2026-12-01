@@ -34,6 +34,8 @@ public class ClipZone : MonoBehaviour
     private Transform player;
     private float current;
     private MaterialPropertyBlock block;
+    // created on first use: a recompile during play mode resets fields without running Awake again
+    private MaterialPropertyBlock Block => block ??= new MaterialPropertyBlock();
 
     // Called when the component is added or reset: start with a gradient along the box's Z.
     void Reset()
@@ -49,7 +51,6 @@ public class ClipZone : MonoBehaviour
         box = GetComponent<BoxCollider>();
         box.isTrigger = true;
         if (targets.Count == 0) GetComponentsInChildren(targets);
-        block = new MaterialPropertyBlock();
     }
 
     void Start()
@@ -84,15 +85,17 @@ public class ClipZone : MonoBehaviour
         float target = PlayerInside() ? Gradient(player.position) : 0f;
         float next = speed > 0f ? Mathf.MoveTowards(current, target, speed * Time.deltaTime) : target;
         if (Mathf.Approximately(next, current)) return;
-        if ((next > 0f) != (current > 0f)) Debug.Log($"[Clip] {name} {(next > 0f ? "fading" : "clear")}: {targets.Count} renderers, {clippables.Count} npcs");
+        // crossing 0 swaps the renderers between their opaque and fade materials
+        bool swap = (next > 0f) != (current > 0f);
+        if (swap) Debug.Log($"[Clip] {name} {(next > 0f ? "fading" : "clear")}: {targets.Count} renderers, {clippables.Count} npcs");
         current = next;
-        Apply(current);
+        Apply(current, swap);
     }
 
     void OnDisable()
     {
         current = 0f;
-        if (block != null) Apply(0f);
+        Apply(0f, true);
     }
 
     // used by ClipGatherer; returns false when the renderer was already a target
@@ -100,13 +103,13 @@ public class ClipZone : MonoBehaviour
     {
         if (r == null || targets.Contains(r)) return false;
         targets.Add(r);
-        Apply(r, current);
+        Apply(r, current, current > 0f);
         return true;
     }
 
     public void Remove(Renderer r)
     {
-        if (targets.Remove(r) && r != null) Apply(r, 0f);
+        if (targets.Remove(r)) Apply(r, 0f, true);
     }
 
     // characters keep their own sprites in sync, the zone only writes their value
@@ -126,19 +129,20 @@ public class ClipZone : MonoBehaviour
         c.clip = 0f;
     }
 
-    void Apply(float value)
+    void Apply(float value, bool swap)
     {
-        foreach (var r in targets) Apply(r, value);
+        foreach (var r in targets) Apply(r, value, swap);
         foreach (var c in clippables) if (c != null) c.clip = value;
     }
 
-    void Apply(Renderer r, float value)
+    void Apply(Renderer r, float value, bool swap)
     {
         if (r == null) return;
+        if (swap) ClipMaterials.Use(r, value > 0f);
         // Read the block first so other per-renderer overrides are kept.
-        r.GetPropertyBlock(block);
-        block.SetFloat(ClipId, value);
-        r.SetPropertyBlock(block);
+        r.GetPropertyBlock(Block);
+        Block.SetFloat(ClipId, value);
+        r.SetPropertyBlock(Block);
     }
 
     void OnDrawGizmosSelected()

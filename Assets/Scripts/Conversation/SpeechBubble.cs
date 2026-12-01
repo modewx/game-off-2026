@@ -285,12 +285,14 @@ public class SpeechBubble : MonoBehaviour
         fill.sizeDelta = Vector2.zero;
     }
 
-    private static Image NewImage(string name, Transform parent, Color color)
+    // shares the background's material, so these draw the same way it does (e.g. over the scene)
+    private Image NewImage(string name, Transform parent, Color color)
     {
         var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         image.transform.SetParent(parent, false);
         image.color = color;
         image.raycastTarget = false;
+        image.material = background.material;
         return image;
     }
 

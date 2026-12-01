@@ -70,7 +70,7 @@ MonoBehaviour:
   m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f296ce18a57f2da499f0022c9c901113, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 9a8bf6d443de46828fc672991703b084, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: bd90296862e14d2290f1a308346e97d0, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -342,6 +342,7 @@ MonoBehaviour:
   titleSize: 0.7
   titleColor: {r: 1, g: 0.85, b: 0.45, a: 1}
   sparkleSprite: {fileID: 0}
+  sparkleMaterial: {fileID: 2100000, guid: aef0c36ab4fc45a2abb6567e13572187, type: 2}
   sparkleColor: {r: 1, g: 0.97, b: 0.75, a: 1}
   sparkleCount: 10
   sparkleSize: 26

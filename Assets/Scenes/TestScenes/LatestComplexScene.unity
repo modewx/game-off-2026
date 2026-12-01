@@ -3571,6 +3571,7 @@ GameObject:
   - component: {fileID: 677179649}
   - component: {fileID: 677179652}
   - component: {fileID: 677179653}
+  - component: {fileID: 677179654}
   m_Layer: 0
   m_Name: 2DCharacter_Renderer
   m_TagString: Untagged
@@ -3642,6 +3643,25 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &677179654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677179647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e77aa4ac058848149804916b3f57697f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimation
+  animationSet: {fileID: 0}
+  artFacesRight: 1
+  turnSeconds: 0.15
+  minTurnSpeed: 0.2
+  minLookOffset: 0.15
+  turnDelay: 0.25
+  teleportDistance: 1
 --- !u!114 &677179652
 MonoBehaviour:
   m_ObjectHideFlags: 0
