@@ -63,8 +63,8 @@
 	<object class="MarkerTrack" id="{5155f766-7c45-43d8-8774-bda0bb648e32}" />
 	<object class="GroupTrack" id="{54abb64d-8c51-41c8-8c15-1805e08fb384}">
 		<relationship name="modules">
-			<destination>{9c141462-1f86-400e-8343-31792304514b}</destination>
-			<destination>{c49b6ad3-ab95-40ef-87d0-916e0e49d6fa}</destination>
+			<destination>{f8a1cd56-8632-4be5-b9fb-93afe3c3a4ea}</destination>
+			<destination>{d9e41a16-d409-4bb1-aeb9-52ceec32237d}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{22c3af0d-b34d-4f4b-ad43-d29af48c1400}</destination>
@@ -77,8 +77,8 @@
 	</object>
 	<object class="ParameterProxy" id="{df25c8fa-71e3-4279-ab80-f8ceb43ce6f1}">
 		<relationship name="modules">
-			<destination>{9c141462-1f86-400e-8343-31792304514b}</destination>
-			<destination>{c49b6ad3-ab95-40ef-87d0-916e0e49d6fa}</destination>
+			<destination>{f8a1cd56-8632-4be5-b9fb-93afe3c3a4ea}</destination>
+			<destination>{d9e41a16-d409-4bb1-aeb9-52ceec32237d}</destination>
 		</relationship>
 		<relationship name="preset">
 			<destination>{34b14b35-5e9b-496c-9e51-2ae9f97e3c96}</destination>
@@ -104,17 +104,17 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{1e6f4f27-9e5a-4482-b111-9a96a3829a30}" />
-	<object class="SingleSound" id="{9c141462-1f86-400e-8343-31792304514b}">
-		<relationship name="audioFile">
-			<destination>{bf258448-1a9a-4f66-b25d-cd34823b9c54}</destination>
-		</relationship>
-	</object>
-	<object class="SingleSound" id="{c49b6ad3-ab95-40ef-87d0-916e0e49d6fa}">
+	<object class="SingleSound" id="{f8a1cd56-8632-4be5-b9fb-93afe3c3a4ea}">
 		<property name="start">
 			<value>1</value>
 		</property>
 		<relationship name="audioFile">
-			<destination>{66808a19-2ec8-458d-8508-46628f20799b}</destination>
+			<destination>{393bdbc2-62d5-4c01-a164-a38ecf507038}</destination>
+		</relationship>
+	</object>
+	<object class="SingleSound" id="{d9e41a16-d409-4bb1-aeb9-52ceec32237d}">
+		<relationship name="audioFile">
+			<destination>{fe2aab16-8462-40e5-a601-69f4fe571fbf}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{22c3af0d-b34d-4f4b-ad43-d29af48c1400}">
