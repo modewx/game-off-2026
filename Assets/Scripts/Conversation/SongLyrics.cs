@@ -39,7 +39,6 @@ public class SongLyrics : MonoBehaviour
         typewriter.onTextShowed.AddListener(() => typedAt = Time.unscaledTime);
         sparkles = new RectTransform[sparkleCount];
         for (int i = 0; i < sparkleCount; i++) sparkles[i] = NewSparkle();
-        DrawOnTop.Apply(gameObject);
     }
 
     // the poem grows up from bottom

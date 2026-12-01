@@ -13,7 +13,6 @@ public class KeyPrompt : MonoBehaviour
         if (prefab != null)
         {
             var made = Instantiate(prefab);
-            DrawOnTop.Apply(made.gameObject);
             made.gameObject.SetActive(false);
             return made;
         }
@@ -26,7 +25,6 @@ public class KeyPrompt : MonoBehaviour
         label.color = color;
         label.alignment = TextAlignmentOptions.Bottom;
         label.rectTransform.pivot = new Vector2(0.5f, 0f);
-        DrawOnTop.Apply(prompt.gameObject);
         prompt.gameObject.SetActive(false);
         return prompt;
     }
