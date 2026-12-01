@@ -52,7 +52,7 @@ internal static partial class StoryGraphBuilder
             new[] { "DS2-1", "DS2-S1", "DS2-S2", "DS2-S3", "DS2-2" }, SetChapter(2), Restart());
 
         // Chapter 2, Royal Affair
-        Moment(P3, P5, "DS3", If(InChapter(2), Yes(Queen, Confessed)), new[] { "DS3-1", "DS3-2", "DS3-J" });
+        Moment(P3, End, "DS3", If(InChapter(2), Yes(Queen, Confessed)), new[] { "DS3-1", "DS3-2", "DS3-J" });
         Ending("2", P5, End, If(InChapter(2), Yes(Queen, Confessed), No(Knight, DeathAnnounced)), null,
             If(InChapter(2), Yes(Knight, DeathAnnounced)), ByKing, 7f, Queen, SawDeath);
         Moment(P5, End, "DS4", If(InChapter(2), Yes(Knight, DeathAnnounced)),
@@ -188,13 +188,14 @@ internal static partial class StoryGraphBuilder
 
         // Chapters 2 and 3: Forgiveness+ at the boast, the lovers at seven, and in chapter 3 the door at eight.
         Remind(P1, P2, If(InChapter(2), dayStart), "H201-1");
-        Remind(P1, P3, Later(Yes(Commander, Distracted), No(Queen, Confessed)), "H202-1");
-        Remind(P3, P4, Later(Yes(Commander, Distracted), No(Queen, Confessed)), "H204-1");
+        // "Confessing" is set as soon as the song lands, and the confession counts from then on, listened to or not.
+        Remind(P1, P3, Later(Yes(Commander, Distracted), No(Queen, Confessing)), "H202-1");
+        Remind(P3, P4, Later(Yes(Commander, Distracted), No(Queen, Confessing)), "H204-1");
         Remind(P3, P4, Later(No(Commander, Distracted), NotHeard(Commander, Forgiveness), No(Queen, Confessed)), "H205-1");
         Tip(P1, End, If(InChapter(3), Yes(Devil, PlotKnown)), "H301-1");
-        Remind(P4, P5, If(InChapter(3), Yes(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)), "H302-1");
-        Remind(P4, P5, If(InChapter(3), No(Queen, Confessed), NotHeard(Inquisitor, OnYourSide)), "H303-1");
-        Remind(P4, End, If(InChapter(3), Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide)), "H304-1");
+        Remind(P4, P5, If(InChapter(3), Yes(Queen, Confessing), NotHeard(Inquisitor, OnYourSide)), "H302-1");
+        Remind(P4, P5, If(InChapter(3), No(Queen, Confessing), NotHeard(Inquisitor, OnYourSide)), "H303-1");
+        Remind(P4, End, If(InChapter(3), Yes(Queen, Confessing), Heard(Inquisitor, OnYourSide)), "H304-1");
     }
 
     // The Devil standing at the spot: an entry to put beside a scene, under the conditions the two share.

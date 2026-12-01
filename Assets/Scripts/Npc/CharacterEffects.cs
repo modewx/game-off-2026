@@ -339,7 +339,10 @@ public class CharacterEffects : MonoBehaviour
             smokeSeed = Random.value * Mathf.PI * 2f;
         }
         if (visible) smokeAnchor = Root.position;
-        bool shown = visible && !(smokeTime >= 0f && smokeTime < revealDelay);
+        // Only the Devil comes out of smoke. Smoke doesn't run anyone else's smoke time, so waiting for it would keep a
+        // character hidden once for good.
+        bool smoking = state.data.characterRole == Role.Devil && smokeTime >= 0f && smokeTime < revealDelay;
+        bool shown = visible && !smoking;
         if (body.gameObject.activeSelf != shown) body.gameObject.SetActive(shown);
     }
 
