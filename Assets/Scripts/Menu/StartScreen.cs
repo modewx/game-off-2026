@@ -1,44 +1,49 @@
+using System.Collections;
 using FMODUnity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
-// shows the title art until a key is pressed, then loads the game. waits for FMOD's banks first (they download on the
-// web), so the game scene's emitters find their events, and the key press is the gesture browsers want before audio
-[RequireComponent(typeof(Camera))]
+// the title art over the frozen game until a key is pressed, then it fades out and the intro starts. waits for FMOD's
+// banks first (they download on the web) so the intro theme plays, and the key press is the gesture browsers want
+// before audio. turn it off in the scene to go straight to the intro
 public class StartScreen : MonoBehaviour
 {
-    [SerializeField] string gameScene = "StoryComplexScene";
-    [SerializeField] SpriteRenderer art;
+    [SerializeField] CanvasGroup group;
     [SerializeField] TMP_Text prompt;
     [SerializeField] float pulseSpeed = 1.2f;
+    [SerializeField] float fadeSeconds = 1f;
 
-    private Camera cam;
-    private Bounds bounds;
-    private AsyncOperation loading;
+    private static StartScreen instance;
+
+    public static bool Showing => instance != null;
 
     private static bool Pressed => Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame
         || Gamepad.current != null && (Gamepad.current.startButton.wasPressedThisFrame || Gamepad.current.buttonSouth.wasPressedThisFrame);
 
-    void Start()
-    {
-        cam = GetComponent<Camera>();
-        bounds = art.bounds;
-    }
+    void Awake() => instance = this;
 
-    void Update()
+    IEnumerator Start()
     {
-        Fit();
-        bool ready = RuntimeManager.HaveAllBanksLoaded;
-        prompt.alpha = loading != null ? 1f : ready ? Mathf.Lerp(0.25f, 1f, Mathf.PingPong(Time.time * pulseSpeed, 1f)) : 0f;
-        if (ready && loading == null && Pressed) loading = SceneManager.LoadSceneAsync(gameScene);
-    }
-
-    // TODO(human): size the camera so the art suits any screen aspect (the web build can be 16:9, 4:3 or free)
-    private void Fit()
-    {
-        cam.transform.position = new Vector3(bounds.center.x, bounds.center.y, cam.transform.position.z);
-        cam.orthographicSize = bounds.extents.y;
+        ScreenFade.To(1f); // so it fades out to black, where the intro begins
+        CharacterTime.SetState(TimeState.Frozen);
+        while (!RuntimeManager.HaveAllBanksLoaded || !Pressed)
+        {
+            prompt.alpha = RuntimeManager.HaveAllBanksLoaded ? Mathf.Lerp(0.25f, 1f, Mathf.PingPong(Time.unscaledTime * pulseSpeed, 1f)) : 0f;
+            yield return null;
+        }
+        prompt.alpha = 1f;
+        for (float t = 0f; t < fadeSeconds; t += Time.unscaledDeltaTime)
+        {
+            group.alpha = 1f - t / fadeSeconds;
+            yield return null;
+        }
+        // the intro unfreezes the game; without one it's left to us
+        if (FindAnyObjectByType<Intro>() == null)
+        {
+            CharacterTime.SetState(TimeState.Running);
+            ScreenFade.To(0f, fadeSeconds);
+        }
+        Destroy(gameObject);
     }
 }

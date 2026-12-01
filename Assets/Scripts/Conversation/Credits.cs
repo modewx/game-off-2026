@@ -5,13 +5,12 @@ using UnityEngine.SceneManagement;
 
 public class Credits : MonoBehaviour
 {
-    [SerializeField] SongLyrics lyrics;
-    [SerializeField] Song song;
-    [SerializeField] StarField stars;
+    [SerializeField] ConstellationCredits sky;
     [SerializeField] CanvasGroup group;
     [SerializeField] float blackSeconds = 1.5f;
+    [Tooltip("The fade out once the sky is done.")]
     [SerializeField] float starSeconds = 2.5f;
-    [SerializeField] string nextScene = "StartScreen";
+    [SerializeField] string nextScene = "StoryComplexScene"; // back to its start screen
 
     private static Credits instance;
     private bool rolling;
@@ -33,10 +32,8 @@ public class Credits : MonoBehaviour
         CharacterTime.SetState(TimeState.Paused);
         ScreenFade.To(1f, blackSeconds);
         yield return new WaitForSecondsRealtime(blackSeconds);
-        stars.gameObject.SetActive(true);
-        lyrics.Play(song);
-        yield return new WaitWhile(() => lyrics.Playing && !Skipped);
-        stars.Die(starSeconds);
+        sky.Play();
+        yield return new WaitWhile(() => sky.Playing && !Skipped);
         for (float t = 0f; t < starSeconds; t += Time.unscaledDeltaTime)
         {
             group.alpha = 1f - t / starSeconds;

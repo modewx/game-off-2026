@@ -81,7 +81,7 @@ public class StarField : MonoBehaviour
 
     private static float Wrap(float place) => Mathf.Repeat(place + 0.03f, 1.06f) - 0.03f;
 
-    private static UnityEngine.Sprite Shape(int pixels)
+    public static UnityEngine.Sprite Shape(int pixels)
     {
         var texture = new Texture2D(pixels, pixels, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         for (int y = 0; y < pixels; y++)

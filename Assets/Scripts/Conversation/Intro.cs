@@ -15,9 +15,10 @@ public class Intro : MonoBehaviour
 
     IEnumerator Start()
     {
+        GameMix.SetTheme(PlayerSounds.Get.introTheme); // before the wait, so the start screen's silence ends on it
+        yield return new WaitWhile(() => StartScreen.Showing);
         ScreenFade.To(1f);
         CharacterTime.SetState(TimeState.Frozen); // frozen, not paused: GameMix holds the pause snapshot, like the pause menu
-        GameMix.SetTheme(PlayerSounds.Get.introTheme);
         lyrics.Play(song);
         yield return new WaitWhile(() => lyrics.Playing);
         if (stars != null) stars.Die(blackSeconds);

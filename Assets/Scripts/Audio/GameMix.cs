@@ -28,7 +28,8 @@ public class GameMix : MonoBehaviour
         bool fast = Time.timeScale > 1f;
         float speed = MusicSpeed();
         RuntimeManager.StudioSystem.setParameterByName("Speed", speed);
-        PlayTheme(s_Theme is { } theme && !theme.forward.IsNull ? theme : sounds.mainTheme, speed < 0f);
+        if (StartScreen.Showing) Hold(ref music, default, false); // the start screen is silent
+        else PlayTheme(s_Theme is { } theme && !theme.forward.IsNull ? theme : sounds.mainTheme, speed < 0f);
         Hold(ref pausedMix, sounds.pauseSnapshot, CharacterTime.World == TimeState.Frozen); // the pause menu and Devil lines
         Hold(ref fastMix, sounds.fastForwardSnapshot, fast);
         Pause();
