@@ -16,6 +16,9 @@ public class ClipZone : MonoBehaviour
     [Tooltip("Renderers whose _Clip is driven by this zone. Leave empty to use every renderer under this object.")]
     [SerializeField] List<Renderer> targets = new List<Renderer>();
 
+    [Tooltip("Characters driven by this zone. Filled at runtime by a ClipGatherer while they are inside it.")]
+    [SerializeField] List<Clippable> clippables = new List<Clippable>();
+
     [Tooltip("Where the clip is 1, as an offset from this object's origin in its local space.")]
     [FormerlySerializedAs("fullPoint")]
     [SerializeField] Vector3 fullyClippedPoint = Vector3.zero;
@@ -81,6 +84,7 @@ public class ClipZone : MonoBehaviour
         float target = PlayerInside() ? Gradient(player.position) : 0f;
         float next = speed > 0f ? Mathf.MoveTowards(current, target, speed * Time.deltaTime) : target;
         if (Mathf.Approximately(next, current)) return;
+        if ((next > 0f) != (current > 0f)) Debug.Log($"[Clip] {name} {(next > 0f ? "fading" : "clear")}: {targets.Count} renderers, {clippables.Count} npcs");
         current = next;
         Apply(current);
     }
@@ -91,16 +95,50 @@ public class ClipZone : MonoBehaviour
         if (block != null) Apply(0f);
     }
 
+    // used by ClipGatherer; returns false when the renderer was already a target
+    public bool Add(Renderer r)
+    {
+        if (r == null || targets.Contains(r)) return false;
+        targets.Add(r);
+        Apply(r, current);
+        return true;
+    }
+
+    public void Remove(Renderer r)
+    {
+        if (targets.Remove(r) && r != null) Apply(r, 0f);
+    }
+
+    // characters keep their own sprites in sync, the zone only writes their value
+    public bool Add(Clippable c)
+    {
+        if (c == null || clippables.Contains(c)) return false;
+        Debug.Log($"[Clip] {name} + {c.name} at {current:0.00}");
+        clippables.Add(c);
+        c.clip = current;
+        return true;
+    }
+
+    public void Remove(Clippable c)
+    {
+        if (!clippables.Remove(c) || c == null) return;
+        Debug.Log($"[Clip] {name} - {c.name}");
+        c.clip = 0f;
+    }
+
     void Apply(float value)
     {
-        foreach (var r in targets)
-        {
-            if (r == null) continue;
-            // Read the block first so other per-renderer overrides are kept.
-            r.GetPropertyBlock(block);
-            block.SetFloat(ClipId, value);
-            r.SetPropertyBlock(block);
-        }
+        foreach (var r in targets) Apply(r, value);
+        foreach (var c in clippables) if (c != null) c.clip = value;
+    }
+
+    void Apply(Renderer r, float value)
+    {
+        if (r == null) return;
+        // Read the block first so other per-renderer overrides are kept.
+        r.GetPropertyBlock(block);
+        block.SetFloat(ClipId, value);
+        r.SetPropertyBlock(block);
     }
 
     void OnDrawGizmosSelected()

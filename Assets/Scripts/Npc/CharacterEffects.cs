@@ -237,8 +237,8 @@ public class CharacterEffects : MonoBehaviour
     void Update()
     {
         NoticeSong();
-        // a Devil line freezes the jester too, and it still has to sing
-        if (time != null && time.state == TimeState.Frozen && !OnStage) return;
+        // a Devil line freezes everyone else, but the jester still sings and its listeners still react to the song
+        if (time != null && time.state == TimeState.Frozen && !OnStage && !Reacting) return;
 
         MakeVisible();
         Smoke();
@@ -614,10 +614,11 @@ public class CharacterEffects : MonoBehaviour
         }
     }
 
+    private bool Reacting => state != null && state.data.songReaction != SongReaction.None && shineTime < shineSeconds;
+
     private float Shine()
     {
-        bool reacting = state != null && state.data.songReaction != SongReaction.None && shineTime < shineSeconds;
-        if (!reacting)
+        if (!Reacting)
         {
             if (shining) StopShining();
             return 1f;

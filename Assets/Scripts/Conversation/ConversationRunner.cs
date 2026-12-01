@@ -43,6 +43,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
     private bool took;                    // a song or journal bubble was taken in this step
     private ConversationLine? reply;      // the CanReply line the song menu is open for
     private bool lineShown;               // one line sound per frame, however many speakers show a line
+    private HashSet<Role> spoke = new(), lastSpoke = new(); // this frame's and the latest lines' speakers: a grunt each until someone else talks
     private readonly Dictionary<Transform, SpeechBubble> bubbles = new();
     private readonly Dictionary<SpeechBubble, float> bubbleShownAt = new(); // which line each bubble shows, by when it began
     private readonly Track<TalkState> m_Talks = new();
@@ -74,6 +75,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
             if (!rewinding) Tick();
             if (lineShown) Sfx.Play(PlayerSounds.Get.convNextLine, transform.position);
             lineShown = false;
+            GreetNewSpeakers();
             if (Listening) // the tick may have ended it
             {
                 ShowBubbles();
@@ -157,6 +159,8 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         hidden = speakers.FindAll(npc => !npc.gameObject.activeSelf);
         SetMuted(speakers, true);
         listeningTo = conversation;
+        spoke.Clear();
+        lastSpoke.Clear();
         next = 0;
         NextStep();
         Sfx.Play(PlayerSounds.Get.convStart, transform.position);
@@ -299,6 +303,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
     private void End()
     {
         Conversation finished = listeningTo;
+        foreach (Role role in lastSpoke) VoiceOf(role)?.Farewell();
         Leave();
         foreach (var npc in speakers)
             if (npc.TryGetComponent(out InternalState talking)) talking.EndInteraction();
@@ -463,6 +468,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         shown.Add(turn.at[turn.index]);
         turn.shownAt = Rewind.Now;
         lineShown |= step > 0 || turn.index > 0; // the first lines come with Conv Start
+        spoke.Add(turn.Current.speaker);
         if (!IsAbsorbable(turn.Current) && turn.Current.type != BubbleType.CanReply) return;
         SeenBubble seen = seenIn;
         seen.type = turn.Current.type;
@@ -470,6 +476,17 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         seen.key = PlayerProgress.KeyOf(turn.Current);
         state = state.Saw(seen);
     }
+
+    private void GreetNewSpeakers()
+    {
+        if (spoke.Count == 0) return;
+        foreach (Role role in spoke)
+            if (!lastSpoke.Contains(role)) VoiceOf(role)?.Greet();
+        (lastSpoke, spoke) = (spoke, lastSpoke);
+        spoke.Clear();
+    }
+
+    private CharacterVoice VoiceOf(Role role) => CharacterVoice.Of(speakers.Find(npc => npc.role == role));
 
     private float LineSeconds(ConversationLine line) =>
         line.type == BubbleType.CanReply ? replySeconds : line.seconds > 0f ? line.seconds : listeningTo.secondsSpeaking;
@@ -683,6 +700,8 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         took = s.took;
         shown = new List<int>(s.shown);
         reply = null;
+        spoke.Clear();
+        lastSpoke = turns.FindAll(t => !t.Waiting).Select(t => t.Current.speaker).ToHashSet(); // so landing here doesn't grunt again
         SetMuted(speakers, true);
     }
 

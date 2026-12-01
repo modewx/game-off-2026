@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: MAT_blocking
-  m_Shader: {fileID: -6465566751694194690, guid: 38349649bda7a5145b764f21ce7d00cb, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: 76998036bc26498b87a40fd9bd0c550b, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -105,6 +105,7 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _Alpha: 1
     - _AlphaClip: 0
+    - _AlphaMin: 0.5
     - _AlphaToMask: 0
     - _Blend: 3
     - _BlendModePreserveSpecular: 1
@@ -142,7 +143,7 @@ Material:
     - _ZWrite: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 0.7529412}
+    - _Color: {r: 1, g: 1, b: 1, a: 0.5019608}
     - _EmissionColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

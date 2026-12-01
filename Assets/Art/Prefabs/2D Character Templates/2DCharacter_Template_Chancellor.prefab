@@ -88,6 +88,46 @@ PrefabInstance:
       propertyPath: m_Name
       value: 2DCharacter_Template_Chancellor
       objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data1
+      value: -1347443971
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data2
+      value: 1310033475
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data3
+      value: 588707237
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Guid.Data4
+      value: 1348143564
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convStart.Path
+      value: event:/SFX/Characters/Conv Grunts/Chancellor Conv Start
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data1
+      value: 1367959619
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data2
+      value: 1202234791
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data3
+      value: -619396463
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Guid.Data4
+      value: 1228646720
+      objectReference: {fileID: 0}
+    - target: {fileID: 6402189375518842211, guid: e80c9c3e0e43dab42a6bab8289c89043, type: 3}
+      propertyPath: convEnd.Path
+      value: event:/SFX/Characters/Conv Grunts/Chancellor Conv End
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

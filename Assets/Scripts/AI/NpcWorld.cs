@@ -74,6 +74,7 @@ public class NpcWorld : MonoBehaviour
         Assert.IsTrue(m_mainCharacter != null, "No GameObject named `Main Character` in scene with maincharacter");
         MainCharacterInitialPos = m_mainCharacter.transform.position;
         if (!m_mainCharacter.TryGetComponent(out Rewind _)) m_mainCharacter.AddComponent<Rewind>();
+        if (!m_mainCharacter.TryGetComponent(out Forward _)) m_mainCharacter.AddComponent<Forward>();
         Debug.Log($"---- NpcWorld[Awake]: maincharpos {MainCharacterInitialPos}");
         // Deactivated NPCs are left out; one with a graph registers when its Schedule Entries start.
         foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Exclude)) Register(npc);
