@@ -28,7 +28,8 @@ public class PlayerSounds : ScriptableObject
 
     public static PlayerSounds Get => s_Get != null ? s_Get : s_Get = Resources.Load<PlayerSounds>("Audio/PlayerSounds") ?? CreateInstance<PlayerSounds>();
 
-    // music whose pitch follows the global Speed: forward on 1..2, reverse on -1..-2, the same length
+    // music whose pitch follows the global Speed: forward on 1..2, reverse on -1..-2. the reverse is the forward's loop
+    // backwards, so spots mirror around its length; the forward can run longer, with the tail its loop crossfades with
     [System.Serializable]
     public struct Theme
     {

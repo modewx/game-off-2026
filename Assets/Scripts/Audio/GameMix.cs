@@ -11,6 +11,7 @@ public class GameMix : MonoBehaviour
     private EventInstance music, fastForward, pausedMix, fastMix;
     private PlayerSounds.Theme musicTheme;
     private bool musicReversed;
+    private bool musicPlayed; // seen playing, so stopped means it ran out, not that it's still starting
     private static PlayerSounds.Theme? s_Theme; // null: the main theme
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -57,20 +58,25 @@ public class GameMix : MonoBehaviour
     }
 
     // the reverse plays while time runs back, from the mirrored spot, so the music turns around where it is; another
-    // theme starts from its top as the last one fades out
+    // theme starts from its top as the last one fades out, and so does one that ran off its end
     private void PlayTheme(PlayerSounds.Theme theme, bool reversed)
     {
         reversed &= !theme.reverse.IsNull;
-        bool same = music.isValid() && theme.forward.Guid.Equals(musicTheme.forward.Guid);
+        PLAYBACK_STATE state = PLAYBACK_STATE.STOPPED;
+        if (music.isValid()) music.getPlaybackState(out state);
+        if (state == PLAYBACK_STATE.PLAYING) musicPlayed = true;
+        bool ended = musicPlayed && state == PLAYBACK_STATE.STOPPED; // e.g. let go past its loop: it never comes back by itself
+        bool same = music.isValid() && !ended && theme.forward.Guid.Equals(musicTheme.forward.Guid);
         if (same && reversed == musicReversed) return;
         EventReference sound = reversed ? theme.reverse : theme.forward;
         if (sound.IsNull) return;
         EventInstance next = RuntimeManager.CreateInstance(sound);
         if (same)
         {
+            // mirrored around the reverse's length both ways: it's the forward's loop backwards, while the forward runs
+            // on past its loop (the tail the loop crossfades with), so its own length would land past the loop
             music.getTimelinePosition(out int at);
-            next.getDescription(out EventDescription description);
-            description.getLength(out int length);
+            RuntimeManager.GetEventDescription(theme.reverse).getLength(out int length);
             next.setTimelinePosition(Mathf.Max(0, length - at));
         }
         if (music.isValid()) Hold(ref music, default, false);
@@ -78,6 +84,7 @@ public class GameMix : MonoBehaviour
         music = next;
         musicTheme = theme;
         musicReversed = reversed;
+        musicPlayed = false;
     }
 
     // starts it when on, stops it with its fade or release when not; never through Sfx, so a rewind can't replay it

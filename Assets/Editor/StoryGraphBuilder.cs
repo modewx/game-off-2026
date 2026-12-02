@@ -79,7 +79,7 @@ internal static partial class StoryGraphBuilder
     // ---------------------------------------------------------------- data and assets
 
     [Serializable] private class Data { public List<Line> lines = new(); public List<SongText> songs = new(); }
-    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where; }
+    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where; public bool simultaneousWithPrevious; public float seconds; }
     [Serializable] private class SongText { public string id, title, lyrics; }
 
     private static readonly Dictionary<string, Line> s_Lines = new();
@@ -452,7 +452,8 @@ internal static partial class StoryGraphBuilder
             : line.bubble == "Devil" ? BubbleType.Devil : BubbleType.Basic;
         string journal = type == BubbleType.Journal ? JournalNote(line) : null;
         if (speaker == Devil && type != BubbleType.Song)
-            return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal)));
+            return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal),
+                ("LengthSeconds", line.seconds), ("SimultaneousWithPrevious", line.simultaneousWithPrevious)));
         if (type == BubbleType.Devil) type = BubbleType.Basic;
 
         Song song = null;
@@ -461,10 +462,11 @@ internal static partial class StoryGraphBuilder
             string title = (line.reward ?? "").Replace("Gets:", "").Trim();
             if (!s_Songs.TryGetValue(title, out song)) Debug.LogError($"[Story] {line.id} is a Song line but \"{line.reward}\" names no song.");
         }
-        float seconds = type == BubbleType.Song ? 4f : type == BubbleType.Journal ? 3.5f : Seconds(line.text);
+        float seconds = line.seconds > 0f ? line.seconds : type == BubbleType.Song ? 4f : type == BubbleType.Journal ? 3.5f : Seconds(line.text);
         var fields = new List<(string, object)>
         {
             ("Line", line.text), ("Type", type), ("Song", song), ("AbsorbedJournalTitle", journal), ("LengthSeconds", seconds), ("BubblePerLine", false),
+            ("SimultaneousWithPrevious", line.simultaneousWithPrevious),
         };
         if (speaker == host) return Node<SayAction>(fields.ToArray());
         fields.Add(("Speaker", speaker));

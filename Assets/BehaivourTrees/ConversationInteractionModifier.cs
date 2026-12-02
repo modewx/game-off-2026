@@ -46,10 +46,10 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     internal void AddChatterWait(ChatterWait chatter) => m_Wait.chatter.Add(chatter);
 
     // Each added line is its own step, after any lines from the Conversation Object.
-    public void AddLine(ConversationLine line, Node from)
+    public void AddLine(ConversationLine line, Node from, bool withPrevious = false)
     {
         var lines = m_Conversation.lines;
-        line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + 1;
+        line.step = lines.Count == 0 ? 0 : lines[lines.Count - 1].step + (withPrevious ? 0 : 1);
         // the Waits above a Say hold back its first line
         if (from != m_LastFrom) line.delaySeconds += NodeContext.WaitAbove(from, typeof(ConversationInteractionModifier)).seconds;
         m_LastFrom = from;
