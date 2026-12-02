@@ -32,6 +32,10 @@ internal static partial class StoryGraphBuilder
         Entry(Devil, P1, End, "Dev_Intro", DevilSpot,
             If(InChapter(0), Yes(Devil, BaronRevealed), No(Devil, IntroDone), No(Devil, Ambushed)));
 
+        // the jester on fire, any chapter: a quip once it catches and another once it has burned a while
+        Quip("test_devil", "Fire Effect Build", "FX1-1", Set(Role.Default, Fact("Seen Player Build Fire", FactType.Bool)));
+        Quip("test_devil_2", "Fire Effect Time", "FX2-1");
+
         // Tutorial
         Rule(Devil, P1, End, If(InChapter(0), Yes(Devil, BaronRevealed), No(Devil, Ambushed)), DevilTalk(k_Transform, "T01",
             ConversationRepeat.OneShot, new[] { "T01-3", "T01-4", "T01-5" }, Set(Devil, IntroDone)));
@@ -249,6 +253,16 @@ internal static partial class StoryGraphBuilder
         bool Reads(Spec spec) => spec != null && (spec.Fields.Any(field => field.Value is PlayerCheck check && check != s_Distance && check != s_DayLeft)
                                                   || spec.Children.Any(Reads));
         return Reads(Under(when, null));
+    }
+
+    // A Devil line, once in the whole game, when a player check first reaches 1, e.g. the Fire effect on the jester.
+    private static void Quip(string id, string check, string line, params Spec[] sets)
+    {
+        PlayerCheck measured = Check(check);
+        if (measured == null) UnityEngine.Debug.LogError($"[Story] No player check \"{check}\" in {k_Checks}.");
+        Rule(Devil, P1, End, null, Node<OnPlayerModifier>(Fields(("Check", measured), ("Compare", NumberCompare.AtLeast), ("Value", 1f)),
+            Node<DevilConversationInteractionModifier>(Fields(("ConversationId", id), ("AutoStarts", true), ("Repeat", ConversationRepeat.OneShot)),
+                sets.Prepend(SayLine(Devil, Get(line), false)).ToArray())));
     }
 
     // A tip, the first time it's useful.
