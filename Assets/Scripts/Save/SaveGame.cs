@@ -16,6 +16,9 @@ public class SaveData
     public List<JournalEntry> journal = new();
     public List<string> songs = new();    // Song.Id
     public List<string> devilHeard = new();
+
+    // nothing taken or heard yet, e.g. right after a hard reset: loading it would only skip the intro
+    public bool HasProgress => journal.Count > 0 || songs.Count > 0 || devilHeard.Count > 0;
 }
 
 [Serializable]
@@ -54,7 +57,7 @@ public class SaveGame : MonoBehaviour
         string json = SaveStore.Read(Key);
         if (string.IsNullOrEmpty(json)) return;
         SaveData save = JsonUtility.FromJson<SaveData>(json);
-        if (save.version == SaveData.Version) m_Loading = save;
+        if (save.version == SaveData.Version && save.HasProgress) m_Loading = save;
         Continues = m_Loading != null;
     }
 

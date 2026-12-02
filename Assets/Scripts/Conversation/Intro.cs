@@ -32,7 +32,7 @@ public class Intro : MonoBehaviour
         lyrics.Play(song);
         yield return new WaitWhile(() => lyrics.Playing);
         if (stars != null) stars.Die(blackSeconds);
-        yield return new WaitForSeconds(fullLyricsWaitSeconds);
+        //yield return new WaitForSeconds(fullLyricsWaitSeconds);
         for (float t = 0f; t < blackSeconds; t += Time.unscaledDeltaTime)
         {
             group.alpha = 1f - t / blackSeconds;

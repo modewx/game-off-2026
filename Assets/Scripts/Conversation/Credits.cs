@@ -32,6 +32,8 @@ public class Credits : MonoBehaviour
         CharacterTime.SetState(TimeState.Paused);
         ScreenFade.To(1f, blackSeconds);
         yield return new WaitForSecondsRealtime(blackSeconds);
+        // a win starts the game over, saved at once so closing the tab during the credits is a new game too
+        NpcWorld.Instance.ResetCycle(forgetsDevil: true, forgetsJournal: true);
         sky.Play();
         yield return new WaitWhile(() => sky.Playing && !Skipped);
         for (float t = 0f; t < starSeconds; t += Time.unscaledDeltaTime)

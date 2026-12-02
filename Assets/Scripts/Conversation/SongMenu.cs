@@ -39,9 +39,17 @@ public class SongMenu : MonoBehaviour
         lyrics.gameObject.SetActive(false);
     }
 
+    // e closes the menu, and out of a conversation pauses like p
     public void OnInteract(InputValue value)
     {
-        if (value.isPressed && IsOpen && !lost && !Singing) Close();
+        if (!value.isPressed) return;
+        if (!IsOpen) OnPause(value);
+        else if (!lost && !Singing) Close();
+    }
+
+    public void OnBack(InputValue value)
+    {
+        if (value.isPressed && paused && !lost) Close();
     }
 
     public void OnPause(InputValue value)

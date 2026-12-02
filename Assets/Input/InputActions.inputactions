@@ -97,6 +97,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "Back",
+                    "type": "Button",
+                    "id": "19d82f23-44c1-48c4-9ae4-6280903f2c08",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Rewind",
                     "type": "Button",
                     "id": "7d4e2b91-3c58-4f0a-9e6b-1a2f8c5d7e30",
@@ -402,6 +412,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e544ef60-9e9c-4c09-9227-3c3fe9fd542d",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Back",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
