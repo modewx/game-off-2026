@@ -24,11 +24,13 @@ public class SongMenuView : MonoBehaviour
         public bool pickable;
     }
 
-    public class CardPointer : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
+    public class CardPointer : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         public Action entered;
+        public Action exited;
         public Action clicked;
         public void OnPointerEnter(PointerEventData eventData) => entered?.Invoke();
+        public void OnPointerExit(PointerEventData eventData) => exited?.Invoke();
         public void OnPointerClick(PointerEventData eventData) => clicked?.Invoke();
     }
 
@@ -40,8 +42,11 @@ public class SongMenuView : MonoBehaviour
         public float delay;
         public float bob;
         public Image outline;
+        public Image glow; // the outer frame, lit while focused
         public Color accent;
         public RectTransform[] sparkles;
+        public bool still; // bobs and pulses only while hovered
+        public bool hovered;
     }
 
     private const float Width = 1920f;
@@ -55,6 +60,13 @@ public class SongMenuView : MonoBehaviour
     private const float Icon = 76f;
     private static readonly Vector2 Padding = new(26f, 20f);
     private static readonly Color TextColor = new(0.96f, 0.94f, 1f);
+    private const string ResetText = "Reset Progress";
+    private static readonly Vector2 ResetSize = new((ColumnWidth - 20f) / 4f, 38f); // a quarter of a song card's width, half a one-line one's height
+    private static readonly Vector2 ResetCorner = new(-24f, 24f);
+    private const float GlowSpread = 4f;
+    private const float Stagger = 0.04f; // between cards entering, counted in each column
+    private const int MaxStagger = 8;    // later cards enter with the eighth, so a long journal doesn't hold the rest back
+    private static readonly Regex Animated = new(@"</?(wave|shake)\b[^>]*>"); // Text Animator's tags; TMP's own need no animator
 
     private SpeechBubble style;
     private RectTransform root;
@@ -64,6 +76,8 @@ public class SongMenuView : MonoBehaviour
     private readonly List<int> songIndex = new();
     private ScrollRect songScroll;
     private Action<int> choose;
+    private Action reset;
+    private string shown; // what the menu holds, so opening it again unchanged only replays its entrance
     private int selected = -1;
     private float openedAt;
 
@@ -87,11 +101,19 @@ public class SongMenuView : MonoBehaviour
         return view;
     }
 
-    public void Show(string devilLine, IReadOnlyList<Entry> journal, IReadOnlyList<SongOption> options, Action<int> onChoose)
+    public void Show(string devilLine, IReadOnlyList<Entry> journal, IReadOnlyList<SongOption> options, Action<int> onChoose, Action onReset = null)
     {
         gameObject.SetActive(true);
-        Clear();
         choose = onChoose;
+        reset = onReset;
+        string content = Content(devilLine, journal, options, onReset != null);
+        if (content == shown)
+        {
+            Replay();
+            return;
+        }
+        Clear();
+        shown = content;
         float top = Height * 0.5f - 50f;
 
         if (!string.IsNullOrWhiteSpace(devilLine))
@@ -138,27 +160,49 @@ public class SongMenuView : MonoBehaviour
             Color accent = shiny ? style.ShinyColor : new Color(0.5f, 0.5f, 0.55f);
             y += AddCard(songContent, text, null, 28f, ColumnWidth - 20f, new Vector2(0f, -y), 70f, shiny ? 5f : 0f,
                 fill, accent, shiny, shiny ? sheet : null) + Gap;
-            if (!shiny || !option.pickable) continue;
+            if (!shiny || !option.pickable) continue; // the pause menu: only looked at, so nothing hovers
 
             Card card = cards[cards.Count - 1];
+            var pointer = card.rect.gameObject.AddComponent<CardPointer>();
+            pointer.entered = () => card.hovered = true;
+            pointer.exited = () => card.hovered = false;
             int index = i;
             songs.Add(card);
             songIndex.Add(index);
             int position = songs.Count - 1;
-            var pointer = card.rect.gameObject.AddComponent<CardPointer>();
-            pointer.entered = () => selected = position;
+            pointer.entered += () => selected = position;
+            pointer.exited += () => { if (selected == position) selected = -1; };
             pointer.clicked = () => choose?.Invoke(index);
         }
         songContent.sizeDelta = new Vector2(0f, y + 20f);
+        if (onReset != null) AddReset();
 
-        selected = songs.Count > 0 ? 0 : -1;
+        selected = -1; // nothing lit until hovered or picked with the keys
         openedAt = Time.unscaledTime;
+    }
+
+    // the same menu as last time: back to the top, nothing hovered, entering again
+    private void Replay()
+    {
+        foreach (ScrollRect scroll in root.GetComponentsInChildren<ScrollRect>()) scroll.content.anchoredPosition = Vector2.zero;
+        foreach (Card card in cards) card.hovered = false;
+        selected = -1;
+        openedAt = Time.unscaledTime;
+    }
+
+    private static string Content(string devilLine, IReadOnlyList<Entry> journal, IReadOnlyList<SongOption> options, bool resets)
+    {
+        var key = new System.Text.StringBuilder(devilLine).Append('\n').Append(resets);
+        foreach (Entry entry in journal) key.Append('\n').Append(entry.from).Append('\t').Append(entry.text);
+        foreach (SongOption option in options) key.Append('\n').Append(option.title).Append('\t').Append(option.reason).Append(option.pickable);
+        return key.ToString();
     }
 
     public void ShowCaught(string message)
     {
         gameObject.SetActive(true);
         Clear();
+        shown = null;
         choose = null;
         AddCard(root, $"<shake>{message}</shake>", null, 60f, 900f, new Vector2(0f, 110f), 0f, 0f,
             new Color(0.3f, 0.03f, 0.05f, 0.97f), new Color(1f, 0.2f, 0.2f), false);
@@ -179,18 +223,21 @@ public class SongMenuView : MonoBehaviour
         {
             Card card = cards[i];
             float enter = Mathf.Clamp01((since - card.delay) / 0.35f);
-            bool focused = selected >= 0 && selected < songs.Count && songs[selected] == card;
+            bool focused = card.hovered || selected >= 0 && selected < songs.Count && songs[selected] == card;
+            bool moving = focused || !card.still;
             float slide = (1f - Mathf.SmoothStep(0f, 1f, enter)) * card.slide;
-            card.rect.anchoredPosition = card.home + new Vector2(slide, card.bob * Mathf.Sin(now * 2.2f + i * 0.9f));
+            card.rect.anchoredPosition = card.home + new Vector2(slide, moving ? card.bob * Mathf.Sin(now * 2.2f + i * 0.9f) : 0f);
             card.rect.localScale = Vector3.one * EaseOutBack(enter) * (focused ? 1.05f : 1f);
 
-            float glow = focused ? 1f : 0.55f + 0.25f * Mathf.Sin(now * 2.5f + i);
-            card.outline.color = new Color(card.accent.r, card.accent.g, card.accent.b, glow);
+            float glow = focused ? 1f : moving ? 0.55f + 0.25f * Mathf.Sin(now * 2.5f + i) : 0.55f;
+            Color frame = focused ? Color.Lerp(card.accent, Color.white, 0.35f) : card.accent;
+            card.outline.color = new Color(frame.r, frame.g, frame.b, glow);
+            card.glow.color = new Color(card.accent.r, card.accent.g, card.accent.b, focused ? 0.5f + 0.25f * Mathf.Sin(now * 5f) : 0f);
             if (card.sparkles == null) continue;
             for (int s = 0; s < card.sparkles.Length; s++)
             {
                 RectTransform sparkle = card.sparkles[s];
-                sparkle.localScale = Vector3.one * Mathf.Abs(Mathf.Sin(now * 3f + s * 1.7f + i)) * (focused ? 1.3f : 0.9f);
+                sparkle.localScale = focused ? Vector3.one * Mathf.Abs(Mathf.Sin(now * 3f + s * 1.7f + i)) * 1.3f : Vector3.zero;
                 sparkle.localRotation = Quaternion.Euler(0f, 0f, 45f + now * 90f);
             }
         }
@@ -202,10 +249,11 @@ public class SongMenuView : MonoBehaviour
         if (keys == null || songs.Count == 0) return;
         int before = selected;
         if (keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame) selected = (selected + 1) % songs.Count;
-        if (keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame) selected = (selected - 1 + songs.Count) % songs.Count;
-        if (selected != before) KeepVisible(songs[selected]);
-        if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) && selected >= 0)
-            choose?.Invoke(songIndex[selected]);
+        if (keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame) selected = (Mathf.Max(selected, 0) - 1 + songs.Count) % songs.Count;
+        bool enter = keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame;
+        if (enter && selected < 0) selected = 0; // nothing lit yet: enter lights the first song, the next enter sings it
+        else if (enter) choose?.Invoke(songIndex[selected]);
+        if (selected != before && selected >= 0 && selected < songs.Count) KeepVisible(songs[selected]);
     }
 
     private void KeepVisible(Card card)
@@ -223,7 +271,12 @@ public class SongMenuView : MonoBehaviour
     private void Clear()
     {
         for (int i = root.childCount - 1; i >= 0; i--)
-            if (root.GetChild(i) != backdrop.transform) Destroy(root.GetChild(i).gameObject);
+        {
+            Transform child = root.GetChild(i);
+            if (child == backdrop.transform) continue;
+            child.SetParent(null, false); // gone now, not at the frame's end, so new cards count their place from the start
+            Destroy(child.gameObject);
+        }
         cards.Clear();
         songs.Clear();
         songIndex.Clear();
@@ -280,11 +333,13 @@ public class SongMenuView : MonoBehaviour
         float textWidth = width - textLeft - Padding.x;
 
         TextMeshProUGUI label = NewText("Label", rect, fontSize, hasIcon ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
-        float textHeight = label.GetPreferredValues(Regex.Replace(text, "<[^>]*>", ""), textWidth, 0f).y;
+        float textHeight = label.GetPreferredValues(Animated.Replace(text, ""), textWidth, 0f).y; // measured with its sizes and italics
         float height = Mathf.Max(textHeight, hasIcon ? Icon : 0f) + Padding.y * 2f;
         rect.sizeDelta = new Vector2(width, height);
         Place(label.rectTransform, textLeft, Padding.y, textWidth, height - Padding.y * 2f);
-        label.gameObject.AddComponent<TextAnimator_TMP>().SetText(text);
+        // an animator per card is costly and shows nothing on its first frame, so plain cards get TMP alone
+        if (Animated.IsMatch(text)) label.gameObject.AddComponent<TextAnimator_TMP>().SetText(text);
+        else label.text = text;
 
         if (hasIcon)
         {
@@ -301,13 +356,46 @@ public class SongMenuView : MonoBehaviour
         Image outline = NewImage("Outline", rect, ProceduralSprites.Outline, accent);
         outline.type = Image.Type.Sliced;
         Stretch(outline.rectTransform);
+        Image glow = NewImage("Glow", rect, ProceduralSprites.Outline, Color.clear);
+        glow.type = Image.Type.Sliced;
+        glow.pixelsPerUnitMultiplier = 0.5f; // twice as thick as the outline
+        Stretch(glow.rectTransform);
+        glow.rectTransform.offsetMin = -Vector2.one * GlowSpread;
+        glow.rectTransform.offsetMax = Vector2.one * GlowSpread;
 
         cards.Add(new Card
         {
-            rect = rect, home = topCenter, slide = slide, delay = cards.Count * 0.04f, bob = bob,
-            outline = outline, accent = accent, sparkles = shiny ? AddSparkles(rect) : null,
+            rect = rect, home = topCenter, slide = slide, delay = Mathf.Min(rect.GetSiblingIndex(), MaxStagger) * Stagger, bob = bob,
+            outline = outline, glow = glow, accent = accent, sparkles = shiny ? AddSparkles(rect) : null,
         });
         return height;
+    }
+
+    // a small song card on the devil's bubble in the bottom right corner, mouse only so a stray Enter can't reach it
+    private void AddReset()
+    {
+        AddCard(root, ResetText, null, 28f, ResetSize.x, Vector2.zero, 0f, 3f,
+            new Color(0.2f, 0.04f, 0.28f, 0.96f), style.ShinyColor, true, style.ArtOf(BubbleType.Devil).box);
+        Card card = cards[cards.Count - 1];
+        card.still = true;
+        card.home = ResetCorner;
+        card.rect.anchorMin = card.rect.anchorMax = card.rect.pivot = new Vector2(1f, 0f);
+        card.rect.sizeDelta = ResetSize;
+
+        var label = card.rect.GetComponentInChildren<TextMeshProUGUI>();
+        Stretch(label.rectTransform);
+        label.rectTransform.offsetMin = new Vector2(10f, 4f);
+        label.rectTransform.offsetMax = new Vector2(-10f, -4f);
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 12f;
+        label.fontSizeMax = 28f;
+        var text = label.gameObject.AddComponent<TextAnimator_TMP>(); // waves while hovered
+        text.SetText(ResetText);
+        var pointer = card.rect.gameObject.AddComponent<CardPointer>();
+        pointer.entered = () => { card.hovered = true; text.SetText($"<wave>{ResetText}</wave>"); };
+        pointer.exited = () => { card.hovered = false; text.SetText(ResetText); };
+        pointer.clicked = () => reset?.Invoke();
     }
 
     private RectTransform[] AddSparkles(RectTransform card)

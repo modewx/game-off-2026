@@ -32,13 +32,15 @@ public partial class ScheduleEntryModifier : Modifier
     [SerializeReference] public BlackboardVariable<bool> TeleportToStart;
     // charater sprite is visible
     [SerializeReference] public BlackboardVariable<bool> Visible = new(true);
-
+    // once arrived it's teleported here out of sight, and back to the destination before its next entry
+    [SerializeReference] public BlackboardVariable<NavigationTargetAsset> HideAtLocation;
 
     private Role m_Owner;
     private string m_RuleId;
     private InternalState m_State;
     private GameObject m_Start;          // the scene objects the locations point at
     private GameObject m_Destination;
+    private GameObject m_HideAt;
     private Conversation m_Conversation;  // set by a Conversation Interaction below this node
     [NonSerialized] private ConversationInteractionModifier m_Interaction; // the entry holds one conversation, so one interaction; refers back to it
     private bool m_Added;                  // if the graph restarts, don't add the entry twice
@@ -86,7 +88,8 @@ public partial class ScheduleEntryModifier : Modifier
         ScheduleEntryModifier outer = NodeContext.FindAbove<ScheduleEntryModifier>(this);
         InitialState = outer != null ? outer.InitialState.Clone() : m_State.data.Clone();
 
-        if (!TryFind(StartLocation.ValueOrDefault(), out m_Start) || !TryFind(DestinationLocation.ValueOrDefault(), out m_Destination))
+        if (!TryFind(StartLocation.ValueOrDefault(), out m_Start) || !TryFind(DestinationLocation.ValueOrDefault(), out m_Destination)
+            || !TryFind(HideAtLocation.ValueOrDefault(), out m_HideAt))
         {
             m_Added = true; // report a bad location once, not every time the graph restarts
             m_AddedCycle = NpcWorld.Instance.Cycle; // to only rebuild graph once per cycle
@@ -179,6 +182,7 @@ public partial class ScheduleEntryModifier : Modifier
             start = m_Start,
             teleportToStart = TeleportToStart.ValueOrDefault(), // not inherited
             target = m_Destination,
+            hideAt = m_HideAt,
             appearance = Visible.ValueOrDefault(true) ? PhysicalAppearance.Visible : PhysicalAppearance.Invisible
         };
         (entry.waitSeconds, entry.missesIfWaiting) = NodeContext.WaitAbove(this);
@@ -190,6 +194,7 @@ public partial class ScheduleEntryModifier : Modifier
         if (entry.minPhase == 0) entry.minPhase = inherited.minPhase;
         if (entry.start == null) entry.start = inherited.start;
         if (entry.target == null) entry.target = inherited.target;
+        if (entry.hideAt == null) entry.hideAt = inherited.hideAt;
         return entry;
     }
 }

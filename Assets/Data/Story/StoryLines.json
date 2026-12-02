@@ -1479,7 +1479,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "where": "Murmured beneath the balcony. They mean to catch the King around six.",
+      "where": "Murmured beneath the balcony. They mean to catch the King around eight.",
       "final": true
     },
     {
@@ -1541,7 +1541,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "where": "Recited to the throne as the evening turned six.",
+      "where": "Recited to the throne as the evening turned eight.",
       "final": true
     },
     {
@@ -1622,7 +1622,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "→ CB10",
-      "where": "Around six, before the throne. A drier King might have heard.",
+      "where": "Around eight, before the throne. A drier King might have heard.",
       "final": true
     },
     {
@@ -1709,9 +1709,9 @@
       "id": "CB08B-Q6",
       "speaker": "King",
       "text": "Then it goes in my speech. Let the council clutch their pearls.",
-      "bubble": "Normal",
+      "bubble": "Song",
       "delivery": "Q",
-      "reward": "",
+      "reward": "Gets: He's on your side",
       "result": "",
       "final": false
     },
@@ -1723,7 +1723,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "where": "Around six, before the throne, with nary a drop in him.",
+      "where": "Around eight, before the throne, with nary a drop in him.",
       "final": true
     },
     {
@@ -1805,6 +1805,56 @@
       "delivery": "Q",
       "reward": "Sing: The Church is Money",
       "result": "Sing: The Church is Money → CB12, at any hour",
+      "final": false
+    },
+    {
+      "id": "CB09-A1",
+      "speaker": "Commander",
+      "text": "I have to think",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "After the no-money reply, at his table",
+      "final": false
+    },
+    {
+      "id": "CB09-A2",
+      "speaker": "Commander",
+      "text": "what to do",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "",
+      "final": false
+    },
+    {
+      "id": "CB09-A3",
+      "speaker": "Commander",
+      "text": "Here's the winee",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "On his wine run, by the King",
+      "final": false
+    },
+    {
+      "id": "CB09-A4",
+      "speaker": "Commander",
+      "text": "... Money...",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "Back at the table with the Duchess",
+      "final": false
+    },
+    {
+      "id": "CB09-A5",
+      "speaker": "Commander",
+      "text": "from where?",
+      "bubble": "Normal",
+      "delivery": "Autosay (full)",
+      "reward": "",
+      "result": "Then CB09 opens",
       "final": false
     },
     {
@@ -2500,7 +2550,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "where": "Confided on the royal carpet around seven, and not for long.",
+      "where": "Confided on the royal carpet around nine, and not for long.",
       "final": false
     },
     {
@@ -2511,7 +2561,7 @@
       "delivery": "Q",
       "reward": "",
       "result": "",
-      "where": "Gone around six, back on the royal carpet by seven.",
+      "where": "Gone around eight, back on the royal carpet by nine.",
       "final": true
     },
     {
@@ -2552,7 +2602,7 @@
       "delivery": "Shiny reply (Q)",
       "reward": "",
       "result": "",
-      "where": "A talk for the royal carpet at seven, and a clear royal head.",
+      "where": "A talk for the royal carpet at nine, and a clear royal head.",
       "final": true
     },
     {
@@ -3135,9 +3185,9 @@
       "id": "SL01-3",
       "speaker": "King",
       "text": "And yes, I'm on your side. Those of you who go without. *Hic*!",
-      "bubble": "Song",
+      "bubble": "Normal",
       "delivery": "Autosay (full) · Q collects",
-      "reward": "Gets: He's on your side",
+      "reward": "",
       "result": "",
       "final": true
     },
@@ -3991,7 +4041,7 @@
     {
       "id": "H111-1",
       "speaker": "Devil",
-      "text": "Evening again. When the coin-counter hits six, entertain her with that royal 'yes'.",
+      "text": "Evening again. When the coin-counter hits eight, entertain her with that royal 'yes'.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4011,7 +4061,7 @@
     {
       "id": "H121-1",
       "speaker": "Devil",
-      "text": "Six o'clock. The Treasurer is about to face the King.",
+      "text": "Eight o'clock. The Treasurer is about to face the King.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4031,7 +4081,7 @@
     {
       "id": "H141-1",
       "speaker": "Devil",
-      "text": "Eight o'clock. The Royal Ball Royale begins. Your deflated braggart is between the tables.",
+      "text": "Ten o'clock. The Royal Ball Royale begins. Your deflated braggart is between the tables.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4061,7 +4111,7 @@
     {
       "id": "H202-1",
       "speaker": "Devil",
-      "text": "Sober at last! The lovebirds creep back at seven. Be on the carpet.",
+      "text": "Sober at last! The lovebirds creep back at nine. Be on the carpet.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4071,7 +4121,7 @@
     {
       "id": "H204-1",
       "speaker": "Devil",
-      "text": "Seven o'clock. Two guilty faces on the carpet. Lend them some courage.",
+      "text": "Nine o'clock. Two guilty faces on the carpet. Lend them some courage.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4091,7 +4141,7 @@
     {
       "id": "H301-1",
       "speaker": "Devil",
-      "text": "There's an unguarded door? Try His Majesty's door, eight sharp. Don't miss it.",
+      "text": "There's an unguarded door? Try His Majesty's door, ten sharp. Don't miss it.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4551,7 +4601,7 @@
     {
       "id": "SC-1",
       "speaker": "Devil",
-      "text": "Seven o'clock already? Did you listen to a single soul? From the top.",
+      "text": "Nine o'clock already? Did you listen to a single soul? From the top.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4701,7 +4751,7 @@
     {
       "id": "E12-1",
       "speaker": "Devil",
-      "text": "No luck. At six the coin-counter faces the King. Hear that pitch.",
+      "text": "No luck. At eight the coin-counter faces the King. Hear that pitch.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4741,7 +4791,7 @@
     {
       "id": "E22-1",
       "speaker": "Devil",
-      "text": "Sober King, shy lovers. At seven, lend those two some courage.",
+      "text": "Sober King, shy lovers. At nine, lend those two some courage.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",
@@ -4761,7 +4811,7 @@
     {
       "id": "E32-1",
       "speaker": "Devil",
-      "text": "He died alone again. At eight, give the man at his door a reason.",
+      "text": "He died alone again. At midnight, give the man at his door a reason.",
       "bubble": "Devil",
       "delivery": "Devil",
       "reward": "",

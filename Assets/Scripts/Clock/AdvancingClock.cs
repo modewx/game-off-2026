@@ -29,6 +29,7 @@ public class AdvancingClock : MonoBehaviour
     public int StartHour => startHour;
     public int EndHour => endHour;
     public float DayProgress => Mathf.Clamp01(accumulatedTime / DayLength);
+    public float SecondsLeft => Mathf.Max(0f, DayLength - accumulatedTime);
     private float DayLength => secondsPerHour * (endHour - startHour);
 
     public float Seconds

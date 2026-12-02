@@ -138,9 +138,11 @@ public class ConversationRunner : MonoBehaviour, IRewindable
 
     // As if the player had pressed Q on host: time pauses, the conversation's speakers join, and once it ends it counts as
     // heard (One Shot, Set nodes waiting on it). False if a conversation is already running or time isn't running.
+    // also while a reset is on its way, e.g. a chapter 3 hint the old day's facts set off as chapter 2 ends
     public bool StartConversation(Conversation conversation, NpcSchedule host)
     {
-        if (conversation == null || host == null || Listening || CharacterTime.World != TimeState.Running) return false;
+        if (conversation == null || host == null || Listening || CharacterTime.World != TimeState.Running
+            || NpcWorld.Instance.ResetPending) return false;
         speakers = SpeakersOf(conversation, host);
         foreach (var npc in speakers)
             if (npc.TryGetComponent(out InternalState talking)) talking.BeginInteraction();

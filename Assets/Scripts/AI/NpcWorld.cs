@@ -134,6 +134,8 @@ public class NpcWorld : MonoBehaviour
         m_ForgetsJournal |= forgetsJournal;
     }
 
+    public bool ResetPending => m_ResetRequested;
+
     // keep across cycles roles too, since a reset that forgot the devil's progress
     public bool Resets(Role role) => m_ForgotDevil || !KeepAcrossCycles.Contains(role);
 

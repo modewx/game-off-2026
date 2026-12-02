@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class SongMenu : MonoBehaviour
 {
@@ -84,7 +85,17 @@ public class SongMenu : MonoBehaviour
             reason = canSing && IsInvalid(song) ? "invalidated" : canSing && AlreadySung(song) ? "already sung" : null,
             pickable = canSing,
         });
-        view.Show(devilLine, journal, options, index => Choose(runner.progress.songs[index]));
+        view.Show(devilLine, journal, options, index => Choose(runner.progress.songs[index]), paused ? ResetProgress : null);
+    }
+
+    // the pause menu's Reset Progress: forgets everything taken, heard and kept, then starts over from the start screen,
+    // as a win does. the cleared save is written this frame, before the scene loads on the next
+    private void ResetProgress()
+    {
+        Close();
+        NpcWorld.Instance.ResetCycle(forgetsDevil: true, forgetsJournal: true);
+        Time.timeScale = 1f; // a fast forward would carry over
+        SceneManager.LoadScene(gameObject.scene.name);
     }
 
     // Invalidated by any listener, e.g. sung in front of the one who banned it.

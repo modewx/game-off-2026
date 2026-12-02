@@ -43,7 +43,7 @@ internal static class StorySceneSetup
 
     // The dance goes round this circle on the open floor, its spots in order round it.
     private static readonly Vector3 k_RingCenter = new(1.60f, 0.45f, -0.10f);
-    private const float k_RingRadius = 1.9f;
+    private const float k_RingRadius = 2.4f; // nine spots about 1.6 m apart
 
     // Where the Devil appears, from the jester it's carried by: to the side the camera sees clear, with his feet at
     // the jester's.
@@ -124,7 +124,7 @@ internal static class StorySceneSetup
             points[StoryGraphBuilder.DevilBeside] = Create(StoryGraphBuilder.DevilBeside, at, player.transform);
             added.Add($"{StoryGraphBuilder.DevilBeside} {at}");
         }
-        foreach ((string name, Vector3 at) in k_Placed.Concat(ring))
+        foreach ((string name, Vector3 at) in k_Placed)
         {
             if (points.ContainsKey(name)) continue;
             bool onMesh = NavMesh.SamplePosition(at, out NavMeshHit hit, 1.5f, NavMesh.AllAreas);
@@ -132,6 +132,21 @@ internal static class StorySceneSetup
             if (!onMesh) Debug.LogWarning($"[Story] {name} is off the NavMesh at {at}: move it.");
             points[name] = Create(name, spot, parent);
             added.Add($"{name} {points[name].position}");
+        }
+        // the ring is laid out whole every time, so changing its size or number of spots moves the ones already there
+        foreach ((string name, Vector3 at) in ring)
+        {
+            bool onMesh = NavMesh.SamplePosition(at, out NavMeshHit hit, 1.5f, NavMesh.AllAreas);
+            Vector3 spot = onMesh ? hit.position : at;
+            if (!onMesh) Debug.LogWarning($"[Story] {name} is off the NavMesh at {at}: move it.");
+            if (!points.TryGetValue(name, out Transform point)) points[name] = Create(name, spot, parent);
+            else if (Vector3.Distance(point.position, spot) > 0.01f)
+            {
+                Undo.RecordObject(point, "Story ring");
+                point.position = spot;
+            }
+            else continue;
+            added.Add($"{name} {spot}");
         }
         foreach ((string name, string beside, float distance) in k_Beside)
         {

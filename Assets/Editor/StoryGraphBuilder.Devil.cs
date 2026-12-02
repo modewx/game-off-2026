@@ -48,14 +48,19 @@ internal static partial class StoryGraphBuilder
         Moment(P1, P2, "PR1", If(InChapter(1)), new[] { "PR1-1" });
         Ending("1", P5, End, If(InChapter(1), Yes(Devil, PriestSolved), No(Queen, SentHome)), null,
             If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome)), StairsTop, 7f, Queen, SawSpeech);
-        Moment(P5, End, "DS2", If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome)),
-            new[] { "DS2-1", "DS2-S1", "DS2-S2", "DS2-S3", "DS2-2" }, SetChapter(2), Restart());
+        // a first chapter's player can feel lost, so he sends them on a little after the speech instead of at midnight,
+        // unless midnight comes first
+        // not DS2-S1: he's on your side comes from chapter 2's sober pitch (CB08B-Q6)
+        string[] ds2 = { "DS2-1", "DS2-S2", "DS2-S3", "DS2-2" };
+        Condition[] solved = If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome));
+        Moment(FirstChapterReactions, P5, End, "DS2", solved, ds2, SetChapter(2), Restart());
+        Moment(P5, End, "DS2_Close", solved.Append(Closing()).ToArray(), ds2, SetChapter(2), Restart());
 
         // Chapter 2, Royal Affair
         Moment(P3, End, "DS3", If(InChapter(2), Yes(Queen, Confessed)), new[] { "DS3-1", "DS3-2", "DS3-J" });
         Ending("2", P5, End, If(InChapter(2), Yes(Queen, Confessed), No(Knight, DeathAnnounced)), null,
             If(InChapter(2), Yes(Knight, DeathAnnounced)), ByKing, 7f, Queen, SawDeath);
-        Moment(P5, End, "DS4", If(InChapter(2), Yes(Knight, DeathAnnounced)),
+        Moment(P5, End, "DS4", If(InChapter(2), Yes(Knight, DeathAnnounced), Closing()),
             new[] { "DS4-1", "DS4-J", "DS4-2" }, SetChapter(3), Restart());
 
         // Chapter 3, Communist King
@@ -63,7 +68,7 @@ internal static partial class StoryGraphBuilder
         Ending("3", P5, End,
             If(InChapter(3), Yes(Queen, Confessed), Heard(Inquisitor, OnYourSide), No(King, SpeechGood)), null,
             If(InChapter(3), Yes(King, SpeechGood)), StairsTop, 7f, King, SawGoodSpeech);
-        Moment(P5, End, "CK06", If(InChapter(3), Yes(King, SpeechGood)), new[] { "CK06-1" }, SetChapter(4), Win());
+        Moment(P5, End, "CK06", If(InChapter(3), Yes(King, SpeechGood), Closing()), new[] { "CK06-1" }, SetChapter(4), Win());
 
         DayEnds();
         DevilGuidance();
@@ -72,6 +77,8 @@ internal static partial class StoryGraphBuilder
         // shows no more hours.
         Rule(Devil, End, End + 1, If(NotChapter(4)), Cue(Restart()));
     }
+
+    private const float FirstChapterReactions = 10f; // chapter 1: seconds after the speech before the Devil sends the jester back
 
     // Walked off from the greeting: the Devil heads the jester off and says the same in fewer words.
     private static void Ambush()
@@ -84,7 +91,7 @@ internal static partial class StoryGraphBuilder
                 new[] { "AMB-1", "AMB-2", "AMB-3", "AMB-4" }, Set(Devil, BaronRevealed), Set(Devil, IntroDone))).ToArray()));
     }
 
-    // A tutorial still unfinished at seven starts the day again, with the finished steps done: the Devil scolds, names
+    // A tutorial still unfinished at nine starts the day again, with the finished steps done: the Devil scolds, names
     // the step the jester is at, and the Red Baron, out of sight, turns the day back once he has been heard.
     private static void TutorialRetries()
     {
@@ -107,30 +114,34 @@ internal static partial class StoryGraphBuilder
             Node<SequenceComposite>(Resume(1, 1), Resume(2, 2), Resume(3, 3, Has(Girlfriend)), Resume(3, 2, Lacks(Girlfriend))));
     }
 
-    // A speech over with the chapter unsolved: a hint at the missing step, then the day starts again.
+    // A speech over with the chapter unsolved: the court stays to react, then just before midnight a hint at the missing
+    // step, and the day starts again.
     private static void DayEnds()
     {
         void Hint(string id, Condition[] when, params Condition[] more)
         {
-            Rule(Devil, P5, End, when.Concat(more).ToArray(), Node<SequenceComposite>(
+            Rule(Devil, P5, End, when.Concat(more).Append(Closing()).ToArray(), Node<SequenceComposite>(
                 PopIn(id, P5, End), DevilTalk(id, ConversationRepeat.Looping, new[] { id + "-1" })));
         }
 
+        // chapter 1 also sends the jester back a little after the speech, like DS2
+        void SoonHint(string id, Condition[] when, params Condition[] more)
+        {
+            Hint(id, when, more);
+            Rule(Devil, P5, End, when.Concat(more).ToArray(), Node<SequenceComposite>(PopIn(id + "_Soon", P5, End),
+                DevilTalk(FirstChapterReactions, id + "_Soon", ConversationRepeat.Looping, new[] { id + "-1" }, Restart())));
+        }
+
         Condition[] clergy = If(InChapter(1), Yes(Queen, SentHome), No(Devil, PriestSolved));
-        Hint("E11", clergy, Lacks(Approved));
-        Hint("E12", clergy, Has(Approved), Lacks(NoMoney));
-        Hint("E13", clergy, Has(Approved), Has(NoMoney), Lacks(ChurchMoney));
-        Hint("E14", clergy, Has(ChurchMoney));
+        SoonHint("E11", clergy, Lacks(Approved));
+        SoonHint("E12", clergy, Has(Approved), Lacks(NoMoney));
+        SoonHint("E13", clergy, Has(Approved), Has(NoMoney), Lacks(ChurchMoney));
+        SoonHint("E14", clergy, Has(ChurchMoney));
         Condition[] royal = If(InChapter(2), Yes(Queen, SentHome), No(Queen, Confessed));
         Hint("E21", royal, No(Commander, Distracted));
         Hint("E22", royal, Yes(Commander, Distracted));
         Hint("E31", If(InChapter(3), Yes(Queen, SentHome), No(Queen, Confessed)));
         Hint("E32", If(InChapter(3), Yes(Knight, DeathAnnounced), Yes(Queen, Confessed)));
-
-        NewDay("RB_Day1", P5, clergy);
-        NewDay("RB_Day2", P5, If(InChapter(2), Yes(Queen, SentHome)));
-        NewDay("RB_Day3", P5, If(InChapter(3), Yes(Queen, SentHome)));
-        NewDay("RB_Day3_Death", P5, If(InChapter(3), Yes(Knight, DeathAnnounced)));
     }
 
     // The day starts again 2 seconds of play after these hold, which is after the Devil has had his say: time stands
@@ -187,7 +198,7 @@ internal static partial class StoryGraphBuilder
         Remind(P4, P5, If(InChapter(1), Heard(Duchess, NoMoney), Has(ChurchMoney), No(Devil, PriestSolved)), "H141-1");
         Remind(P5, End, If(InChapter(1), No(Devil, PriestSolved)), "H151-1");
 
-        // Chapters 2 and 3: Forgiveness+ at the boast, the lovers at seven, and in chapter 3 the door at eight.
+        // Chapters 2 and 3: Forgiveness+ at the boast, the lovers at nine, and in chapter 3 the door at ten.
         Remind(P1, P2, If(InChapter(2), dayStart), "H201-1");
         // "Confessing" is set as soon as the song lands, and the confession counts from then on, listened to or not.
         Remind(P1, P3, Later(Yes(Commander, Distracted), No(Queen, Confessing)), "H202-1");
@@ -203,7 +214,7 @@ internal static partial class StoryGraphBuilder
     private static Spec PopIn(string id, int from, int to, string spot = DevilBeside)
     {
         s_Placed.Add(new Placed { From = from, To = to, Role = Devil, Id = "Dev_Pop_" + id, Destination = spot });
-        return ScheduleEntryNode("Dev_Pop_" + id, spot, true, null);
+        return ScheduleEntryNode("Dev_Pop_" + id, spot, true, null, null);
     }
 
     // A Devil scene, said once in the whole game: he appears for it when its conditions start to hold during these
@@ -235,7 +246,7 @@ internal static partial class StoryGraphBuilder
     // Whether any of these asks about the player something a rewind may not take back: anything but a distance.
     private static bool ReadsSomethingUnrewound(Condition[] when)
     {
-        bool Reads(Spec spec) => spec != null && (spec.Fields.Any(field => field.Value is PlayerCheck check && check != s_Distance)
+        bool Reads(Spec spec) => spec != null && (spec.Fields.Any(field => field.Value is PlayerCheck check && check != s_Distance && check != s_DayLeft)
                                                   || spec.Children.Any(Reads));
         return Reads(Under(when, null));
     }
