@@ -458,6 +458,10 @@ internal static partial class StoryGraphBuilder
     //private static float Seconds(string text) =>
     //    Mathf.Clamp(1.2f + Regex.Replace(text, "<[^>]*>", "").Length / 10f, 3f, 9f);
 
+    // song and journal bubbles: 22 cps, up to 7 seconds
+    private static float BubbleSeconds(string text) =>
+        Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 7f);
+
     // A key named in the script as [Q], [Space] and so on shows larger, bold and white, which stands out on the Devil's
     // dark bubble.
     private static string WithKeys(string text) => Regex.Replace(text ?? "", @"\[(Q|E|R|F|P|C|Space|Shift)\]",
@@ -498,7 +502,8 @@ internal static partial class StoryGraphBuilder
             string title = (line.reward ?? "").Replace("Gets:", "").Trim();
             if (!s_Songs.TryGetValue(title, out song)) Debug.LogError($"[Story] {line.id} is a Song line but \"{line.reward}\" names no song.");
         }
-        float seconds = line.seconds > 0f ? line.seconds : type == BubbleType.Song ? 4f : type == BubbleType.Journal ? 3.5f : Seconds(line.text);
+        float seconds = line.seconds > 0f ? line.seconds
+            : type == BubbleType.Song || type == BubbleType.Journal ? BubbleSeconds(line.text) : Seconds(line.text);
         var fields = new List<(string, object)>
         {
             ("Line", line.text), ("Type", type), ("Song", song), ("AbsorbedJournalTitle", journal), ("LengthSeconds", seconds), ("BubblePerLine", false),
