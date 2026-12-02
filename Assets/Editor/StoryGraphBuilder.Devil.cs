@@ -254,7 +254,8 @@ internal static partial class StoryGraphBuilder
     // happen first, like the Red Baron going up in smoke, needs them.
     private static Spec DevilTalk(float wait, string id, ConversationRepeat repeat, string[] ids, params Spec[] sets)
     {
-        IEnumerable<Spec> lines = Pick(ids).Select(line => SayLine(Devil, line));
+        Line[] picked = Chained(Pick(ids));
+        IEnumerable<Spec> lines = picked.Select((line, i) => SayLine(Devil, line, WithPrevious(picked, i)));
         Spec talk = Node<DevilConversationInteractionModifier>(
             Fields(("ConversationId", id), ("AutoStarts", true), ("Repeat", repeat)), lines.Concat(sets).ToArray());
         return Cue(wait > 0f ? Delayed(wait, talk) : talk);

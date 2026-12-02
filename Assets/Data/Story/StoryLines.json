@@ -151,7 +151,7 @@
       "result": "",
       "final": false
     },
-    {
+        {
       "id": "T02-Q5a",
       "speaker": "Devil",
       "text": "Ooh, a keeper. When one like this shows up, press [Q] to pocket it.",
@@ -159,8 +159,12 @@
       "delivery": "Devil · in the talk",
       "reward": "",
       "result": "First listen only",
-      "final": false
+      "final": false,
+      "simultaneousWithId": "T02-Q6",
+      "simultaneousIndex": 0,
+      "skipWith": "AbsorbBubble"
     },
+    
     {
       "id": "T02-Q6",
       "speaker": "Princess",
@@ -182,6 +186,7 @@
       "result": "",
       "final": false
     },
+
     {
       "id": "T02-Q7a",
       "speaker": "Knight",
@@ -363,16 +368,7 @@
       "result": "",
       "final": false
     },
-    {
-      "id": "T05-Q5a",
-      "speaker": "Devil",
-      "text": "Hark, a lyric! Press [Q] the moment it shows. Songs are your only weapon.",
-      "bubble": "Devil",
-      "delivery": "Devil · in the talk",
-      "reward": "",
-      "result": "First listen only",
-      "final": false
-    },
+
     {
       "id": "T05-Q6",
       "speaker": "Knight",
@@ -382,6 +378,19 @@
       "reward": "Gets: Knight has a girlfriend",
       "result": "",
       "final": true
+    },
+        {
+      "id": "T05-Q5a",
+      "speaker": "Devil",
+      "text": "Hark, a lyric! Press [Q] the moment it shows. Songs are your only weapon.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false,
+      "simultaneousWithId": "T05-Q6",
+      "simultaneousIndex": 0,
+      "skipWith": "AbsorbBubble"
     },
     {
       "id": "T05-Q7",
@@ -516,16 +525,7 @@
       "result": "",
       "final": false
     },
-    {
-      "id": "T06-Q4a",
-      "speaker": "Devil",
-      "text": "See it glow? A question left hanging. Press [E] and sing what answers it.",
-      "bubble": "Devil",
-      "delivery": "Devil · in the talk",
-      "reward": "",
-      "result": "First listen only",
-      "final": false
-    },
+
     {
       "id": "T06-Q4b",
       "speaker": "Devil",
@@ -555,6 +555,32 @@
       "reward": "",
       "result": "",
       "final": false
+    },
+        {
+      "id": "T06-Q4a",
+      "speaker": "Devil",
+      "text": "See it glow? A question left hanging. Press [E] to open your Song list.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false,
+      "simultaneousWithId": "T06-Q5",
+      "simultaneousIndex": 0,
+      "skipWith": "OpenInventory"
+    },
+     {
+      "id": "T06-Q4a2",
+      "speaker": "Devil",
+      "text": "With your [Mouse], select the song to sing it. I am sure it will elicit a response.",
+      "bubble": "Devil",
+      "delivery": "Devil · in the talk",
+      "reward": "",
+      "result": "First listen only",
+      "final": false,
+      "simultaneousWithId": "T06-Q5",
+      "simultaneousIndex": 1,
+      "skipWith": "OnSelectSong"
     },
     {
       "id": "T06-R2",

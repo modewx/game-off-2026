@@ -602,6 +602,25 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         if (journal) progress = new PlayerProgress();
     }
 
+    public void SaveTo(SaveData save)
+    {
+        save.journal = new List<JournalEntry>(progress.journal);
+        save.songs = progress.songs.ConvertAll(song => song.Id);
+        save.devilHeard = heard.Select(Conversation.KeyText).Where(text => text != null).ToList();
+    }
+
+    // songs by id among the loaded ones: every song the player can take is in the scene
+    public void LoadFrom(SaveData save)
+    {
+        Song[] songs = Resources.FindObjectsOfTypeAll<Song>();
+        progress = new PlayerProgress
+        {
+            journal = new List<JournalEntry>(save.journal),
+            songs = save.songs.Select(id => Array.Find(songs, song => song.Id == id)).Where(song => song != null).ToList(),
+        };
+        heard.UnionWith(Conversation.KeysOf(save.devilHeard));
+    }
+
     // A song or journal bubble already taken shows as a plain line. A hard reset will clear progress, so it's back.
     private ConversationLine TurnOffIfTaken(ConversationLine line)
     {

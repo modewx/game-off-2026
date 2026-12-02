@@ -78,6 +78,7 @@ public class NpcWorld : MonoBehaviour
         MainCharacterInitialPos = m_mainCharacter.transform.position;
         if (!m_mainCharacter.TryGetComponent(out Rewind _)) m_mainCharacter.AddComponent<Rewind>();
         if (!m_mainCharacter.TryGetComponent(out Forward _)) m_mainCharacter.AddComponent<Forward>();
+        if (!m_mainCharacter.TryGetComponent(out SaveGame _)) m_mainCharacter.AddComponent<SaveGame>();
         Debug.Log($"---- NpcWorld[Awake]: maincharpos {MainCharacterInitialPos}");
         // Deactivated NPCs are left out; one with a graph registers when its Schedule Entries start.
         foreach (InternalState npc in FindObjectsByType<InternalState>(FindObjectsInactive.Exclude)) Register(npc);
@@ -172,8 +173,7 @@ public class NpcWorld : MonoBehaviour
         foreach (InternalState npc in resets) npc.data = m_InitialConditions[npc].state.Clone();
         foreach (InternalState npc in resets)
         {
-            if (npc.TryGetComponent(out NavMeshAgent nav) && nav.enabled) nav.Warp(m_InitialConditions[npc].postition);
-            else npc.transform.position = m_InitialConditions[npc].postition;
+            Place(npc, m_InitialConditions[npc].postition);
             if (npc.TryGetComponent(out BehaviorGraphAgent agent)) agent.Restart();
         }
         Debug.Log($"---- ResetCycle: maincharpos {MainCharacterInitialPos}");
@@ -184,6 +184,43 @@ public class NpcWorld : MonoBehaviour
         if (hasController) controller.enabled = true;
         if (Player.Runner != null) Player.Runner.NewCycle(forgetsDevil, forgetsJournal);
     }
+
+    private static void Place(InternalState npc, Vector3 position)
+    {
+        if (npc.TryGetComponent(out NavMeshAgent nav) && nav.enabled) nav.Warp(position);
+        else npc.transform.position = position;
+    }
+
+    // what this cycle's reset kept, taken as the cycle starts
+    public void SaveTo(SaveData save)
+    {
+        save.cycle = m_CycleNumber;
+        save.kept = m_Npcs.Where(pair => pair.Value != null && !Resets(pair.Key))
+            .Select(pair => new KeptNpc { role = pair.Key, data = pair.Value.data.Clone(), position = pair.Value.transform.position }).ToList();
+        save.waits = WaitsOf(save.kept).ConvertAll(wait => wait.State);
+        save.heard = m_Heard.Select(Conversation.KeyText).Where(text => text != null).ToList();
+    }
+
+    // a reset into the next cycle, the saved NPCs kept as they began the saved one
+    public void LoadFrom(SaveData save)
+    {
+        foreach (KeptNpc kept in save.kept)
+        {
+            if (!m_Npcs.TryGetValue(kept.role, out InternalState npc) || npc == null) continue;
+            npc.data = kept.data;
+            npc.data.EnsureInitialized();
+            Place(npc, kept.position);
+        }
+        List<InteractionWait> waits = WaitsOf(save.kept);
+        if (waits.Count == save.waits.Count) // else the graphs changed since
+            for (int i = 0; i < waits.Count; i++) waits[i].State = save.waits[i];
+        m_Heard.AddRange(Conversation.KeysOf(save.heard));
+        m_CycleNumber = save.cycle; // counted up by the reset, so the graphs compile again
+        ResetCycle();
+        KeepTriggers((owner, _) => !Resets(owner)); // as through a reset, kept ones don't fire on what they already saw
+    }
+
+    private List<InteractionWait> WaitsOf(List<KeptNpc> kept) => m_Waits.FindAll(wait => kept.Exists(npc => npc.role == wait.owner));
 
     private static bool FollowsRules(InternalState npc) => npc.TryGetComponent(out NpcSchedule schedule) && schedule.followsRules;
 
@@ -376,7 +413,7 @@ public class NpcWorld : MonoBehaviour
         if (m_Epoch != Rewind.Epoch)
         {
             m_Epoch = Rewind.Epoch;
-            KeepUnrewoundTriggers();
+            KeepTriggers((_, conditions) => ReadsUnrewound(conditions));
         }
         // before anything else is checked, so nothing from the old cycle fires into the new one. It waits for the conversation
         // being listened to (e.g. one whose On Song resets the cycle), or it would carry on into the new cycle
@@ -414,12 +451,12 @@ public class NpcWorld : MonoBehaviour
 
     // After a rewind, an On Player whose check didn't go back with it (fire, the journal) keeps what it sees now, so only a
     // new change fires it again: restored to before it fired, it would fire again out of context.
-    private void KeepUnrewoundTriggers()
+    private void KeepTriggers(Func<Role, List<StateCondition>, bool> which)
     {
         foreach (PlayerTrigger trigger in m_PlayerTriggers)
-            if (ReadsUnrewound(trigger.conditions)) trigger.held = InHours(trigger.startHour, trigger.endHour) && Holds(trigger.owner, trigger.conditions);
+            if (which(trigger.owner, trigger.conditions)) trigger.held = InHours(trigger.startHour, trigger.endHour) && Holds(trigger.owner, trigger.conditions);
         foreach (TriggeredConversation triggered in m_Triggered)
-            if (ReadsUnrewound(triggered.conditions)) triggered.held = InHours(triggered.startHour, triggered.endHour) && Holds(triggered.owner, triggered.conditions);
+            if (which(triggered.owner, triggered.conditions)) triggered.held = InHours(triggered.startHour, triggered.endHour) && Holds(triggered.owner, triggered.conditions);
     }
 
     private static bool ReadsUnrewound(List<StateCondition> conditions) =>

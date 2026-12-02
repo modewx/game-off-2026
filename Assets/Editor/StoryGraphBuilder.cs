@@ -79,7 +79,7 @@ internal static partial class StoryGraphBuilder
     // ---------------------------------------------------------------- data and assets
 
     [Serializable] private class Data { public List<Line> lines = new(); public List<SongText> songs = new(); }
-    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where; public bool simultaneousWithPrevious; public float seconds; }
+    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where, simultaneousWithId, skipWith; public int simultaneousIndex; public float seconds; }
     [Serializable] private class SongText { public string id, title, lyrics; }
 
     private static readonly Dictionary<string, Line> s_Lines = new();
@@ -123,6 +123,8 @@ internal static partial class StoryGraphBuilder
             s_Lines[line.id] = line;
             s_Order.Add(line.id);
         }
+        foreach (Line line in data.lines.Where(line => Linked(line) && !s_Lines.ContainsKey(line.simultaneousWithId)))
+            Debug.LogError($"[Story] {line.id} is simultaneous with \"{line.simultaneousWithId}\", which the script doesn't have.");
 
         foreach (SongText text in data.songs)
         {
@@ -417,11 +419,35 @@ internal static partial class StoryGraphBuilder
         }
     }
 
+    // a talk's lines, each followed by the lines simultaneous with it in simultaneousIndex order, listed or not
+    private static Line[] Chained(IEnumerable<Line> picked)
+    {
+        List<Line> lines = picked.ToList();
+        var ids = new HashSet<string>(lines.Select(line => line.id));
+        var chained = new List<Line>();
+        foreach (Line line in lines.Where(line => !Linked(line) || !ids.Contains(line.simultaneousWithId)))
+        {
+            chained.Add(line);
+            chained.AddRange(s_Order.Where(id => s_Lines[id].simultaneousWithId == line.id).OrderBy(id => s_Lines[id].simultaneousIndex).Select(Get));
+        }
+        return chained.ToArray();
+    }
+
+    private static bool Linked(Line line) => !string.IsNullOrEmpty(line.simultaneousWithId);
+
+    // right after the line it's simultaneous with, or after another line of the same chain
+    private static bool WithPrevious(Line[] lines, int i) => i > 0 && Linked(lines[i]) &&
+        (lines[i - 1].id == lines[i].simultaneousWithId || lines[i - 1].simultaneousWithId == lines[i].simultaneousWithId);
+
     private static Role SpeakerOf(Line line) => line.speaker == "Red Baron" ? Baron : (Role)Enum.Parse(typeof(Role), line.speaker);
 
-    // How long a line takes to read: its letters, not the tags around them.
+    // How long a line takes to read: its letters, not the tags around them. 13.5 cps
+    //private static float Seconds(string text) =>
+    //    Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 7f);
+
+    // slower speed 17 cps
     private static float Seconds(string text) =>
-        Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 5.5f);
+    Mathf.Clamp(1f + Regex.Replace(text, "<[^>]*>", "").Length / 15f, 2f, 7f);
 
     // A key named in the script as [Q], [Space] and so on shows larger, bold and white, which stands out on the Devil's
     // dark bubble.
@@ -445,7 +471,7 @@ internal static partial class StoryGraphBuilder
     }
 
     // One conversation line: Say, Say Multi (another speaker) or Devil Says, which shows over the player.
-    private static Spec SayLine(Role host, Line line)
+    private static Spec SayLine(Role host, Line line, bool withPrevious)
     {
         Role speaker = SpeakerOf(line);
         BubbleType type = line.bubble == "Journal" ? BubbleType.Journal : line.bubble == "Song" ? BubbleType.Song
@@ -453,8 +479,9 @@ internal static partial class StoryGraphBuilder
         string journal = type == BubbleType.Journal ? JournalNote(line) : null;
         if (speaker == Devil && type != BubbleType.Song)
             return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal),
-                ("LengthSeconds", line.seconds), ("SimultaneousWithPrevious", line.simultaneousWithPrevious)));
+                ("LengthSeconds", line.seconds), ("SkipWith", SkipWith(line)), ("SimultaneousWithPrevious", withPrevious)));
         if (type == BubbleType.Devil) type = BubbleType.Basic;
+        if (!string.IsNullOrEmpty(line.skipWith)) Debug.LogError($"[Story] {line.id} has skipWith, but only Devil Says lines use it.");
 
         Song song = null;
         if (type == BubbleType.Song)
@@ -466,11 +493,20 @@ internal static partial class StoryGraphBuilder
         var fields = new List<(string, object)>
         {
             ("Line", line.text), ("Type", type), ("Song", song), ("AbsorbedJournalTitle", journal), ("LengthSeconds", seconds), ("BubblePerLine", false),
-            ("SimultaneousWithPrevious", line.simultaneousWithPrevious),
+            ("SimultaneousWithPrevious", withPrevious),
         };
         if (speaker == host) return Node<SayAction>(fields.ToArray());
         fields.Add(("Speaker", speaker));
         return Node<SayMultiAction>(fields.ToArray());
+    }
+
+    // skipWith names a Skip Action, e.g. "OpenInventory"; empty: Default Skip
+    private static SkipAction SkipWith(Line line)
+    {
+        if (string.IsNullOrEmpty(line.skipWith)) return SkipAction.DefaultSkip;
+        if (Enum.TryParse(line.skipWith, out SkipAction skip)) return skip;
+        Debug.LogError($"[Story] {line.id} has skipWith \"{line.skipWith}\", which isn't a Skip Action.");
+        return SkipAction.DefaultSkip;
     }
 
     // A talk the player listens to with Q. The nodes in after go under it, behind its lines: the song reactions and the
@@ -478,10 +514,10 @@ internal static partial class StoryGraphBuilder
     private static Spec Talk(Role host, int from, int to, string destination, string talkId, Condition[] gate, bool autoStarts,
         string[] ids, params Spec[] after)
     {
-        Line[] lines = Pick(ids).ToArray();
+        Line[] lines = Chained(Pick(ids));
         Role[] others = lines.Select(SpeakerOf).Where(role => role != host && role != Devil).Distinct().ToArray();
         s_Talks.Add((host, from, to, destination, talkId, others));
-        var children = lines.Select(line => SayLine(host, line)).Concat((after ?? Array.Empty<Spec>()).Where(node => node != null)).ToArray();
+        var children = lines.Select((line, i) => SayLine(host, line, WithPrevious(lines, i))).Concat((after ?? Array.Empty<Spec>()).Where(node => node != null)).ToArray();
         return Under(gate, Node<ConversationInteractionModifier>(
             Fields(("ConversationId", talkId), ("AutoStarts", autoStarts), ("Repeat", ConversationRepeat.Looping)), children));
     }

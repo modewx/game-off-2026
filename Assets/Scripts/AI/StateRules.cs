@@ -314,23 +314,30 @@ public class InteractionWait : IRewindable
     public string Name => conversation != null ? NpcWorld.Label(conversation) : $"{entryId}'s Say Auto";
     public bool Pending => !done || applied < effects.Count;
 
-    public void Record(float time) => m_History.Record(time, new WaitState
+    public WaitState State
     {
-        active = active, heard = heard, done = done, idleSeconds = idleSeconds, doneAt = doneAt, applied = applied,
-        started = Bits(c => c.started), finished = Bits(c => c.finished), skipped = Bits(c => c.skipped),
-    });
+        get => new()
+        {
+            active = active, heard = heard, done = done, idleSeconds = idleSeconds, doneAt = doneAt, applied = applied,
+            started = Bits(c => c.started), finished = Bits(c => c.finished), skipped = Bits(c => c.skipped),
+        };
+        set
+        {
+            (active, heard, done, idleSeconds, doneAt, applied) = (value.active, value.heard, value.done, value.idleSeconds, value.doneAt, value.applied);
+            for (int i = 0; i < chatter.Count; i++)
+            {
+                chatter[i].started = (value.started & 1 << i) != 0;
+                chatter[i].finished = (value.finished & 1 << i) != 0;
+                chatter[i].skipped = (value.skipped & 1 << i) != 0;
+            }
+        }
+    }
+
+    public void Record(float time) => m_History.Record(time, State);
 
     public void Restore(float time)
     {
-        if (m_History.Empty) return;
-        WaitState s = m_History.At(time);
-        (active, heard, done, idleSeconds, doneAt, applied) = (s.active, s.heard, s.done, s.idleSeconds, s.doneAt, s.applied);
-        for (int i = 0; i < chatter.Count; i++)
-        {
-            chatter[i].started = (s.started & 1 << i) != 0;
-            chatter[i].finished = (s.finished & 1 << i) != 0;
-            chatter[i].skipped = (s.skipped & 1 << i) != 0;
-        }
+        if (!m_History.Empty) State = m_History.At(time);
     }
 
     public void Cut(float time) => m_History.Cut(time);
@@ -344,6 +351,7 @@ public class InteractionWait : IRewindable
 }
 
 // a wait at one time; chatter flags as bits, one per Say Auto it waits for
+[Serializable]
 public struct WaitState : IEquatable<WaitState>
 {
     public bool active, heard, done;

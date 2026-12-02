@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Behavior;
 using UnityEngine;
 
@@ -79,6 +80,15 @@ public class Conversation : ScriptableObject
     // What being heard is remembered by: its Conversation Id, else the Conversation Object it was copied from, so every
     // NPC's copy of one conversation counts as heard together.
     public object HeardKey => !string.IsNullOrWhiteSpace(id) ? id.Trim() : source != null ? source : this;
+
+    // a HeardKey as text, for saves; null for one with neither an id nor a name
+    public static string KeyText(object key) => key is Conversation asset ? (asset != null && asset.name != "" ? asset.name : null) : key as string;
+
+    public static List<object> KeysOf(List<string> texts)
+    {
+        var keys = Resources.FindObjectsOfTypeAll<Conversation>().Select(c => c.HeardKey).Distinct().ToList();
+        return texts.Select(text => keys.Find(key => KeyText(key) == text)).Where(key => key != null).ToList();
+    }
 
     [NonSerialized] private int m_LineCount = -1;
 
