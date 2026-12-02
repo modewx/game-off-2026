@@ -37,6 +37,7 @@ public class SongLyrics : MonoBehaviour
     private float startedAt;
     private float typedAt;
     private float endedAt;
+    private float hold;
     private int rushTo;
 
     public bool Playing => gameObject.activeSelf;
@@ -55,8 +56,12 @@ public class SongLyrics : MonoBehaviour
         Play(song);
     }
 
-    public void Play(Song song)
+    public void Play(Song song) => Play(song, holdSeconds);
+
+    // hold: how long the whole poem stays once typed, unless Advance ends it sooner
+    public void Play(Song song, float hold)
     {
+        this.hold = hold;
         group.alpha = 1f;
         startedAt = Time.unscaledTime;
         typedAt = endedAt = -1f;
@@ -81,7 +86,7 @@ public class SongLyrics : MonoBehaviour
             typewriter.SetTypewriterSpeed(1f);
         }
         if (typedAt < 0f) return;
-        float fadeFrom = endedAt >= 0f ? endedAt : Mathf.Max(typedAt + holdSeconds, startedAt + seconds - fadeSeconds);
+        float fadeFrom = endedAt >= 0f ? endedAt : Mathf.Max(typedAt + hold, startedAt + seconds - fadeSeconds);
         float fade = Mathf.Clamp01((Time.unscaledTime - fadeFrom) / fadeSeconds);
         group.alpha = 1f - fade;
         if (fade >= 1f) gameObject.SetActive(false);

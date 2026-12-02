@@ -8,6 +8,7 @@ public class Intro : MonoBehaviour
     [SerializeField] Song song;
     [SerializeField] StarField stars;
     [SerializeField] CanvasGroup group;
+    [Tooltip("Once every line is typed, the lyrics stay this long to be read. Space skips straight to the black.")]
     [SerializeField] float fullLyricsWaitSeconds = 3.5f;
     [Tooltip("Once the text is gone, the screen stays black this long (the stars fade out meanwhile, if any). 0: straight on.")]
     [SerializeField, FormerlySerializedAs("starSeconds")] float blackSeconds = 2.5f;
@@ -29,10 +30,9 @@ public class Intro : MonoBehaviour
     {
         ScreenFade.To(1f);
         CharacterTime.SetState(TimeState.Frozen); // frozen, not paused: GameMix holds the pause snapshot, like the pause menu
-        lyrics.Play(song);
+        lyrics.Play(song, fullLyricsWaitSeconds);
         yield return new WaitWhile(() => lyrics.Playing);
         if (stars != null) stars.Die(blackSeconds);
-        //yield return new WaitForSeconds(fullLyricsWaitSeconds);
         for (float t = 0f; t < blackSeconds; t += Time.unscaledDeltaTime)
         {
             group.alpha = 1f - t / blackSeconds;
