@@ -56,11 +56,7 @@ public class Motion
         }
     }
 
-    public Vector3 At(float time)
-    {
-        // TODO(human)
-        return m_Positions[Mathf.Max(0, History.Before(m_Times, time))];
-    }
+    public Vector3 At(float time) => m_Positions[Mathf.Max(0, History.Before(m_Times, time))];
 
     public void Cut(float time) => History.Cut(m_Times, m_Positions, time);
 }

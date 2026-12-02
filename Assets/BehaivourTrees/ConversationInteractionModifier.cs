@@ -123,7 +123,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
         var lines = m_Conversation.lines;
         for (int i = 0; m_LastLineCanReply && i < lines.Count; i++)
         {
-            if (!CanEnd(i)) continue;
+            if (lines[i].IsDevil || !CanEnd(i)) continue;
             ConversationLine end = lines[i];
             end.type = BubbleType.CanReply;
             lines[i] = end;
@@ -152,9 +152,10 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
     {
         List<ConditionModifier> own = m_LineWhens[i];
         var oneMore = new List<ConditionModifier>();
-        foreach (List<ConditionModifier> later in m_LineWhens.Skip(i + 1))
+        for (int j = i + 1; j < m_LineWhens.Count; j++)
         {
-            List<ConditionModifier> more = later.FindAll(w => !own.Contains(w));
+            if (m_Conversation.lines[j].IsDevil) continue; // devil tips after it, e.g. press E, don't keep the talk going
+            List<ConditionModifier> more = m_LineWhens[j].FindAll(w => !own.Contains(w));
             if (more.Count == 0) return false;
             if (more.Count == 1) oneMore.Add(more[0]);
         }

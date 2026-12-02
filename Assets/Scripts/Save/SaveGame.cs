@@ -37,11 +37,26 @@ public class SaveGame : MonoBehaviour
     [SerializeField] float checkSeconds = 2f;
 
     private const string Key = "game-off-2026.jester/save"; // itch.io serves every game from one origin
-    private SaveData m_Save; // null until loaded
+    public static bool Continues { get; private set; } // a save is loading, so the intro is skipped
+
+    private SaveData m_Loading; // read in Awake, put in the world on the first frame
+    private SaveData m_Save;    // null until loaded
     private string m_Written;
     private int m_Cycle = -1;
     private int m_Taken;
     private float m_NextCheck;
+
+    // before any Start, so the intro knows. a broken save throws here once and it's a new game
+    void Awake()
+    {
+        Continues = false;
+        if (Application.isEditor && !inEditor) return;
+        string json = SaveStore.Read(Key);
+        if (string.IsNullOrEmpty(json)) return;
+        SaveData save = JsonUtility.FromJson<SaveData>(json);
+        if (save.version == SaveData.Version) m_Loading = save;
+        Continues = m_Loading != null;
+    }
 
     void LateUpdate()
     {
@@ -71,16 +86,13 @@ public class SaveGame : MonoBehaviour
     [ContextMenu("Delete Save")]
     void Delete() => SaveStore.Delete(Key);
 
-    // set first, so a broken save throws once and the game goes on as a new one
     private void Load()
     {
         m_Save = new SaveData();
-        string json = SaveStore.Read(Key);
-        if (string.IsNullOrEmpty(json)) return;
-        SaveData save = JsonUtility.FromJson<SaveData>(json);
-        if (save.version != SaveData.Version) return;
-        if (Player.Runner != null) Player.Runner.LoadFrom(save);
-        NpcWorld.Instance.LoadFrom(save);
+        if (m_Loading == null) return;
+        if (Player.Runner != null) Player.Runner.LoadFrom(m_Loading);
+        NpcWorld.Instance.LoadFrom(m_Loading);
+        m_Loading = null;
     }
 
     // safe at any moment: rewinding and listening never change what's saved

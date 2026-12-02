@@ -54,6 +54,7 @@ public struct ConversationLine
     [NonSerialized] public List<StateCondition> conditions;
 
     public bool Applies => conditions == null || NpcWorld.Instance.Holds(Role.Default, conditions);
+    public bool IsDevil => speaker == Role.Devil || type == BubbleType.Devil;
 }
 
 [CreateAssetMenu(menuName = "Game/Conversation")]

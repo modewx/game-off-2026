@@ -163,7 +163,8 @@ internal static partial class StoryGraphBuilder
 
         // Tutorial
         Tip(P1, End, If(InChapter(0), FactIs(Knight, Confession, 2)), "DT01-1");
-        Tip(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
+        // 3 seconds after the confession it comes from is over, not as it ends
+        Tip(3f, P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
             "DT02-1", "DT02-2");
         Remind(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Lacks(Girlfriend)), "DT03-1");
         Remind(P2, P3, If(InChapter(0), Yes(Devil, IntroDone), FactIs(Knight, Confession, 0)), "DT04-1");
@@ -209,7 +210,11 @@ internal static partial class StoryGraphBuilder
     // hours, and is gone once it's been heard, when the Sets apply too.
     // A rewind doesn't take back a song or a lost heart, and a scene that waits on one isn't queued again after it, so
     // there he stands only while a Fact set along with the queueing says he is calling.
-    private static void Moment(int from, int to, string id, Condition[] when, string[] ids, params Spec[] sets)
+    private static void Moment(int from, int to, string id, Condition[] when, string[] ids, params Spec[] sets) =>
+        Moment(0f, from, to, id, when, ids, sets);
+
+    // wait: seconds of play after he arrives, e.g. once the talk that set it off is over
+    private static void Moment(float wait, int from, int to, string id, Condition[] when, string[] ids, params Spec[] sets)
     {
         FactAsset said = Fact($"Story_Said_{id}", FactType.Bool);
         List<Spec> heard = sets.Prepend(Set(Devil, said)).ToList();
@@ -223,7 +228,7 @@ internal static partial class StoryGraphBuilder
             due = If(Yes(Devil, calling));
         }
         scene.Add(Under(due, PopIn(id, from, to)));
-        scene.Add(DevilTalk(id, ConversationRepeat.OneShot, ids, heard.ToArray()));
+        scene.Add(DevilTalk(wait, id, ConversationRepeat.OneShot, ids, heard.ToArray()));
         Rule(Devil, from, to, when, Node<SequenceComposite>(scene.ToArray()));
     }
 
@@ -238,6 +243,9 @@ internal static partial class StoryGraphBuilder
     // A tip, the first time it's useful.
     private static void Tip(int from, int to, Condition[] when, params string[] ids) =>
         Moment(from, to, ids[0].Split('-')[0], when, ids);
+
+    private static void Tip(float wait, int from, int to, Condition[] when, params string[] ids) =>
+        Moment(wait, from, to, ids[0].Split('-')[0], when, ids);
 
     // Said again each time its conditions start to hold, as a bubble with no Devil.
     private static void Remind(int from, int to, Condition[] when, params string[] ids) =>

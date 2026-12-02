@@ -441,13 +441,22 @@ internal static partial class StoryGraphBuilder
 
     private static Role SpeakerOf(Line line) => line.speaker == "Red Baron" ? Baron : (Role)Enum.Parse(typeof(Role), line.speaker);
 
-    // How long a line takes to read: its letters, not the tags around them. 13.5 cps
+    // 22 cps
+    // How long a line takes to read: its letters, not the tags around them.
     //private static float Seconds(string text) =>
     //    Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 7f);
 
-    // slower speed 17 cps
+    // slower speed 15 cps
+    //private static float Seconds(string text) =>
+    //Mathf.Clamp(1f + Regex.Replace(text, "<[^>]*>", "").Length / 15f, 2f, 7f);
+
+    // C: 12 cps
     private static float Seconds(string text) =>
-    Mathf.Clamp(1f + Regex.Replace(text, "<[^>]*>", "").Length / 15f, 2f, 7f);
+        Mathf.Clamp(1f + Regex.Replace(text, "<[^>]*>", "").Length / 12f, 2.5f, 8f);
+
+    // D: 10 cps
+    //private static float Seconds(string text) =>
+    //    Mathf.Clamp(1.2f + Regex.Replace(text, "<[^>]*>", "").Length / 10f, 3f, 9f);
 
     // A key named in the script as [Q], [Space] and so on shows larger, bold and white, which stands out on the Devil's
     // dark bubble.

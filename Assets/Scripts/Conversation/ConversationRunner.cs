@@ -644,7 +644,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
     private static bool IsAbsorbable(ConversationLine line) => line.type is BubbleType.Journal or BubbleType.Song;
 
     // said by the Devil, or shown as the Devil's bubble: it holds the step and is skipped with its action
-    private static bool IsDevil(ConversationLine line) => line.speaker == Role.Devil || line.type == BubbleType.Devil;
+    private static bool IsDevil(ConversationLine line) => line.IsDevil;
 
     // a devil journal or song bubble left at Default Skip is taken with Q, so Space can't skip it uncollected
     private static SkipAction SkipOf(ConversationLine line) =>
