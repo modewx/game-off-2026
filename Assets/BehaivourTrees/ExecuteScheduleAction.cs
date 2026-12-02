@@ -19,6 +19,7 @@ public partial class ExecuteScheduleAction : StateAction
     private const float k_ArriveTolerance = 0.1f;
     private const float k_ArriveRadiusEpsilon = 0.1f;
     private const float k_StoppedSpeed = 0.05f;
+    private const float k_HiddenReach = 1f;
 
     private enum Step { WaitingForEntry, Walking, WaitingForSpeakers, WaitingToInteract, Interacting }
 
@@ -26,6 +27,7 @@ public partial class ExecuteScheduleAction : StateAction
     private NavMeshAgent m_Agent;
     private bool m_UseNavMesh;
     private ScheduleEntry m_Entry;
+    private ScheduleEntry m_Hidden; // the entry it went out of sight for, until it comes back
     private Step m_Step;
     private List<Role> m_OtherSpeakers;
     private int m_Epoch;
@@ -104,6 +106,7 @@ public partial class ExecuteScheduleAction : StateAction
     {
         bool setOff = State == null || State.data.startedOn != State.data.routine;
         if (State != null) State.data.startedOn = State.data.routine;
+        ComeBack();
         if (!m_UseNavMesh)
         {
             if (m_Entry.start != null && m_Entry.teleportToStart && setOff) GameObject.transform.position = m_Entry.start.transform.position;
@@ -148,6 +151,7 @@ public partial class ExecuteScheduleAction : StateAction
         }
 
         MarkArrived();
+        Hide();
         m_OtherSpeakers = NpcWorld.OtherSpeakers(m_Entry.conversation, m_Schedule.role);
         if (m_OtherSpeakers.Count > 0)
         {
@@ -164,6 +168,33 @@ public partial class ExecuteScheduleAction : StateAction
         if (State == null || State.data.arrivedOn == State.data.routine) return;
         State.data.arrivedOn = State.data.routine;
         State.data.arrivedAt = AdvancingClock.Instance.Seconds;
+    }
+
+    // out of sight at Hide At, e.g. behind a door; off the NavMesh it stays at the target, still invisible
+    private void Hide()
+    {
+        if (m_Entry.hideAt == null || m_Entry.target == null) return;
+        if (State != null) State.data.physicalAppearance = PhysicalAppearance.Invisible;
+        if (Teleport(m_Entry.hideAt.transform.position)) m_Hidden = m_Entry;
+        else LogFailure($"Couldn't hide at {m_Entry.hideAt.name}: it isn't near the NavMesh, so it stays at {m_Entry.target.name}.");
+    }
+
+    // back from where it hid to the target it hid from, before walking on; a new entry's Visible already applies
+    private void ComeBack()
+    {
+        if (m_Hidden.hideAt == null) return;
+        Vector3 offset = m_Hidden.hideAt.transform.position - GameObject.transform.position;
+        offset.y = 0f;
+        if (offset.magnitude <= k_HiddenReach && !Teleport(m_Hidden.target.transform.position))
+            LogFailure($"Couldn't come back to {m_Hidden.target.name} from {m_Hidden.hideAt.name}.");
+        m_Hidden = default;
+    }
+
+    private bool Teleport(Vector3 to)
+    {
+        if (m_UseNavMesh) return m_Agent.Warp(to);
+        GameObject.transform.position = to;
+        return true;
     }
 
     // Also true at the end of a partial path, when the target itself can't be reached.

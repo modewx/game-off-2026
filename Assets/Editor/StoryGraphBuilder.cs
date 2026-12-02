@@ -31,6 +31,8 @@ internal static partial class StoryGraphBuilder
     private const string k_Checks = "Assets/Data/PlayerChecks";
     private const string k_Win = "Assets/Data/ScriptedEvents/Win.asset";
     internal const string ScenePath = "Assets/Scenes/StoryComplexScene.unity";
+    // on: songs already in the project get the json's title and lyrics again; off keeps hand edits (new ones are still made)
+    private static readonly bool s_OverwriteSongs = false;
 
     private const Role King = Role.King, Queen = Role.Queen, Knight = Role.Knight, Princess = Role.Princess, Priest = Role.Priest,
         Commander = Role.Commander, Chancellor = Role.Chancellor, Treasurer = Role.Treasurer, Duchess = Role.Duchess,
@@ -44,9 +46,9 @@ internal static partial class StoryGraphBuilder
 
     internal static string GraphPath(Role role) => $"{k_Graphs}/Story_{role}.asset";
 
-    // The scene's clock, set by Set Up Story Scene. The day is five phases of an hour: Phase 1 is 17-18, ... Phase 5 is
-    // 21-22. The day is over at 22, when it starts again.
-    internal const int FirstHour = 17, LastHour = FirstHour + 5;
+    // The scene's clock, set by Set Up Story Scene. The day is five phases of an hour: Phase 1 is 19-20, ... Phase 5 is
+    // 23-24. The day is over at midnight (24), when it starts again.
+    internal const int FirstHour = 19, LastHour = FirstHour + 5;
     internal const float SecondsPerHour = 60f;
     private const int P1 = FirstHour, P2 = P1 + 1, P3 = P1 + 2, P4 = P1 + 3, P5 = P1 + 4, End = LastHour;
 
@@ -79,14 +81,14 @@ internal static partial class StoryGraphBuilder
     // ---------------------------------------------------------------- data and assets
 
     [Serializable] private class Data { public List<Line> lines = new(); public List<SongText> songs = new(); }
-    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where; }
+    [Serializable] private class Line { public string id, speaker, text, bubble, delivery, reward, result, where, simultaneousWithId, skipWith; public int simultaneousIndex; public float seconds; }
     [Serializable] private class SongText { public string id, title, lyrics; }
 
     private static readonly Dictionary<string, Line> s_Lines = new();
     private static readonly List<string> s_Order = new();
     private static readonly HashSet<string> s_Used = new();
     private static readonly Dictionary<string, Song> s_Songs = new(); // by title, as the script names them
-    private static PlayerCheck s_Distance, s_Coherence, s_Missed;
+    private static PlayerCheck s_Distance, s_Coherence, s_Missed, s_DayLeft;
     private static readonly Dictionary<Song, PlayerCheck> s_HasSong = new();
     private static NpcNavMeshSettings s_NavSettings;
     private static ScriptedEvent s_Win;
@@ -95,12 +97,13 @@ internal static partial class StoryGraphBuilder
     private static StorylineAsset[] Chapter; // 0 tutorial, 1 Clergy Blues, 2 Royal Affair, 3 Communist King, 4 won
 
     // On a character, cleared by every reset cycle; those on the Devil last through them.
-    private static FactAsset AudienceStep, PitchDone, KingRests, SpeechGood, SpeechHeard, SawGoodSpeech; // King
-    private static FactAsset Confession, ToldOff, RestStep, DeathAnnounced;           // Knight
-    private static FactAsset WineStep, Distracted, ToPriest, BoastAnswered;           // Commander ([A] is Distracted)
+    private static FactAsset AudienceStep, PitchDone, KingRests, SpeechGood, SpeechHeard, SawGoodSpeech, ConfessDue; // King
+    private static FactAsset Confession, ToldOff, RestStep, DeathAnnounced, TrystDone; // Knight
+    private static FactAsset WineStep, Distracted, ToPriest, BoastAnswered, CaughtStep; // Commander ([A] is Distracted)
     private static FactAsset Confessing, HoldBack, Confessed, SentHome;               // Queen ([C] is Confessed)
     private static FactAsset DanceCalled, SpeechCalled, SawSpeech, SawDeath;          // Queen
     private static FactAsset SawTellOff;                                              // Princess
+    private static FactAsset WentIn, KingKilled, KingInRoom, GoesToKing;              // chapter 2's murder at the King's door
     private static FactAsset DanceStep;                                               // Red Baron, who calls the dance
     private static FactAsset BaronRevealed, IntroDone, PriestSolved, PlotKnown;       // Devil
     private static FactAsset Ambushed, TutorialStep;                                  // Devil
@@ -123,11 +126,13 @@ internal static partial class StoryGraphBuilder
             s_Lines[line.id] = line;
             s_Order.Add(line.id);
         }
+        foreach (Line line in data.lines.Where(line => Linked(line) && !s_Lines.ContainsKey(line.simultaneousWithId)))
+            Debug.LogError($"[Story] {line.id} is simultaneous with \"{line.simultaneousWithId}\", which the script doesn't have.");
 
         foreach (SongText text in data.songs)
         {
             Song song = SongAssets.FindOrCreate(text.id, text.title, text.lyrics);
-            if (song.Lyrics != text.lyrics || song.InventoryTitle != text.title)
+            if (s_OverwriteSongs && (song.Lyrics != text.lyrics || song.InventoryTitle != text.title))
             {
                 song.InventoryTitle = text.title;
                 song.Lyrics = text.lyrics;
@@ -153,6 +158,7 @@ internal static partial class StoryGraphBuilder
         }
         s_HasSong.Clear();
         foreach (Song song in s_Songs.Values) s_HasSong[song] = HasSong(song);
+        s_DayLeft = Check("Day Seconds Left") ?? CreateCheck<PlayerDaySecondsLeft>("Day Seconds Left");
         s_Win = AssetDatabase.LoadAssetAtPath<ScriptedEvent>(k_Win);
         if (s_Win == null)
         {
@@ -172,6 +178,13 @@ internal static partial class StoryGraphBuilder
         RestStep = Fact("Story_RestStep", FactType.Int);
         DeathAnnounced = Fact("Story_DeathAnnounced", FactType.Bool);
         BoastAnswered = Fact("Story_BoastAnswered", FactType.Bool);
+        CaughtStep = Fact("Story_CaughtStep", FactType.Int);
+        TrystDone = Fact("Story_TrystDone", FactType.Bool);
+        WentIn = Fact("Story_InquisitorWentIn", FactType.Bool);
+        KingInRoom = Fact("Story_KingInRoom", FactType.Bool);
+        GoesToKing = Fact("Story_QueenGoesToKing", FactType.Bool);
+        KingKilled = Fact("Story_KingKilled", FactType.Bool);
+        ConfessDue = Fact("Story_ConfessDue", FactType.Bool);
         WineStep = Fact("Story_WineStep", FactType.Int);
         Distracted = Fact("Story_Distracted", FactType.Bool);
         ToPriest = Fact("Story_ToPriest", FactType.Bool);
@@ -198,6 +211,13 @@ internal static partial class StoryGraphBuilder
     }
 
     private static PlayerCheck Check(string name) => AssetDatabase.LoadAssetAtPath<PlayerCheck>($"{k_Checks}/{name}.asset");
+
+    private static PlayerCheck CreateCheck<T>(string name) where T : PlayerCheck
+    {
+        var check = ScriptableObject.CreateInstance<T>();
+        AssetFiles.Create(check, k_Checks, name);
+        return check;
+    }
 
     // The check asset that says whether the player has taken this song, created if missing.
     private static PlayerCheck HasSong(Song song)
@@ -312,6 +332,14 @@ internal static partial class StoryGraphBuilder
     private static Condition Has(Song song) => WhenPlayer(s_HasSong[song], NumberCompare.AtLeast, 1f);
     private static Condition Lacks(Song song) => WhenPlayer(s_HasSong[song], NumberCompare.Below, 1f);
 
+    // the last seconds before midnight, when the Devil closes the day; time stands still while he talks, so he always finishes
+    private const float ClosingSeconds = 4f;
+    private static Condition Closing() => WhenPlayer(s_DayLeft, NumberCompare.Below, ClosingSeconds);
+
+    // from this time of day on, e.g. From(20, 30) for half past eight
+    private static Condition From(int hour, int minute) =>
+        WhenPlayer(s_DayLeft, NumberCompare.Below, ((End - hour) * 60 - minute) * SecondsPerHour / 60f);
+
     private static Condition InChapter(int chapter) => child =>
         Node<WhenModifier>(Fields(("Who", Devil), ("StorylineIs", Chapter[chapter])), child);
 
@@ -334,25 +362,27 @@ internal static partial class StoryGraphBuilder
         AddEntry(role, from, to, id, destination, when, false, null, body);
 
     private static void AddEntry(Role role, int from, int to, string id, string destination, Condition[] when, bool visible,
-        string start, Spec[] body)
+        string start, Spec[] body, string hideAt = null, float wait = 0f)
     {
         body = body.Where(node => node != null).ToArray();
         if (!body.Any(AlwaysSaysSomething)) body = body.Append(Quiet()).ToArray();
         CheckSetOrder(id, when, body);
-        Spec entry = ScheduleEntryNode(id, destination, visible, start,
+        Spec entry = ScheduleEntryNode(id, destination, visible, start, hideAt,
             body.Length == 1 ? body[0] : Node<SequenceComposite>(body));
+        if (wait > 0f) entry = Delayed(wait, entry); // it begins this long after it's picked, staying put meanwhile
         s_Placed.Add(new Placed
         {
             From = from, To = to, Role = role, Id = id, Destination = destination ?? start, Spec = Under(when, entry),
         });
     }
 
-    private static Spec ScheduleEntryNode(string id, string destination, bool visible, string start, params Spec[] children)
+    private static Spec ScheduleEntryNode(string id, string destination, bool visible, string start, string hideAt, params Spec[] children)
     {
         var fields = new List<(string, object)>
         {
             ("Id", id), ("ManualId", true), ("DestinationLocation", Spot(destination)), ("Visible", visible),
         };
+        if (hideAt != null) fields.Add(("HideAtLocation", Spot(hideAt)));
         if (start != null)
         {
             fields.Add(("StartLocation", Spot(start)));
@@ -417,11 +447,48 @@ internal static partial class StoryGraphBuilder
         }
     }
 
+    // a talk's lines, each followed by the lines simultaneous with it in simultaneousIndex order, listed or not
+    private static Line[] Chained(IEnumerable<Line> picked)
+    {
+        List<Line> lines = picked.ToList();
+        var ids = new HashSet<string>(lines.Select(line => line.id));
+        var chained = new List<Line>();
+        foreach (Line line in lines.Where(line => !Linked(line) || !ids.Contains(line.simultaneousWithId)))
+        {
+            chained.Add(line);
+            chained.AddRange(s_Order.Where(id => s_Lines[id].simultaneousWithId == line.id).OrderBy(id => s_Lines[id].simultaneousIndex).Select(Get));
+        }
+        return chained.ToArray();
+    }
+
+    private static bool Linked(Line line) => !string.IsNullOrEmpty(line.simultaneousWithId);
+
+    // right after the line it's simultaneous with, or after another line of the same chain
+    private static bool WithPrevious(Line[] lines, int i) => i > 0 && Linked(lines[i]) &&
+        (lines[i - 1].id == lines[i].simultaneousWithId || lines[i - 1].simultaneousWithId == lines[i].simultaneousWithId);
+
     private static Role SpeakerOf(Line line) => line.speaker == "Red Baron" ? Baron : (Role)Enum.Parse(typeof(Role), line.speaker);
 
+    // 22 cps
     // How long a line takes to read: its letters, not the tags around them.
+    //private static float Seconds(string text) =>
+    //    Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 7f);
+
+    // slower speed 15 cps
+    //private static float Seconds(string text) =>
+    //Mathf.Clamp(1f + Regex.Replace(text, "<[^>]*>", "").Length / 15f, 2f, 7f);
+
+    // C: 12 cps
     private static float Seconds(string text) =>
-        Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 5.5f);
+        Mathf.Clamp(1f + Regex.Replace(text, "<[^>]*>", "").Length / 12f, 2.5f, 8f);
+
+    // D: 10 cps
+    //private static float Seconds(string text) =>
+    //    Mathf.Clamp(1.2f + Regex.Replace(text, "<[^>]*>", "").Length / 10f, 3f, 9f);
+
+    // song and journal bubbles, and the speeches on the clock: 22 cps, up to 7 seconds
+    private static float BubbleSeconds(string text) =>
+        Mathf.Clamp(1.4f + Regex.Replace(text, "<[^>]*>", "").Length * 0.045f, 2.2f, 7f);
 
     // A key named in the script as [Q], [Space] and so on shows larger, bold and white, which stands out on the Devil's
     // dark bubble.
@@ -444,16 +511,37 @@ internal static partial class StoryGraphBuilder
         return string.IsNullOrEmpty(line.where) ? title : $"{title ?? line.text}\n<size=80%><i>{line.where}</i></size>";
     }
 
+    // for test starts: every song in the script, by id
+    internal static string[] SongIds() => JsonUtility.FromJson<Data>(File.ReadAllText(k_Data)).songs.Select(song => song.id).ToArray();
+
+    // for test starts: the journal a normal game would hold by this chapter, the journal bubbles of the chapters before
+    // it (by id), titled as their bubbles store them so they show as taken
+    internal static List<JournalEntry> JournalBefore(int chapter)
+    {
+        // a line counts for the last chapter with a prefix of it: the sober pitch (CB08B) is chapter 2's, not CB's
+        string[][] byChapter = { new[] { "T0" }, new[] { "CB", "SL01" }, new[] { "CB08B", "RA", "DS3", "DS4", "SL02", "SD" } };
+        return JsonUtility.FromJson<Data>(File.ReadAllText(k_Data)).lines
+            .Where(line => line.bubble == "Journal" && Array.FindLastIndex(byChapter, ids => ids.Any(line.id.StartsWith)) is var c
+                           && c >= 0 && c < chapter)
+            .Select(line =>
+            {
+                line.text = WithKeys(line.text);
+                return new JournalEntry { title = JournalNote(line) ?? line.text, from = SpeakerOf(line) };
+            }).ToList();
+    }
+
     // One conversation line: Say, Say Multi (another speaker) or Devil Says, which shows over the player.
-    private static Spec SayLine(Role host, Line line)
+    private static Spec SayLine(Role host, Line line, bool withPrevious)
     {
         Role speaker = SpeakerOf(line);
         BubbleType type = line.bubble == "Journal" ? BubbleType.Journal : line.bubble == "Song" ? BubbleType.Song
             : line.bubble == "Devil" ? BubbleType.Devil : BubbleType.Basic;
         string journal = type == BubbleType.Journal ? JournalNote(line) : null;
         if (speaker == Devil && type != BubbleType.Song)
-            return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal)));
+            return Node<DevilSaysAction>(Fields(("Line", line.text), ("Type", type), ("AbsorbedJournalTitle", journal),
+                ("LengthSeconds", line.seconds), ("SkipWith", SkipWith(line)), ("SimultaneousWithPrevious", withPrevious)));
         if (type == BubbleType.Devil) type = BubbleType.Basic;
+        if (!string.IsNullOrEmpty(line.skipWith)) Debug.LogError($"[Story] {line.id} has skipWith, but only Devil Says lines use it.");
 
         Song song = null;
         if (type == BubbleType.Song)
@@ -461,14 +549,25 @@ internal static partial class StoryGraphBuilder
             string title = (line.reward ?? "").Replace("Gets:", "").Trim();
             if (!s_Songs.TryGetValue(title, out song)) Debug.LogError($"[Story] {line.id} is a Song line but \"{line.reward}\" names no song.");
         }
-        float seconds = type == BubbleType.Song ? 4f : type == BubbleType.Journal ? 3.5f : Seconds(line.text);
+        float seconds = line.seconds > 0f ? line.seconds
+            : type == BubbleType.Song || type == BubbleType.Journal ? BubbleSeconds(line.text) : Seconds(line.text);
         var fields = new List<(string, object)>
         {
             ("Line", line.text), ("Type", type), ("Song", song), ("AbsorbedJournalTitle", journal), ("LengthSeconds", seconds), ("BubblePerLine", false),
+            ("SimultaneousWithPrevious", withPrevious),
         };
         if (speaker == host) return Node<SayAction>(fields.ToArray());
         fields.Add(("Speaker", speaker));
         return Node<SayMultiAction>(fields.ToArray());
+    }
+
+    // skipWith names a Skip Action, e.g. "OpenInventory"; empty: Default Skip
+    private static SkipAction SkipWith(Line line)
+    {
+        if (string.IsNullOrEmpty(line.skipWith)) return SkipAction.DefaultSkip;
+        if (Enum.TryParse(line.skipWith, out SkipAction skip)) return skip;
+        Debug.LogError($"[Story] {line.id} has skipWith \"{line.skipWith}\", which isn't a Skip Action.");
+        return SkipAction.DefaultSkip;
     }
 
     // A talk the player listens to with Q. The nodes in after go under it, behind its lines: the song reactions and the
@@ -476,10 +575,10 @@ internal static partial class StoryGraphBuilder
     private static Spec Talk(Role host, int from, int to, string destination, string talkId, Condition[] gate, bool autoStarts,
         string[] ids, params Spec[] after)
     {
-        Line[] lines = Pick(ids).ToArray();
+        Line[] lines = Chained(Pick(ids));
         Role[] others = lines.Select(SpeakerOf).Where(role => role != host && role != Devil).Distinct().ToArray();
         s_Talks.Add((host, from, to, destination, talkId, others));
-        var children = lines.Select(line => SayLine(host, line)).Concat((after ?? Array.Empty<Spec>()).Where(node => node != null)).ToArray();
+        var children = lines.Select((line, i) => SayLine(host, line, WithPrevious(lines, i))).Concat((after ?? Array.Empty<Spec>()).Where(node => node != null)).ToArray();
         return Under(gate, Node<ConversationInteractionModifier>(
             Fields(("ConversationId", talkId), ("AutoStarts", autoStarts), ("Repeat", ConversationRepeat.Looping)), children));
     }
@@ -531,6 +630,10 @@ internal static partial class StoryGraphBuilder
     private static string Spoken(params string[] ids) =>
         string.Join("\n", Pick(ids).Select(line => Said(line.text, Seconds(line.text))));
 
+    // a speech said out loud on the clock, at the quicker bubble pace so it fits the day's last hour
+    private static string Speech(params string[] ids) =>
+        string.Join("\n", Pick(ids).Select(line => Said(line.text, BubbleSeconds(line.text))));
+
     // The hushed fragments of a talk, repeated while the character is on this entry.
     private static Spec Hush(params string[] ids) =>
         Auto(Role.Default, string.Join("\n", Pick(ids).Select(line => Said(line.text, 2.5f) + "\n" + Pause(4f))), -1);
@@ -581,26 +684,37 @@ internal static partial class StoryGraphBuilder
     private static Spec Scene(Role host, int from, int to, string meeting, string id, string[] ids, float pace, params Spec[] sets) =>
         Staged(host, from, to, meeting, id, ids, pace, 0f, false, sets);
 
+    // a Scene pace: each line as long as a song or journal bubble, quicker than talk lines, for scenes on the clock
+    private const float AtBubblePace = -1f;
+
     // A Scene that starts after lead seconds, and with onScreen only once the camera can see it.
     private static Spec Staged(Role host, int from, int to, string meeting, string id, string[] ids, float pace, float lead,
         bool onScreen, params Spec[] sets)
     {
-        Line[] lines = Pick(ids).ToArray();
-        float[] seconds = lines.Select(line => pace > 0f ? pace : Seconds(line.text)).ToArray();
-        Dictionary<Role, string> said = Timelines(lines, seconds);
-        Role[] others = said.Keys.Where(role => role != host).ToArray();
+        List<Spec> children = Voices(host, ids, pace, lead, onScreen, out _, out Role[] others);
         if (meeting != null) s_Talks.Add((host, from, to, meeting, id, others));
+        children.AddRange(sets.Where(set => set != null));
+        return Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), children.ToArray());
+    }
+
+    // A scene's Say Autos, one per speaker; seconds: how long it lasts, the host's to its end
+    private static List<Spec> Voices(Role host, string[] ids, float pace, float lead, bool onScreen, out float seconds, out Role[] others)
+    {
+        Line[] lines = Pick(ids).ToArray();
+        float[] each = lines.Select(line => pace > 0f ? pace : pace == AtBubblePace ? BubbleSeconds(line.text) : Seconds(line.text)).ToArray();
+        Dictionary<Role, string> said = Timelines(lines, each);
+        others = said.Keys.Where(role => role != host).ToArray();
 
         // The host's runs to the end of the scene, so the Sets wait for the last answer.
         int after = Array.FindLastIndex(lines, line => SpeakerOf(line) == host) + 1;
         string own = said.TryGetValue(host, out string hostLines) ? hostLines : "";
-        string rest = Pause(seconds.Skip(after).Sum() + 0.5f);
+        string rest = Pause(each.Skip(after).Sum() + 0.5f);
         string first = lead > 0f ? Pause(lead) + "\n" : "";
-        var children = new List<Spec> { Auto(Role.Default, first + own + "\n" + rest, 1, onScreen: onScreen) };
-        children.AddRange(others.Select(role =>
+        seconds = lead + each.Sum() + 0.5f;
+        var voices = new List<Spec> { Auto(Role.Default, first + own + "\n" + rest, 1, onScreen: onScreen) };
+        voices.AddRange(said.Keys.Where(role => role != host).Select(role =>
             Ready(host)(Auto(role, first + said[role], 1, AutoSayMode.Reply, ChatterStart.Whenever, onScreen))));
-        children.AddRange(sets.Where(set => set != null));
-        return Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), children.ToArray());
+        return voices;
     }
 
     // ---------------------------------------------------------------- songs and states

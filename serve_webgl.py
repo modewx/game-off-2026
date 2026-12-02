@@ -6,7 +6,7 @@ pages. Unity's compressed files (.br, .gz) also need the server to say how they'
 which plain static servers such as python -m http.server don't do.
 
 examples:
-  python serve_webgl.py                       serves Builds/WebGL at http://localhost:8000
+  python serve_webgl.py                       serves the newest build in Builds at http://localhost:8000
   python serve_webgl.py --open --port 9000
   python serve_webgl.py --dir Builds/WebGL-dev --host 0.0.0.0     reachable from a phone on the same network
 
@@ -36,6 +36,14 @@ PROJECT = Path(__file__).resolve().parent
 TYPES = {".html": "text/html", ".js": "application/javascript", ".wasm": "application/wasm", ".css": "text/css",
          ".json": "application/json", ".png": "image/png", ".ico": "image/x-icon"}
 ENCODINGS = {".br": "br", ".gz": "gzip"}
+
+
+def newest_build(folder):
+    """The folder if it's a build, else the build in it made last, since build_webgl.py dates each one."""
+    builds = [index.parent for index in folder.glob("*/index.html")]
+    if (folder / "index.html").is_file() or not builds:
+        return folder
+    return max(builds, key=lambda build: (build / "index.html").stat().st_mtime)
 
 
 def create_app(root):
@@ -80,14 +88,15 @@ def create_app(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--dir", type=Path, default=PROJECT / "Builds" / "WebGL", help="build folder (default Builds/WebGL)")
+    parser.add_argument("--dir", type=Path, default=PROJECT / "Builds",
+                        help="build folder, or a folder of builds to serve the newest of (default Builds)")
     parser.add_argument("--port", type=int, default=8000, help="port (default 8000)")
     parser.add_argument("--host", default="127.0.0.1",
                         help="address to listen on (default 127.0.0.1, this computer only); 0.0.0.0 opens it to your network")
     parser.add_argument("--open", action="store_true", help="open the game in your default browser")
     args = parser.parse_args()
 
-    root = args.dir.resolve()
+    root = newest_build(args.dir.resolve())
     if not (root / "index.html").is_file():
         sys.exit(f"No build at {root}: run python build_webgl.py first, or pass --dir.")
     url = f"http://localhost:{args.port}/"

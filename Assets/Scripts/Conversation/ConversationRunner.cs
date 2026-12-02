@@ -138,9 +138,11 @@ public class ConversationRunner : MonoBehaviour, IRewindable
 
     // As if the player had pressed Q on host: time pauses, the conversation's speakers join, and once it ends it counts as
     // heard (One Shot, Set nodes waiting on it). False if a conversation is already running or time isn't running.
+    // also while a reset is on its way, e.g. a chapter 3 hint the old day's facts set off as chapter 2 ends
     public bool StartConversation(Conversation conversation, NpcSchedule host)
     {
-        if (conversation == null || host == null || Listening || CharacterTime.World != TimeState.Running) return false;
+        if (conversation == null || host == null || Listening || CharacterTime.World != TimeState.Running
+            || NpcWorld.Instance.ResetPending) return false;
         speakers = SpeakersOf(conversation, host);
         foreach (var npc in speakers)
             if (npc.TryGetComponent(out InternalState talking)) talking.BeginInteraction();
@@ -602,6 +604,25 @@ public class ConversationRunner : MonoBehaviour, IRewindable
         if (journal) progress = new PlayerProgress();
     }
 
+    public void SaveTo(SaveData save)
+    {
+        save.journal = new List<JournalEntry>(progress.journal);
+        save.songs = progress.songs.ConvertAll(song => song.Id);
+        save.devilHeard = heard.Select(Conversation.KeyText).Where(text => text != null).ToList();
+    }
+
+    // songs by id among the loaded ones: every song the player can take is in the scene
+    public void LoadFrom(SaveData save)
+    {
+        Song[] songs = Resources.FindObjectsOfTypeAll<Song>();
+        progress = new PlayerProgress
+        {
+            journal = new List<JournalEntry>(save.journal),
+            songs = save.songs.Select(id => Array.Find(songs, song => song.Id == id)).Where(song => song != null).ToList(),
+        };
+        heard.UnionWith(Conversation.KeysOf(save.devilHeard));
+    }
+
     // A song or journal bubble already taken shows as a plain line. A hard reset will clear progress, so it's back.
     private ConversationLine TurnOffIfTaken(ConversationLine line)
     {
@@ -625,7 +646,7 @@ public class ConversationRunner : MonoBehaviour, IRewindable
     private static bool IsAbsorbable(ConversationLine line) => line.type is BubbleType.Journal or BubbleType.Song;
 
     // said by the Devil, or shown as the Devil's bubble: it holds the step and is skipped with its action
-    private static bool IsDevil(ConversationLine line) => line.speaker == Role.Devil || line.type == BubbleType.Devil;
+    private static bool IsDevil(ConversationLine line) => line.IsDevil;
 
     // a devil journal or song bubble left at Default Skip is taken with Q, so Space can't skip it uncollected
     private static SkipAction SkipOf(ConversationLine line) =>

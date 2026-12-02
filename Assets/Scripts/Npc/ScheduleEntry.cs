@@ -10,6 +10,7 @@ public struct ScheduleEntry
     public GameObject start; // where the NPC is placed when the entry begins, if teleportToStart; empty: wherever it is
     public bool teleportToStart;
     public GameObject target;
+    public GameObject hideAt; // once at target it waits here out of sight, and is back at target for its next entry
     public Conversation conversation;
     public Song advanceSong; // TODO borrar viejo sistema
 
