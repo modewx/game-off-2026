@@ -10,6 +10,11 @@ public class SongMenu : MonoBehaviour
     [Tooltip("Shown above the jester while it sings. Empty: songs take effect at once, with no performance.")]
     [SerializeField] SongLyrics lyricsPrefab;
 
+    [SerializeField] string AllCoherenceLossMessage = "You Make No Sense";
+    [Tooltip("A Devil Fact set to 1 as coherence runs out, before the day starts again. His Facts last through the reset, " +
+             "so a rule of his can answer it in the new day, and clear it. Empty: none is set.")]
+    [SerializeField] string AllCoherenceLossFact = "Story_AllCoherenceLost";
+
     private ConversationRunner runner;
     private readonly List<NpcSchedule> listeners = new();
     private bool lost;
@@ -23,6 +28,7 @@ public class SongMenu : MonoBehaviour
 
     public bool IsOpen { get; private set; }
     public bool Sang { get; private set; }
+    public bool SangWrong { get; private set; } // sung, but it cost coherence; closing the menu unsung is neither
     public bool Singing { get; private set; }
     public bool PauseMenuOpen => paused;
     public int Coherence => runner != null ? runner.state.coherence : coherence;
@@ -73,7 +79,7 @@ public class SongMenu : MonoBehaviour
     {
         listeners.Clear();
         if (to != null) listeners.AddRange(to);
-        Sang = false;
+        Sang = SangWrong = false;
         IsOpen = true;
 
         bool canSing = listeners.Count > 0;
@@ -143,6 +149,7 @@ public class SongMenu : MonoBehaviour
         }
 
         failedSong = song;
+        SangWrong = true;
         runner.state.coherence--;
         lost = Coherence <= 0;
         Sfx.Play(lost ? PlayerSounds.Get.finalCoherenceLoss : PlayerSounds.Get.coherenceLoss, transform.position);
@@ -150,13 +157,14 @@ public class SongMenu : MonoBehaviour
         if (!lost) Close();
         else
         {
-            ShowMessage("You got caught.");
+            ShowMessage(AllCoherenceLossMessage);
             StartCoroutine(ResetAfterCaught());
         }
     }
 
     // The message stays up for PlayerState's Caught Reset Seconds, then the cycle starts again, keeping songs, journal and
-    // the Devil's progress. The conversation sung in is dropped first, or it would carry on into the new cycle.
+    // the Devil's progress. The conversation sung in is dropped first, or it would carry on into the new cycle. Requested
+    // like the reset key, so the new cycle's On Players start their talks after the history clock restarts, not on the old one.
     private IEnumerator ResetAfterCaught()
     {
         float seconds = runner.state.caughtResetSeconds > 0f ? runner.state.caughtResetSeconds : 4f;
@@ -168,7 +176,12 @@ public class SongMenu : MonoBehaviour
         IsOpen = false;
         runner.Abandon();
         CharacterTime.SetState(TimeState.Running);
-        NpcWorld.Instance.ResetCycle();
+        if (!string.IsNullOrEmpty(AllCoherenceLossFact) && NpcWorld.Instance.TryGetNpc(Role.Devil, out InternalState devil))
+        {
+            devil.data = devil.data.WithFact(AllCoherenceLossFact, 1f);
+            NpcWorld.Trace($"coherence ran out, so the Devil's {AllCoherenceLossFact} is set");
+        }
+        NpcWorld.Instance.RequestReset();
     }
 
     private void Remember(NpcSchedule npc, Song song)
@@ -177,11 +190,12 @@ public class SongMenu : MonoBehaviour
         else sung.Add((npc.role, song));
     }
 
-    // NpcWorld.PlaySong remembers the song on the NPCs with rules that reacted; the others are remembered here.
+    // NpcWorld.PlaySong remembers the song on the NPCs with rules that reacted; the others are remembered here. The first
+    // listener is the one whose bubble was answered, so its reactions decide whether the song was wrong.
     private bool Advances(Song song)
     {
         List<Role> withRules = listeners.FindAll(npc => npc.followsRules).ConvertAll(npc => npc.role);
-        bool advanced = withRules.Count > 0 && NpcWorld.Instance.PlaySong(song, withRules) > 0;
+        bool advanced = withRules.Count > 0 && NpcWorld.Instance.PlaySong(song, withRules, listeners[0].role) > 0;
         foreach (NpcSchedule npc in listeners)
         {
             if (npc.followsRules || !npc.TryGetEntry(npc.GetCurrentHour(), out var entry) || song != entry.advanceSong) continue;

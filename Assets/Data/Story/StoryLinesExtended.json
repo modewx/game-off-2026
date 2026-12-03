@@ -1,0 +1,42 @@
+{
+  "lines": [],
+  "sequences": [],
+  "example": {
+    "about": "Ignored by the builder: copy what you need into lines and sequences above. Every field is described at the top of Assets/Editor/StoryBuilderExtended.cs.",
+    "lines": [
+      { "id": "X-CB06-1", "speaker": "Devil", "text": "A Devil aside said right after the Commander's journal line.", "bubble": "Devil", "after": "CB06-Q6" },
+      { "id": "X-H103-1", "speaker": "Devil", "text": "One more Devil line at the end of the H103 tip.", "bubble": "Devil", "conversation": "H103" },
+      { "id": "X-LAST-1", "speaker": "Devil", "text": "A Devil line only the X-LAST sequence says, down to the last heart.", "bubble": "Devil" },
+      { "id": "X-LOST-1", "speaker": "Devil", "text": "What the Devil says as the day starts again after all coherence was lost.", "bubble": "Devil" }
+    ],
+    "sequences": [
+      {
+        "id": "X-LOST",
+        "kind": "scene",
+        "lines": [ "X-LOST-1" ],
+        "when": [ { "kind": "fact", "who": "Devil", "name": "Story_AllCoherenceLost", "value": 1 } ],
+        "sets": [ { "who": "Devil", "fact": "Story_AllCoherenceLost", "value": 0 } ]
+      },
+      {
+        "id": "X-LAST",
+        "kind": "remind",
+        "lines": [ "X-LAST-1" ],
+        "when": [ { "kind": "player", "name": "Player Coherence", "compare": "Below", "value": 2 } ]
+      },
+      {
+        "id": "X-CH1",
+        "kind": "moment",
+        "from": 20,
+        "to": 22,
+        "wait": 2,
+        "lines": [ "X-LAST-1" ],
+        "when": [
+          { "kind": "chapter", "value": 1 },
+          { "kind": "has", "name": "The kingdom has no money" },
+          { "kind": "fact", "who": "Commander", "name": "Story_BoastAnswered", "value": 0 }
+        ],
+        "sets": [ { "who": "Devil", "fact": "Story_X_Ch1Hinted", "value": 1 } ]
+      }
+    ]
+  }
+}

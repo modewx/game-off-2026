@@ -33,6 +33,10 @@ internal static partial class StoryGraphBuilder
     internal const string ScenePath = "Assets/Scenes/StoryComplexScene.unity";
     // on: songs already in the project get the json's title and lyrics again; off keeps hand edits (new ones are still made)
     private static readonly bool s_OverwriteSongs = false;
+    // on: the Devil's tips and reminders wait s_TipsDelaySeconds once due, so the replies to the song or talk that set
+    // them off are said first; off: they start at once
+    private static readonly bool s_DelayDevilTips = false;
+    private static readonly int s_TipsDelaySeconds = 7;
 
     private const Role King = Role.King, Queen = Role.Queen, Knight = Role.Knight, Princess = Role.Princess, Priest = Role.Priest,
         Commander = Role.Commander, Chancellor = Role.Chancellor, Treasurer = Role.Treasurer, Duchess = Role.Duchess,
@@ -55,12 +59,15 @@ internal static partial class StoryGraphBuilder
     // ---------------------------------------------------------------- build
 
     [MenuItem("Tools/Rules/Rebuild Story Graph")]
-    private static void Rebuild()
+    private static void Rebuild() => Build(extended: false);
+
+    // extended: with StoryLinesExtended.json's lines and sequences on top (StoryBuilderExtended.cs)
+    private static void Build(bool extended)
     {
-        if (!Load()) return;
+        if (!Load() || extended && !LoadExtension()) return;
         s_Placed.Clear();
         s_Talks.Clear();
-        Dictionary<Role, Spec> roots = Roots();
+        Dictionary<Role, Spec> roots = Roots(extended);
 
         foreach (Role role in Cast)
         {
@@ -73,7 +80,7 @@ internal static partial class StoryGraphBuilder
 
         CheckScene();
         string unused = string.Join(", ", s_Lines.Keys.Where(id => !s_Used.Contains(id)));
-        Debug.Log($"[Story] Story graphs rebuilt in {k_Graphs}: {Cast.Length} graphs, {s_Placed.Count} schedule entries, " +
+        Debug.Log($"[Story] Story graphs rebuilt{(extended ? " with " + k_Extension : "")} in {k_Graphs}: {Cast.Length} graphs, {s_Placed.Count} schedule entries, " +
                   $"{s_Talks.Count} talks, {s_Used.Count}/{s_Lines.Count} script lines used." +
                   (unused.Length > 0 ? $" Unused lines: {unused}" : ""));
     }
@@ -87,6 +94,8 @@ internal static partial class StoryGraphBuilder
     private static readonly Dictionary<string, Line> s_Lines = new();
     private static readonly List<string> s_Order = new();
     private static readonly HashSet<string> s_Used = new();
+    private static readonly Dictionary<string, List<string>> s_After = new();    // extension lines, by the line they follow
+    private static readonly Dictionary<string, List<string>> s_Appended = new(); // extension lines, by the conversation they end
     private static readonly Dictionary<string, Song> s_Songs = new(); // by title, as the script names them
     private static PlayerCheck s_Distance, s_Coherence, s_Missed, s_DayLeft;
     private static readonly Dictionary<Song, PlayerCheck> s_HasSong = new();
@@ -114,6 +123,8 @@ internal static partial class StoryGraphBuilder
         s_Order.Clear();
         s_Used.Clear();
         s_Songs.Clear();
+        s_After.Clear();
+        s_Appended.Clear();
         if (!File.Exists(k_Data))
         {
             Debug.LogError($"[Story] No dialogue data at {k_Data}.");
@@ -272,11 +283,12 @@ internal static partial class StoryGraphBuilder
     // Each character's graph: its hour blocks, in the order the whole story first used those hours, then Execute
     // Schedule. Ties between equally specific entries go to the one added first, so more important entries are added
     // first. For Role keeps a graph put on the wrong character from doing anything.
-    private static Dictionary<Role, Spec> Roots()
+    private static Dictionary<Role, Spec> Roots(bool extended)
     {
         s_Rules.Clear();
         Court();
         DevilStory();
+        if (extended) ExtendedStory();
 
         var blocks = s_Placed.Select(p => (p.From, p.To, p.Role, p.Spec)).Concat(s_Rules)
             .GroupBy(item => (item.From, item.To)).ToList();
@@ -436,16 +448,25 @@ internal static partial class StoryGraphBuilder
         return new Line { id = id, speaker = "Devil", text = $"<missing {id}>", bubble = "Normal", reward = "", result = "" };
     }
 
-    // The lines with these ids, each followed by any added after it ("CB06-Q3a").
+    // The lines with these ids, each followed by any added after it: "CB06-Q3a" in the script, or an extension line
+    // placed after it.
     private static IEnumerable<Line> Pick(params string[] ids)
     {
         foreach (string id in ids)
         {
-            yield return Get(id);
+            foreach (Line line in WithAdded(id)) yield return line;
             foreach (string added in s_Order.Where(other => other.Length == id.Length + 1 && other.StartsWith(id) && char.IsLower(other[id.Length])))
-                yield return Get(added);
+                foreach (Line line in WithAdded(added)) yield return line;
         }
     }
+
+    // the line, then the extension lines placed after it, and after those
+    private static IEnumerable<Line> WithAdded(string id) =>
+        s_After.TryGetValue(id, out List<string> added) ? added.SelectMany(WithAdded).Prepend(Get(id)) : new[] { Get(id) };
+
+    // a conversation's line ids, then the extension lines that end it
+    private static string[] WithAppended(string talkId, string[] ids) =>
+        s_Appended.TryGetValue(talkId, out List<string> more) ? ids.Concat(more).ToArray() : ids;
 
     // a talk's lines, each followed by the lines simultaneous with it in simultaneousIndex order, listed or not
     private static Line[] Chained(IEnumerable<Line> picked)
@@ -575,7 +596,7 @@ internal static partial class StoryGraphBuilder
     private static Spec Talk(Role host, int from, int to, string destination, string talkId, Condition[] gate, bool autoStarts,
         string[] ids, params Spec[] after)
     {
-        Line[] lines = Chained(Pick(ids));
+        Line[] lines = Chained(Pick(WithAppended(talkId, ids)));
         Role[] others = lines.Select(SpeakerOf).Where(role => role != host && role != Devil).Distinct().ToArray();
         s_Talks.Add((host, from, to, destination, talkId, others));
         var children = lines.Select((line, i) => SayLine(host, line, WithPrevious(lines, i))).Concat((after ?? Array.Empty<Spec>()).Where(node => node != null)).ToArray();
@@ -691,7 +712,7 @@ internal static partial class StoryGraphBuilder
     private static Spec Staged(Role host, int from, int to, string meeting, string id, string[] ids, float pace, float lead,
         bool onScreen, params Spec[] sets)
     {
-        List<Spec> children = Voices(host, ids, pace, lead, onScreen, out _, out Role[] others);
+        List<Spec> children = Voices(host, WithAppended(id, ids), pace, lead, onScreen, out _, out Role[] others);
         if (meeting != null) s_Talks.Add((host, from, to, meeting, id, others));
         children.AddRange(sets.Where(set => set != null));
         return Node<ConversationInteractionModifier>(Fields(("ConversationId", id)), children.ToArray());
@@ -728,17 +749,21 @@ internal static partial class StoryGraphBuilder
     // Spoken answers to a song, shown over their speakers, in order.
     private static Spec[] Replies(params string[] ids) => Replies(Reply, ids);
 
+    // A line's own seconds wins; with no text it's a pause, no bubble, before the next one.
     private static Spec[] Replies(float seconds, params string[] ids)
     {
         Line[] lines = Pick(ids).ToArray();
-        return Timelines(lines, lines.Select(_ => seconds).ToArray())
+        return Timelines(lines, lines.Select(line => line.seconds > 0f ? line.seconds : seconds).ToArray())
             .Select(said => Auto(said.Key, said.Value, 1, AutoSayMode.Reply, ChatterStart.Whenever)).ToArray();
     }
 
     private static Spec[] All(Spec[] replies, params Spec[] more) => replies.Concat(more).ToArray();
 
-    // A song with a reply that solves nothing (the script's RH lines).
-    private static Spec Herring(Song song, string id) => OnSong(song, Replies(id));
+    // A wrong song: the script's RH replies, in order, but it solves nothing and costs coherence. It leaves the bubble to
+    // the On Songs beside it, and isn't heard by anyone. A line added after one ("RH02a", or an extension line) joins it.
+    private static Spec Herring(Song song, params string[] ids) =>
+        Node<OnSongModifier>(Fields(("Song", song), ("MakeLastLineCanReply", false), ("AllListenersHear", false),
+            ("LoseCoherence", true)), Replies(ids));
 
     private static Spec Set(Role who, FactAsset fact, float value = 1f) =>
         Node<SetStateAction>(Fields(("Who", who), ("Fact", fact), ("FactValue", value), ("WaitForInteraction", true)));

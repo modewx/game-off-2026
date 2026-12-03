@@ -14,8 +14,12 @@ public partial class OnSongModifier : InOrderComposite
     // On: when it reacts to a song sung to the whole conversation (the runner's Joint Listening), everyone in the
     // conversation counts the song as heard for When Heard. Off: only this NPC does.
     [SerializeReference] public BlackboardVariable<bool> AllListenersHear = new(true);
+    // On: the wrong song. Its reactions still play, but the song didn't work: it costs the player coherence and isn't
+    // heard, so When Heard doesn't count it and it can be sung again.
+    [SerializeReference] public BlackboardVariable<bool> LoseCoherence = new(false);
 
     internal bool EveryoneHears => AllListenersHear.ValueOrDefault(true);
+    internal bool LosesCoherence => LoseCoherence.ValueOrDefault();
 
     protected override Status OnStart()
     {

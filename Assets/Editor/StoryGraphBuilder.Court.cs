@@ -337,7 +337,8 @@ internal static partial class StoryGraphBuilder
             new[] { "CB09-Q1", "CB09-Q2", "CB09-Q3", "CB09-Q4", "CB09-Q5" },
             new[] { SendsToPriest(), WinsOver() }, then: "CB09-Z1");
         // From chapter 1 she is waiting at the Commander's table from the start of the day, and once he gets there he
-        // boasts to her until a song lands on his last bubble, however long that takes, up to the dance.
+        // boasts to her until the right song lands on his last bubble, however long that takes, up to the dance. The
+        // church song only works once he's caught out (D_Caught); here it's as wrong as the others.
         Spec Landed(Song song, params Spec[] reactions) =>
             OnSong(song, reactions.Append(Set(Commander, BoastAnswered)).ToArray());
         TalkEntry(Duchess, P1, P4, "D_Boast", "CB06", NorthTableLeft,
@@ -346,7 +347,7 @@ internal static partial class StoryGraphBuilder
             {
                 Landed(NoMoney, All(Replies("CB09-R1"), State(Commander, EmotionalState.Sad))),
                 WinsOver(Set(Commander, BoastAnswered)),
-                Landed(Approved, Replies("RH01")), Landed(Girlfriend, Replies("RH02")), Landed(ChurchMoney, Replies("RH03")),
+                Herring(Approved, "RH01", "RH01_2"), Herring(Girlfriend, "RH02"), Herring(ChurchMoney, "RH03"),
             }, Feels(EmotionalState.Neutral), then: "CB06-Z1");
     }
 

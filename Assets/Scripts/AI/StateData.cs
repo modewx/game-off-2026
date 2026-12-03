@@ -251,6 +251,17 @@ public struct InternalStateData : IEquatable<InternalStateData>
         return false;
     }
 
+    // A new list: state copies share the old one. key: the Fact asset's name.
+    public InternalStateData WithFact(string key, float value)
+    {
+        InternalStateData copy = this;
+        copy.facts = facts != null ? new List<Fact>(facts) : new List<Fact>();
+        int at = copy.facts.FindIndex(f => f.key == key);
+        if (at >= 0) copy.facts[at] = new Fact { key = key, value = value };
+        else copy.facts.Add(new Fact { key = key, value = value });
+        return copy;
+    }
+
     // A new list: state copies share the old one.
     public InternalStateData Heard(Song song, int cycle)
     {

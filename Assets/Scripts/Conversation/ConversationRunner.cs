@@ -199,9 +199,11 @@ public class ConversationRunner : MonoBehaviour, IRewindable
             if (AdvancingClock.Instance.Seconds < triggered.queuedAt + conversation.waitSeconds) continue;
             if (!NpcWorld.Instance.TryGetNpc(triggered.owner, out InternalState npc) || !npc.TryGetComponent(out NpcSchedule host)) continue;
             if (!OverPlayer(conversation) && !AutomaticChatter.OnScreen(host.transform.position)) continue;
+            // refused while a reset is on its way: it stays queued, so the new cycle can start it
+            if (!StartConversation(conversation, host)) return false;
             triggered.queued = false;
             NpcWorld.Trace($"{triggered.owner} starts \"{NpcWorld.Label(conversation)}\": its On Player fired");
-            return StartConversation(conversation, host);
+            return true;
         }
         return false;
     }
@@ -348,7 +350,9 @@ public class ConversationRunner : MonoBehaviour, IRewindable
             if (menu.Sang && NpcWorld.Instance.TryGetNpc(answered.speaker, out InternalState answeredBy))
                 answeredBy.data = answeredBy.data.Answered(answered.text);
             absorbPressed = interactPressed = spacePressed = false;
-            if (menu.Sang && !Advance()) NextStep();
+            // a wrong song moves it on too, without answering the bubble: the listeners' replies to it, held while they
+            // talk, are said once the conversation ends
+            if ((menu.Sang || menu.SangWrong) && !Advance()) NextStep();
             return;
         }
         float now = Rewind.Now;

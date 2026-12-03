@@ -90,6 +90,8 @@ public partial class SetStateAction : StateAction
         NpcWorld.Instance.AddSongEffect(new SongEffect
         {
             owner = owner, song = onSong.Song.ValueOrDefault(), conditions = conditions, effect = effect, everyoneHears = onSong.EveryoneHears,
+            losesCoherence = onSong.LosesCoherence,
+            conversation = NodeContext.FindAbove<ConversationInteractionModifier>(onSong)?.GetConversation(),
         });
     }
 }

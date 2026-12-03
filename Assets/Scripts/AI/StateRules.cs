@@ -64,17 +64,7 @@ public struct StatePattern
     public InternalStateData ApplyTo(InternalStateData state)
     {
         state = ApplyValues(state);
-        if (HasFact)
-        {
-            // A new list: state copies share the old one.
-            var facts = state.facts != null ? new List<Fact>(state.facts) : new List<Fact>();
-            string key = fact.Id;
-            int at = facts.FindIndex(f => f.key == key);
-            if (at >= 0) facts[at] = new Fact { key = key, value = factValue };
-            else facts.Add(new Fact { key = key, value = factValue });
-            state.facts = facts;
-        }
-        return state;
+        return HasFact ? state.WithFact(fact.Id, factValue) : state;
     }
 
     // The copy differs only in fields with a value, so equal means every one of them matches.
@@ -241,6 +231,8 @@ public class SongEffect
     public List<StateCondition> conditions;
     public StateEffect effect;
     public bool everyoneHears; // its On Song's All Listeners Hear
+    public bool losesCoherence; // its On Song's Lose Coherence
+    public Conversation conversation; // the one its On Song is in, whose CanReply bubble the song answers; null outside one
 }
 
 // When a Say Auto's first line can be said. It only holds back the start: once started, it carries on as usual.
@@ -267,9 +259,11 @@ public class SongChatter
     public Role speaker; // the NPC that says the lines
     public Song song;
     public List<StateCondition> conditions;
-    public AutomaticConversation phase;
+    public AutomaticConversation chatter;
     public AutoSayMode mode;
     public bool everyoneHears; // its On Song's All Listeners Hear
+    public bool losesCoherence; // its On Song's Lose Coherence
+    public Conversation conversation; // the one its On Song is in, whose CanReply bubble the song answers; null outside one
 }
 
 // A Set State or Set Storyline under a Conversation Interaction, applied when that interaction's wait ends.

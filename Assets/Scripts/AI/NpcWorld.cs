@@ -154,7 +154,9 @@ public class NpcWorld : MonoBehaviour
         m_Waits.RemoveAll(r => Resets(r.owner));
         m_PlayerTriggers.RemoveAll(r => Resets(r.owner));
         m_Triggered.RemoveAll(r => Resets(r.owner));
-        foreach (TriggeredConversation kept in m_Triggered) kept.queued = false; // queued in the old cycle: out of context now
+        // queued in the old cycle: out of context now, but queued again as the new one starts if it's still due, e.g. the
+        // Devil's first scene of a chapter, set off by the chapter change while its reset was on its way
+        foreach (TriggeredConversation kept in m_Triggered.Where(t => t.queued)) kept.queued = kept.held = false;
 
         /// not sure of the effects of this
         var keep = new HashSet<object>(m_Rules.Where(r => r.entry.conversation != null).Select(r => r.entry.conversation.HeardKey)
@@ -576,19 +578,20 @@ public class NpcWorld : MonoBehaviour
 
     private bool Follows(InteractionWait wait) => m_Npcs.TryGetValue(wait.owner, out InternalState npc) && npc.data.routine == wait.entryId;
 
-    // The player can sing to an NPC while at least one of its On Song reactions applies.
+    // The player can sing to an NPC while at least one of its On Song reactions that work applies.
     public bool CanReactToSongs(Role listener) =>
-        m_SongEffects.Exists(e => e.owner == listener && Holds(e.owner, e.conditions))
-        || m_SongChatter.Exists(c => c.owner == listener && Holds(c.owner, c.conditions));
+        m_SongEffects.Exists(e => e.owner == listener && !e.losesCoherence && Holds(e.owner, e.conditions))
+        || m_SongChatter.Exists(c => c.owner == listener && !c.losesCoherence && Holds(c.owner, c.conditions));
 
     // a song that worked can be sung to that NPC again once it follows another entry
     public bool AlreadySung(Song song, InternalState npc) =>
         npc.data.HeardIn(song, npc.data.routine, KeptNpcsRememberSongs ? null : Cycle);
 
-    // some listener reacts to a song that none of them already heard in its entry or banned
+    // some listener reacts to a song that none of them already heard in its entry or banned. a wrong song is never heard,
+    // so it would always be left
     public bool CanStillReply(List<Role> listeners) =>
-        m_SongEffects.Exists(e => CanStillSing(e.owner, e.song, e.conditions, listeners))
-        || m_SongChatter.Exists(c => CanStillSing(c.owner, c.song, c.conditions, listeners));
+        m_SongEffects.Exists(e => !e.losesCoherence && CanStillSing(e.owner, e.song, e.conditions, listeners))
+        || m_SongChatter.Exists(c => !c.losesCoherence && CanStillSing(c.owner, c.song, c.conditions, listeners));
 
     private bool CanStillSing(Role owner, Song song, List<StateCondition> conditions, List<Role> listeners) =>
         listeners.Contains(owner) && Holds(owner, conditions)
@@ -738,15 +741,40 @@ public class NpcWorld : MonoBehaviour
         return others;
     }
 
-    public int PlaySong(Song song, Role listener) => PlaySong(song, new[] { listener });
+    public int PlaySong(Song song, Role listener) => PlaySong(song, new[] { listener }, listener);
 
-    // Sung to all the listeners at once: each one's On Songs react. Checks every effect before applying any, so one effect
-    // can't decide whether another applies.
-    public int PlaySong(Song song, IReadOnlyCollection<Role> listeners)
+    // Sung to all the listeners at once, answering the CanReply bubble of one of them: each one's On Songs react. Checks
+    // every effect before applying any, so one effect can't decide whether another applies. Only the reactions to the
+    // answered bubble decide: a Lose Coherence one makes it the wrong song, never heard. Returns how many reactions worked,
+    // so 0 costs the player coherence.
+    public int PlaySong(Song song, IReadOnlyCollection<Role> listeners, Role answered)
     {
         List<SongEffect> matching = m_SongEffects.FindAll(e => e.song == song && listeners.Contains(e.owner) && Holds(e.owner, e.conditions));
         List<SongChatter> replies = m_SongChatter.FindAll(c => c.song == song && listeners.Contains(c.owner) && Holds(c.owner, c.conditions));
         int hour = AdvancingClock.Instance != null ? AdvancingClock.Instance.Hour : -1;
+
+        // the wrong song for the answered bubble plays only that bubble's wrong-song reactions; the other listeners'
+        // Lose Coherence ones never decide, nor play
+        bool wrong = matching.Exists(e => e.losesCoherence && Answers(e.owner, e.conversation, answered))
+                     || replies.Exists(c => c.losesCoherence && Answers(c.owner, c.conversation, answered));
+        if (wrong)
+        {
+            matching.RemoveAll(e => !e.losesCoherence || !Answers(e.owner, e.conversation, answered));
+            replies.RemoveAll(c => !c.losesCoherence || !Answers(c.owner, c.conversation, answered));
+        }
+        else
+        {
+            matching.RemoveAll(e => e.losesCoherence);
+            replies.RemoveAll(c => c.losesCoherence);
+        }
+        if (wrong || matching.Count + replies.Count == 0)
+        {
+            Trace($"{song.name} sung to {answered}'s bubble at hour {hour}: the wrong song, {matching.Count + replies.Count} reaction(s)");
+            foreach (SongEffect e in matching) Apply(e.owner, e.effect);
+            foreach (SongChatter c in replies) Say(c, hour);
+            return 0;
+        }
+
         // An On Song with All Listeners Hear that reacted makes it heard by everyone it was sung to.
         bool everyoneHears = matching.Exists(e => e.everyoneHears) || replies.Exists(c => c.everyoneHears);
         foreach (Role listener in listeners.Distinct())
@@ -771,6 +799,11 @@ public class NpcWorld : MonoBehaviour
         return matching.Count + replies.Count;
     }
 
+    // a reaction to the answered NPC's bubble: its own, or one in a conversation it speaks in, as a talk's On Songs are in
+    // its host's graph (the Commander's boast bubble is answered by the Duchess's On Songs)
+    private static bool Answers(Role owner, Conversation conversation, Role answered) =>
+        owner == answered || conversation != null && conversation.lines.Exists(line => line.speaker == answered);
+
     private void Say(SongChatter c, int hour)
     {
         // The song's effects may move the speaker to another entry. Follow it now, so the chatter that comes with it
@@ -778,8 +811,8 @@ public class NpcWorld : MonoBehaviour
         if (hour >= 0 && HasRules(c.speaker)) TrySelect(c.speaker, hour, out _);
         if (m_Npcs.TryGetValue(c.speaker, out InternalState npc) && npc.TryGetComponent(out AutomaticChatter chatter))
         {
-            Trace($"{c.speaker} {c.mode} chatter \"{c.phase.lines[0].text}\"");
-            chatter.Play(c.phase, c.mode);
+            Trace($"{c.speaker} {c.mode} chatter \"{c.chatter.lines[0].text}\"");
+            chatter.Play(c.chatter, c.mode);
         }
         else Debug.LogWarning($"{c.speaker} has no AutomaticChatter, so its Say Auto for {c.song.name} was skipped.");
     }

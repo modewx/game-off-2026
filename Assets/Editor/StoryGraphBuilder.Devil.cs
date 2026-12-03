@@ -133,7 +133,8 @@ internal static partial class StoryGraphBuilder
         void SoonHint(string id, Condition[] when, params Condition[] more)
         {
             Hint(id, when, more);
-            Rule(Devil, P5, End, when.Concat(more).ToArray(), Node<SequenceComposite>(PopIn(id + "_Soon", P5, End),
+            Rule(Devil, P5, End, when.Concat(more).ToArray(), Node<SequenceComposite>(
+                PopIn(id + "_Soon", P5, End, wait: FirstChapterReactions),
                 DevilTalk(FirstChapterReactions, id + "_Soon", ConversationRepeat.Looping, new[] { id + "-1" }, Restart())));
         }
 
@@ -181,7 +182,7 @@ internal static partial class StoryGraphBuilder
         Tip(P1, End, If(InChapter(0), FactIs(Knight, Confession, 2)), "DT01-1");
         // no wait: he pops in beside the jester and speaks at once. A wait let the jester walk to the gossip and start a talk,
         // which stopped the clock and left him standing beside the Duchess and Princess.
-        Tip(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
+        Tip(0f, P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
             "DT02-1", "DT02-2");
         Remind(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Lacks(Girlfriend)), "DT03-1");
         Remind(P2, P3, If(InChapter(0), Yes(Devil, IntroDone), FactIs(Knight, Confession, 0)), "DT04-1");
@@ -192,7 +193,7 @@ internal static partial class StoryGraphBuilder
         Remind(P1, End, If(NotChapter(4), WhenPlayer(s_Coherence, NumberCompare.Below, 2f)), "DG03-1");
 
         // Chapter 1, Clergy Blues: what to do with each song as it's learned, and when to be where.
-        Tip(P1, End, If(InChapter(1), Has(Approved), Lacks(ChurchMoney)), "H101-1");
+        //Tip(P1, End, If(InChapter(1), Has(Approved), Lacks(ChurchMoney)), "H101-1");
         Tip(P1, End, If(InChapter(1), Has(NoMoney), NotHeard(Duchess, NoMoney)), "H102-1");
         Tip(P1, End, If(InChapter(1), Has(ChurchMoney), NotHeard(Duchess, NoMoney)), "H103-1");
         Remind(P1, End, If(InChapter(1), Heard(Duchess, NoMoney), Lacks(ChurchMoney)), "H104-1");
@@ -216,11 +217,13 @@ internal static partial class StoryGraphBuilder
         Remind(P4, End, If(InChapter(3), Yes(Queen, Confessing), Heard(Inquisitor, OnYourSide)), "H304-1");
     }
 
-    // The Devil standing at the spot: an entry to put beside a scene, under the conditions the two share.
-    private static Spec PopIn(string id, int from, int to, string spot = DevilBeside)
+    // The Devil standing at the spot: an entry to put beside a scene, under the conditions the two share. wait: the scene's
+    // own, so he only shows as its first line does
+    private static Spec PopIn(string id, int from, int to, string spot = DevilBeside, float wait = 0f)
     {
         s_Placed.Add(new Placed { From = from, To = to, Role = Devil, Id = "Dev_Pop_" + id, Destination = spot });
-        return ScheduleEntryNode("Dev_Pop_" + id, spot, true, null, null);
+        Spec entry = ScheduleEntryNode("Dev_Pop_" + id, spot, true, null, null);
+        return wait > 0f ? Delayed(wait, entry) : entry;
     }
 
     // A Devil scene, said once in the whole game: he appears for it when its conditions start to hold during these
@@ -244,7 +247,7 @@ internal static partial class StoryGraphBuilder
             heard.Add(Set(Devil, calling, 0f));
             due = If(Yes(Devil, calling));
         }
-        scene.Add(Under(due, PopIn(id, from, to)));
+        scene.Add(Under(due, PopIn(id, from, to, wait: wait)));
         scene.Add(DevilTalk(wait, id, ConversationRepeat.OneShot, ids, heard.ToArray()));
         Rule(Devil, from, to, when, Node<SequenceComposite>(scene.ToArray()));
     }
@@ -267,16 +270,20 @@ internal static partial class StoryGraphBuilder
                 sets.Prepend(SayLine(Devil, Get(line), false)).ToArray())));
     }
 
+    // How long a tip or reminder waits once it's due (s_DelayDevilTips). What sets one off is often a song or a talk, and
+    // he freezes everyone while he speaks, so this lets the listeners' replies be said first. Queued, it still plays.
+    private static float GuidanceWait => s_DelayDevilTips ? s_TipsDelaySeconds : 0f;
+
     // A tip, the first time it's useful.
     private static void Tip(int from, int to, Condition[] when, params string[] ids) =>
-        Moment(from, to, ids[0].Split('-')[0], when, ids);
+        Tip(GuidanceWait, from, to, when, ids);
 
     private static void Tip(float wait, int from, int to, Condition[] when, params string[] ids) =>
         Moment(wait, from, to, ids[0].Split('-')[0], when, ids);
 
     // Said again each time its conditions start to hold, as a bubble with no Devil.
     private static void Remind(int from, int to, Condition[] when, params string[] ids) =>
-        Speak(from, to, ids[0].Split('-')[0], ConversationRepeat.Looping, when, ids);
+        Rule(Devil, from, to, when, DevilTalk(GuidanceWait, ids[0].Split('-')[0], ConversationRepeat.Looping, ids));
 
     private static void Speak(int from, int to, string id, ConversationRepeat repeat, Condition[] when, string[] ids,
         params Spec[] sets) => Rule(Devil, from, to, when, DevilTalk(id, repeat, ids, sets));
@@ -289,7 +296,7 @@ internal static partial class StoryGraphBuilder
     // happen first, like the Red Baron going up in smoke, needs them.
     private static Spec DevilTalk(float wait, string id, ConversationRepeat repeat, string[] ids, params Spec[] sets)
     {
-        Line[] picked = Chained(Pick(ids));
+        Line[] picked = Chained(Pick(WithAppended(id, ids)));
         IEnumerable<Spec> lines = picked.Select((line, i) => SayLine(Devil, line, WithPrevious(picked, i)));
         Spec talk = Node<DevilConversationInteractionModifier>(
             Fields(("ConversationId", id), ("AutoStarts", true), ("Repeat", repeat)), lines.Concat(sets).ToArray());

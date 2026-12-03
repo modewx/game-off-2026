@@ -100,9 +100,11 @@ public partial class SaysAutoAction : Action, IUsesConversationInteraction
                 speaker = speaker,
                 song = onSong.Song.ValueOrDefault(),
                 conditions = conditions,
-                phase = phase,
+                chatter = phase,
                 mode = mode,
                 everyoneHears = onSong.EveryoneHears,
+                losesCoherence = onSong.LosesCoherence,
+                conversation = NodeContext.FindAbove<ConversationInteractionModifier>(onSong)?.GetConversation(),
             });
             return Status.Success;
         }

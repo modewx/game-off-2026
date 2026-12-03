@@ -37,6 +37,7 @@ public partial class ConversationInteractionModifier : InOrderComposite, IUsesSc
 
     public void SetScheduleEntry(ScheduleEntryModifier entry) => m_ScheduleEntry = entry;
     public ScheduleEntryModifier GetScheduleEntry() => m_ScheduleEntry;
+    public Conversation GetConversation() => m_Conversation;
 
     // from an On Song below; applied once every line is added, to each line that can end the conversation.
     public void MakeLastLineCanReply() => m_LastLineCanReply = true;
