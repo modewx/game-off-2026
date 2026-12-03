@@ -54,8 +54,9 @@ internal static partial class StoryGraphBuilder
             If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome)), StairsTop, 7f, Queen, SawSpeech);
         // a first chapter's player can feel lost, so he sends them on a little after the speech instead of at midnight,
         // unless midnight comes first
-        // not DS2-S1: he's on your side comes from chapter 2's sober pitch (CB08B-Q6)
-        string[] ds2 = { "DS2-1", "DS2-S2", "DS2-S3", "DS2-2" };
+        // no recap of the speech's songs: DS2-S1..S3 stay unused, since the Devil quoting them read as him saying
+        // the King's and the Priest's own lines
+        string[] ds2 = { "DS2-1", "DS2-2" };
         Condition[] solved = If(InChapter(1), Yes(Devil, PriestSolved), Yes(Queen, SentHome));
         Moment(FirstChapterReactions, P5, End, "DS2", solved, ds2, SetChapter(2), Restart());
         Moment(P5, End, "DS2_Close", solved.Append(Closing()).ToArray(), ds2, SetChapter(2), Restart());
@@ -178,8 +179,9 @@ internal static partial class StoryGraphBuilder
 
         // Tutorial
         Tip(P1, End, If(InChapter(0), FactIs(Knight, Confession, 2)), "DT01-1");
-        // 3 seconds after the confession it comes from is over, not as it ends
-        Tip(3f, P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
+        // no wait: he pops in beside the jester and speaks at once. A wait let the jester walk to the gossip and start a talk,
+        // which stopped the clock and left him standing beside the Duchess and Princess.
+        Tip(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Has(Girlfriend), NotHeard(Princess, Girlfriend)),
             "DT02-1", "DT02-2");
         Remind(P1, End, If(InChapter(0), AtLeast(Knight, Confession, 3), Lacks(Girlfriend)), "DT03-1");
         Remind(P2, P3, If(InChapter(0), Yes(Devil, IntroDone), FactIs(Knight, Confession, 0)), "DT04-1");
