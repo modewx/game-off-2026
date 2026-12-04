@@ -429,7 +429,7 @@ public class NpcWorld : MonoBehaviour
             {
                 m_ResetFading = true;
                 CharacterTime.SetState(TimeState.Frozen);
-                ScreenFade.To(1f, ResetFadeSeconds);
+                ScreenFade.To(1f, ResetFadeSeconds, saving: true);
             }
             if (m_ResetFading && ScreenFade.Alpha < 1f) return;
 
